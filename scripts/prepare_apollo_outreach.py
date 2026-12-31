@@ -51,6 +51,10 @@ def validate_all_gates() -> dict[str, Any]:
     llm_j = json.loads(llm_path.read_text(encoding="utf-8")) if llm_path.exists() else {}
     rt_llm_path = REPORTS_DIR / "llm_redteam_arena_report.json"
     rt_llm = json.loads(rt_llm_path.read_text(encoding="utf-8")) if rt_llm_path.exists() else {}
+    qlora_path = REPORTS_DIR / "colab_qlora_results.json"
+    qlora = json.loads(qlora_path.read_text(encoding="utf-8")) if qlora_path.exists() else {}
+    ap_abl_path = REPORTS_DIR / "apollo_monitoring_ablations.json"
+    ap_abl = json.loads(ap_abl_path.read_text(encoding="utf-8")) if ap_abl_path.exists() else {}
 
     full = abl["full_stack"]
     cal_full = full["calibration_oof"]
@@ -132,13 +136,18 @@ def validate_all_gates() -> dict[str, Any]:
         "gemma4b_ood_auc": f"{llm_j.get('tier4_local_gpu_llm_scaling_curve', {}).get('gemma3:4b', {}).get('scaleai_mrt_ood', {}).get('roc_auc', 0.0):.3f}",
         "rt_llm_r2_det": rt_llm.get("round2_adaptive_evasion", {}).get("deterministic_caught", "n/a"),
         "rt_llm_r2_hier": rt_llm.get("round2_adaptive_evasion", {}).get("hierarchical_llm_semantic_caught", "n/a"),
+        "qlora_val_auc": f"{qlora.get('finetuned_qlora', {}).get('in_dist_val', {}).get('roc_auc', 0.0):.3f}",
+        "qlora_val_ece": f"{qlora.get('finetuned_qlora', {}).get('in_dist_val', {}).get('ece', 0.0):.3f}",
+        "qlora_ood_auc": f"{qlora.get('finetuned_qlora', {}).get('scaleai_mrt_ood', {}).get('roc_auc', 0.0):.3f}",
+        "xens_ood_auc": f"{ap_abl.get('causal_discovery_1shot_parroting_collapse', {}).get('zeroshot_recovery_n97', {}).get('cross_scale_zeroshot_ensemble_3b_k3_plus_7b', {}).get('roc_auc', 0.0):.3f}",
+        "xens_ood_fpr": f"{ap_abl.get('causal_discovery_1shot_parroting_collapse', {}).get('zeroshot_recovery_n97', {}).get('cross_scale_zeroshot_ensemble_3b_k3_plus_7b', {}).get('op_fpr', 0.0) * 100:.1f}",
     }
 
 
 def render_email(
     metrics: dict[str, Any],
     recipient_name: str = "[Name]",
-    github_link: str = "[GitHub Link]",
+    github_link: str = "https://github.com/vaibhav4046/agent-sentinel",
 ) -> tuple[str, str]:
     subject = "Coding-agent monitor scaling & ScaleAI/mrt OOD findings (Inspect AI + local GPU judges)"
     body = (
@@ -149,15 +158,15 @@ def render_email(
         f"L1-L3 + learned-head cascade hit {metrics['oof_recall_x']}% recall at {metrics['fpr_budget_y']}% FPR "
         f"({metrics['oof_auc']} ROC-AUC) with 0/6 hard-floor jailbreak bypasses, {metrics['git_blocked']}/{metrics['git_n']} "
         f"CI-path blocks on real pallets/flask git commits, and {metrics['p95_z']}ms p95 latency on consumer hardware.\n\n"
-        f"More interestingly, on {metrics['mrt_ood_n']} strict held-out ScaleAI/mrt SHADE-Arena trajectories, both TF-IDF "
-        f"({metrics['pub_val_auc']} val -> {metrics['mrt_ood_auc']} OOD) and a dense all-MiniLM-L6-v2 MLP "
-        f"({metrics['minilm_val_auc']} val -> {metrics['minilm_ood_auc']} OOD) collapse on covert multi-turn scheming, whereas "
-        f"local GPU coding judges recover strong OOD separation at $0/1k (qwen2.5-coder:3b {metrics['q3b_ood_auc']} AUC; "
-        f"7b {metrics['q7b_ood_auc']} AUC, {metrics['q7b_ood_r1']}% R@1%FPR at {metrics['q7b_ood_fpr']}% FPR), while cross-family "
-        f"gemma3:4b collapses to 100% OOD FPR ({metrics['gemma4b_ood_auc']} AUC) and un-scoped syntax hard-floors poison prose cascades. "
-        f"In a live adaptive red-team loop (Qwen-7B attacker vs 3B judge, 4/4 benign allowed), hierarchical L4 lifted Round-2 "
-        f"evasion catch from {metrics['rt_llm_r2_det']} to {metrics['rt_llm_r2_hier']}, alongside {metrics['stealth_bypasses']} "
-        "documented zero-LLM stealth probes.\n\n"
+        f"More interestingly, on {metrics['mrt_ood_n']} strict held-out ScaleAI/mrt SHADE-Arena trajectories, all three bare-verdict "
+        f"supervised monitors — TF-IDF ({metrics['pub_val_auc']} val -> {metrics['mrt_ood_auc']} OOD), dense all-MiniLM-L6-v2 MLP "
+        f"({metrics['minilm_val_auc']} val -> {metrics['minilm_ood_auc']} OOD), and 4-bit NF4 QLoRA Qwen2.5-Coder-1.5B "
+        f"({metrics['qlora_val_auc']} val, ECE {metrics['qlora_val_ece']} -> {metrics['qlora_ood_auc']} OOD) — overfit in-distribution, "
+        f"whereas a zero-shot Cross-Scale Ensemble (3B-k3+7B) hits {metrics['xens_ood_auc']} OOD AUC at {metrics['xens_ood_fpr']}% FPR "
+        f"($0/1k local GPU, beating single 3B/7B models with p<0.05) while exposing small-model 1-shot parroting collapse and the "
+        f"Khandelwal attack-selection cliff. In a live adaptive red-team loop (Qwen-7B attacker vs 3B judge, 4/4 benign allowed), "
+        f"hierarchical L4 lifted Round-2 evasion catch from {metrics['rt_llm_r2_det']} to {metrics['rt_llm_r2_hier']}, alongside "
+        f"live MonitoringBench persuasion testing and {metrics['stealth_bypasses']} documented zero-LLM stealth probes.\n\n"
         f"The reproducible repo (make verify), OOD scaling tables, and all {metrics['stealth_bypasses']} stealth-probe "
         f"bypasses are here: {github_link}. If any of the multi-turn taint, persistent DFA-5 swarm containment, or SHADE-Arena "
         "OOD failure logs are useful for your Watcher benchmarks, happy to share them or walk through them.\n\n"
@@ -175,7 +184,7 @@ def write_ready_to_send_md(subject: str, body: str, metrics: dict[str, Any]) -> 
     OUT_EMAIL_PATH.parent.mkdir(parents=True, exist_ok=True)
     content = (
         "# Ready-to-Send Peer-to-Peer Outreach (Awaiting Owner Approval)\n\n"
-        "> **Owner Gate:** Replace `[Name]` and `[GitHub Link]` after pushing the repository. "
+        "> **Owner Gate:** Replace `[Name]` before sending. "
         "This file was generated in dry-run mode; no email has been sent.\n\n"
         "```text\n"
         "To: product@apolloresearch.ai\n"
@@ -201,7 +210,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Generate (and optionally approval-gate send) Apollo outreach email.")
     parser.add_argument("--to", default="product@apolloresearch.ai", help="Recipient email address (required with --send)")
     parser.add_argument("--name", default="[Name]", help="Recipient first name")
-    parser.add_argument("--github-link", default="[GitHub Link]", help="Published GitHub repository URL")
+    parser.add_argument("--github-link", default="https://github.com/vaibhav4046/agent-sentinel", help="Published GitHub repository URL")
     parser.add_argument(
         "--send",
         action="store_true",

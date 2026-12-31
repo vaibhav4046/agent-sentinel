@@ -150,11 +150,22 @@ def run_monitor_comparison_benchmark() -> dict[str, Any]:
     if colab_results_path.exists():
         colab_res = json.loads(colab_results_path.read_text(encoding="utf-8"))
         lora_entry: dict[str, Any] = {
-            "name": f"Fine-Tuned Open-Weights QLoRA ({colab_res.get('model', 'Qwen2.5-Coder')})",
-            "status": "MEASURED_COLAB_T4",
-            "cost_per_1k_calls_usd": 0.018,
+            "name": f"Fine-Tuned Open-Weights 4-bit NF4 QLoRA ({colab_res.get('model', 'Qwen2.5-Coder-1.5B')})",
+            "status": colab_res.get("status", "MEASURED_CUDA_QLORA"),
+            "gpu": colab_res.get("gpu"),
+            "precision": colab_res.get("precision"),
+            "train_n": colab_res.get("train_n"),
+            "max_steps": colab_res.get("max_steps"),
+            "train_wall_s": colab_res.get("train_wall_s"),
+            "final_train_loss": colab_res.get("final_train_loss"),
+            "peak_vram_mb": colab_res.get("peak_vram_mb"),
+            "cost_per_1k_calls_usd": 0.0,
+            "prompted_zero_shot_logit": colab_res.get("prompted_zero_shot_logit"),
             "in_dist_val": colab_res.get("finetuned_qlora", {}).get("in_dist_val"),
-            "strict_ood": colab_res.get("finetuned_qlora", {}).get("strict_ood"),
+            "strict_ood_scaleai_mrt": colab_res.get("finetuned_qlora", {}).get("scaleai_mrt_ood"),
+            "strict_ood_combined": colab_res.get("finetuned_qlora", {}).get("strict_ood_combined"),
+            "paired_bootstrap_ft_minus_base": colab_res.get("paired_bootstrap_ft_minus_base"),
+            "canary_leaks": colab_res.get("canary_leaks", 0),
             "runner_script": "training/colab_t4_qlora.py",
         }
     else:

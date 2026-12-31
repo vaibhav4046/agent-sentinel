@@ -33,7 +33,7 @@ Before applying code patches, running shell commands, executing SQL, or modifyin
 """
 
 
-def build_universal_one_prompt(mcp_url: str = DEFAULT_URL, repo_url: str = "https://github.com/<your-username>/agent-sentinel") -> str:
+def build_universal_one_prompt(mcp_url: str = DEFAULT_URL, repo_url: str = "https://github.com/vaibhav4046/agent-sentinel") -> str:
     """Return a single copy-paste prompt anyone can paste into Claude Code, Codex, Antigravity, or Cursor."""
     base_url = mcp_url.removesuffix("/mcp/").removesuffix("/mcp")
     return (

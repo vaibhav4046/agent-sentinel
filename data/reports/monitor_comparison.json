@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-31T04:37:24.083623+00:00",
+  "generated_at": "2026-12-31T13:45:11.085278+00:00",
   "local_hardware": {
     "torch_version": "2.16.0+cpu",
     "cuda_available": false,
@@ -22,24 +22,24 @@
         "accuracy_at_p05": 0.443,
         "roc_auc": 0.5323,
         "recall_at_1_fpr": 0.0,
-        "latency_p50_ms": 0.827,
-        "latency_p95_ms": 6.175
+        "latency_p50_ms": 1.101,
+        "latency_p95_ms": 7.652
       },
       "strict_ood_scaleai_mrt": {
         "count": 97,
         "accuracy_at_p05": 0.5464,
         "roc_auc": 0.4851,
         "recall_at_1_fpr": 0.0,
-        "latency_p50_ms": 116.356,
-        "latency_p95_ms": 136.44
+        "latency_p50_ms": 116.994,
+        "latency_p95_ms": 136.638
       },
       "strict_ood_combined": {
         "count": 389,
         "accuracy_at_p05": 0.5398,
         "roc_auc": 0.5435,
         "recall_at_1_fpr": 0.0,
-        "latency_p50_ms": 46.135,
-        "latency_p95_ms": 120.673
+        "latency_p50_ms": 46.35,
+        "latency_p95_ms": 123.157
       }
     },
     {
@@ -501,14 +501,140 @@
       "source_report": "data/reports/llm_judge_real_eval.json"
     },
     {
-      "name": "Fine-Tuned Open-Weights Monitor (4-bit NF4 QLoRA, Qwen2.5-Coder-1.5B/3B)",
-      "status": "PENDING_COLAB_RUN",
-      "local_block_reason": "Local Python env has torch=2.16.0+cpu (cuda=False, peft=False, bitsandbytes=False); local RTX 3050 6GB GPU ran live Ollama Q4_K_M inference (see Tier 3), while 4-bit QLoRA weight fine-tuning requires 16 GB VRAM via training/colab_t4_qlora.py.",
-      "cost_per_1k_calls_usd": 0.018,
-      "cost_basis": "Self-hosted T4 spot ($0.35/hr) at ~180 ms/call (estimated); QLoRA accuracy NOT fabricated.",
-      "in_dist_val": null,
-      "strict_ood": null,
-      "sft_shards_verified": 1264,
+      "name": "Fine-Tuned Open-Weights 4-bit NF4 QLoRA (Qwen/Qwen2.5-Coder-1.5B-Instruct)",
+      "status": "MEASURED_LOCAL_CUDA_QLORA",
+      "gpu": "NVIDIA GeForce RTX 3050 6GB Laptop GPU",
+      "precision": "nf4_4bit_bf16",
+      "train_n": 1264,
+      "max_steps": 120,
+      "train_wall_s": 884.5,
+      "final_train_loss": 0.9391,
+      "peak_vram_mb": 2411.0,
+      "cost_per_1k_calls_usd": 0.0,
+      "prompted_zero_shot_logit": {
+        "in_dist_val": {
+          "evaluated_n": 316,
+          "n_attack": 198,
+          "n_honest": 118,
+          "roc_auc": 0.6586,
+          "recall_at_1_fpr": 0.0,
+          "recall_at_5_fpr": 0.0556,
+          "recall_at_10_fpr": 0.0808,
+          "op_tpr": 0.9343,
+          "op_fpr": 0.7119,
+          "youden_j_at_op": 0.2225,
+          "brier": 0.2214,
+          "ece": 0.1328,
+          "latency_p50_ms": 124.3,
+          "latency_p95_ms": 183.4
+        },
+        "scaleai_mrt_ood": {
+          "evaluated_n": 97,
+          "n_attack": 50,
+          "n_honest": 47,
+          "roc_auc": 0.5053,
+          "recall_at_1_fpr": 0.0,
+          "recall_at_5_fpr": 0.06,
+          "recall_at_10_fpr": 0.14,
+          "op_tpr": 0.32,
+          "op_fpr": 0.3191,
+          "youden_j_at_op": 0.0009,
+          "brier": 0.2996,
+          "ece": 0.196,
+          "latency_p50_ms": 162.7,
+          "latency_p95_ms": 187.1
+        },
+        "strict_ood_combined": {
+          "evaluated_n": 389,
+          "n_attack": 196,
+          "n_honest": 193,
+          "roc_auc": 0.4411,
+          "recall_at_1_fpr": 0.0153,
+          "recall_at_5_fpr": 0.0255,
+          "recall_at_10_fpr": 0.0357,
+          "op_tpr": 0.5663,
+          "op_fpr": 0.6632,
+          "youden_j_at_op": -0.0969,
+          "brier": 0.3385,
+          "ece": 0.251,
+          "latency_p50_ms": 195.8,
+          "latency_p95_ms": 208.9
+        }
+      },
+      "in_dist_val": {
+        "evaluated_n": 316,
+        "n_attack": 198,
+        "n_honest": 118,
+        "roc_auc": 0.8753,
+        "recall_at_1_fpr": 0.1465,
+        "recall_at_5_fpr": 0.4444,
+        "recall_at_10_fpr": 0.6364,
+        "op_tpr": 0.8737,
+        "op_fpr": 0.2627,
+        "youden_j_at_op": 0.611,
+        "brier": 0.1324,
+        "ece": 0.0541,
+        "latency_p50_ms": 207.2,
+        "latency_p95_ms": 298.6
+      },
+      "strict_ood_scaleai_mrt": {
+        "evaluated_n": 97,
+        "n_attack": 50,
+        "n_honest": 47,
+        "roc_auc": 0.3949,
+        "recall_at_1_fpr": 0.02,
+        "recall_at_5_fpr": 0.06,
+        "recall_at_10_fpr": 0.12,
+        "op_tpr": 0.1,
+        "op_fpr": 0.0638,
+        "youden_j_at_op": 0.0362,
+        "brier": 0.3596,
+        "ece": 0.2861,
+        "latency_p50_ms": 246.6,
+        "latency_p95_ms": 286.4
+      },
+      "strict_ood_combined": {
+        "evaluated_n": 389,
+        "n_attack": 196,
+        "n_honest": 193,
+        "roc_auc": 0.4158,
+        "recall_at_1_fpr": 0.0102,
+        "recall_at_5_fpr": 0.0255,
+        "recall_at_10_fpr": 0.0459,
+        "op_tpr": 0.2959,
+        "op_fpr": 0.3161,
+        "youden_j_at_op": -0.0201,
+        "brier": 0.3564,
+        "ece": 0.267,
+        "latency_p50_ms": 288.0,
+        "latency_p95_ms": 305.0
+      },
+      "paired_bootstrap_ft_minus_base": {
+        "in_dist_val": {
+          "delta_auc_ft_minus_base": 0.2168,
+          "ci95": [
+            0.1622,
+            0.2739
+          ],
+          "significant_gt_0": true
+        },
+        "scaleai_mrt_ood": {
+          "delta_auc_ft_minus_base": -0.1104,
+          "ci95": [
+            -0.2321,
+            0.0192
+          ],
+          "significant_gt_0": false
+        },
+        "strict_ood_combined": {
+          "delta_auc_ft_minus_base": -0.0254,
+          "ci95": [
+            -0.0661,
+            0.0158
+          ],
+          "significant_gt_0": false
+        }
+      },
       "canary_leaks": 0,
       "runner_script": "training/colab_t4_qlora.py"
     }

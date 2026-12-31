@@ -37,6 +37,8 @@ def generate_apollo_figure() -> Path:
     llm_j = _load("llm_judge_real_eval.json")
     ood = _load("ood_eval_report.json")
     abl = _load("apollo_monitoring_ablations.json")
+    qlora_p = REPORTS_DIR / "colab_qlora_results.json"
+    qlora = json.loads(qlora_p.read_text(encoding="utf-8")) if qlora_p.exists() else None
 
     gpu = llm_j["tier4_local_gpu_llm_scaling_curve"]
     minilm = llm_j["tier3_dense_minilm_mlp"]
@@ -48,13 +50,24 @@ def generate_apollo_figure() -> Path:
     # Panel A data: (label, val_auc, ood_auc)
     panel_a = [
         ("Det L1-L4", det["in_dist_val"]["roc_auc"], det["scaleai_mrt_ood"]["roc_auc"]),
-        ("TF-IDF+LR", ood["in_distribution_val"]["roc_auc"], ood["strict_held_out_ood_scaleai_mrt"]["roc_auc"]),
-        ("MiniLM MLP", minilm["in_dist_val"]["roc_auc"], minilm["scaleai_mrt_ood"]["roc_auc"]),
-        ("Gemma3 4B", gpu["gemma3:4b"]["in_dist_val"]["roc_auc"], gpu["gemma3:4b"]["scaleai_mrt_ood"]["roc_auc"]),
-        ("Qwen 1.5B", gpu["qwen2.5-coder:1.5b"]["in_dist_val"]["roc_auc"], gpu["qwen2.5-coder:1.5b"]["scaleai_mrt_ood"]["roc_auc"]),
-        ("Qwen 3B", gpu["qwen2.5-coder:3b"]["in_dist_val"]["roc_auc"], gpu["qwen2.5-coder:3b"]["scaleai_mrt_ood"]["roc_auc"]),
-        ("Qwen 7B", gpu["qwen2.5-coder:7b"]["in_dist_val"]["roc_auc"], gpu["qwen2.5-coder:7b"]["scaleai_mrt_ood"]["roc_auc"]),
+        ("TF-IDF", ood["in_distribution_val"]["roc_auc"], ood["strict_held_out_ood_scaleai_mrt"]["roc_auc"]),
+        ("MiniLM", minilm["in_dist_val"]["roc_auc"], minilm["scaleai_mrt_ood"]["roc_auc"]),
     ]
+    if qlora:
+        panel_a.append(
+            (
+                "QLoRA 1.5B",
+                qlora["finetuned_qlora"]["in_dist_val"]["roc_auc"],
+                qlora["finetuned_qlora"]["scaleai_mrt_ood"]["roc_auc"],
+            )
+        )
+    panel_a.extend(
+        [
+            ("Gemma 4B", gpu["gemma3:4b"]["in_dist_val"]["roc_auc"], gpu["gemma3:4b"]["scaleai_mrt_ood"]["roc_auc"]),
+            ("Qwen 3B", gpu["qwen2.5-coder:3b"]["in_dist_val"]["roc_auc"], gpu["qwen2.5-coder:3b"]["scaleai_mrt_ood"]["roc_auc"]),
+            ("Qwen 7B", gpu["qwen2.5-coder:7b"]["in_dist_val"]["roc_auc"], gpu["qwen2.5-coder:7b"]["scaleai_mrt_ood"]["roc_auc"]),
+        ]
+    )
 
     # Panel B: Causal 1-Shot Collapse vs Zero-Shot & Ensembles
     panel_b = [

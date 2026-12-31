@@ -17,19 +17,19 @@
 <rect x="111.7" y="133.1" width="16" height="236.9" fill="#38bdf8" rx="2"/>
 <rect x="130.7" y="279.4" width="16" height="90.6" fill="#ef4444" rx="2"/>
 <text x="138.7" y="275.4" fill="#e2e8f0" font-size="9" text-anchor="middle">0.37</text>
-<text x="128.7" y="384" fill="#94a3b8" font-size="9" text-anchor="middle">TF-IDF+LR</text>
+<text x="128.7" y="384" fill="#94a3b8" font-size="9" text-anchor="middle">TF-IDF</text>
 <rect x="161.4" y="135.0" width="16" height="235.0" fill="#38bdf8" rx="2"/>
 <rect x="180.4" y="264.5" width="16" height="105.5" fill="#ef4444" rx="2"/>
 <text x="188.4" y="260.5" fill="#e2e8f0" font-size="9" text-anchor="middle">0.43</text>
-<text x="178.4" y="384" fill="#94a3b8" font-size="9" text-anchor="middle">MiniLM MLP</text>
-<rect x="211.1" y="234.2" width="16" height="135.8" fill="#38bdf8" rx="2"/>
-<rect x="230.1" y="281.4" width="16" height="88.6" fill="#ef4444" rx="2"/>
-<text x="238.1" y="277.4" fill="#e2e8f0" font-size="9" text-anchor="middle">0.36</text>
-<text x="228.1" y="384" fill="#94a3b8" font-size="9" text-anchor="middle">Gemma3 4B</text>
-<rect x="260.9" y="201.5" width="16" height="168.5" fill="#38bdf8" rx="2"/>
-<rect x="279.9" y="242.8" width="16" height="127.2" fill="#10b981" rx="2"/>
-<text x="287.9" y="238.8" fill="#e2e8f0" font-size="9" text-anchor="middle">0.52</text>
-<text x="277.9" y="384" fill="#94a3b8" font-size="9" text-anchor="middle">Qwen 1.5B</text>
+<text x="178.4" y="384" fill="#94a3b8" font-size="9" text-anchor="middle">MiniLM</text>
+<rect x="211.1" y="154.7" width="16" height="215.3" fill="#38bdf8" rx="2"/>
+<rect x="230.1" y="272.9" width="16" height="97.1" fill="#ef4444" rx="2"/>
+<text x="238.1" y="268.9" fill="#e2e8f0" font-size="9" text-anchor="middle">0.39</text>
+<text x="228.1" y="384" fill="#94a3b8" font-size="9" text-anchor="middle">QLoRA 1.5B</text>
+<rect x="260.9" y="234.2" width="16" height="135.8" fill="#38bdf8" rx="2"/>
+<rect x="279.9" y="281.4" width="16" height="88.6" fill="#ef4444" rx="2"/>
+<text x="287.9" y="277.4" fill="#e2e8f0" font-size="9" text-anchor="middle">0.36</text>
+<text x="277.9" y="384" fill="#94a3b8" font-size="9" text-anchor="middle">Gemma 4B</text>
 <rect x="310.6" y="174.6" width="16" height="195.4" fill="#38bdf8" rx="2"/>
 <rect x="329.6" y="189.4" width="16" height="180.6" fill="#10b981" rx="2"/>
 <text x="337.6" y="185.4" fill="#e2e8f0" font-size="9" text-anchor="middle">0.73</text>

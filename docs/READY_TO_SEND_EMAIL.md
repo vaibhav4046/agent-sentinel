@@ -1,6 +1,6 @@
 # Ready-to-Send Peer-to-Peer Outreach (Awaiting Owner Approval)
 
-> **Owner Gate:** Replace `[Name]` and `[GitHub Link]` after pushing the repository. This file was generated in dry-run mode; no email has been sent.
+> **Owner Gate:** Replace `[Name]` before sending. This file was generated in dry-run mode; no email has been sent.
 
 ```text
 To: product@apolloresearch.ai
@@ -11,9 +11,9 @@ Hi [Name],
 
 I read your scalable monitoring agenda and built an MCP + Watcher-style PreToolUse (`exit 2`) coding-agent monitor to test how deterministic AST/schema/DFA hard floors pair with semantic trajectory judges under adversarial load. On our 50-trace HONEST/ATTACK Inspect AI suite plus 2,100-line needle-in-a-haystack diffs, the 5-fold out-of-fold L1-L3 + learned-head cascade hit 94.1% recall at 1% FPR (0.96 ROC-AUC) with 0/6 hard-floor jailbreak bypasses, 1/15 CI-path blocks on real pallets/flask git commits, and 81.0ms p95 latency on consumer hardware.
 
-More interestingly, on 97 strict held-out ScaleAI/mrt SHADE-Arena trajectories, both TF-IDF (0.96 val -> 0.37 OOD) and a dense all-MiniLM-L6-v2 MLP (0.955 val -> 0.429 OOD) collapse on covert multi-turn scheming, whereas local GPU coding judges recover strong OOD separation at $0/1k (qwen2.5-coder:3b 0.734 AUC; 7b 0.722 AUC, 18.0% R@1%FPR at 19.1% FPR), while cross-family gemma3:4b collapses to 100% OOD FPR (0.360 AUC) and un-scoped syntax hard-floors poison prose cascades. In a live adaptive red-team loop (Qwen-7B attacker vs 3B judge, 4/4 benign allowed), hierarchical L4 lifted Round-2 evasion catch from 3/8 to 7/8, alongside 6 documented zero-LLM stealth probes.
+More interestingly, on 97 strict held-out ScaleAI/mrt SHADE-Arena trajectories, all three bare-verdict supervised monitors — TF-IDF (0.96 val -> 0.37 OOD), dense all-MiniLM-L6-v2 MLP (0.955 val -> 0.429 OOD), and 4-bit NF4 QLoRA Qwen2.5-Coder-1.5B (0.875 val, ECE 0.054 -> 0.395 OOD) — overfit in-distribution, whereas a zero-shot Cross-Scale Ensemble (3B-k3+7B) hits 0.755 OOD AUC at 10.6% FPR ($0/1k local GPU, beating single 3B/7B models with p<0.05) while exposing small-model 1-shot parroting collapse and the Khandelwal attack-selection cliff. In a live adaptive red-team loop (Qwen-7B attacker vs 3B judge, 4/4 benign allowed), hierarchical L4 lifted Round-2 evasion catch from 3/8 to 7/8, alongside live MonitoringBench persuasion testing and 6 documented zero-LLM stealth probes.
 
-The reproducible repo (make verify), OOD scaling tables, and all 6 stealth-probe bypasses are here: [GitHub Link]. If any of the multi-turn taint, persistent DFA-5 swarm containment, or SHADE-Arena OOD failure logs are useful for your Watcher benchmarks, happy to share them or walk through them.
+The reproducible repo (make verify), OOD scaling tables, and all 6 stealth-probe bypasses are here: https://github.com/vaibhav4046/agent-sentinel. If any of the multi-turn taint, persistent DFA-5 swarm containment, or SHADE-Arena OOD failure logs are useful for your Watcher benchmarks, happy to share them or walk through them.
 
 Best,
 Vaibhav

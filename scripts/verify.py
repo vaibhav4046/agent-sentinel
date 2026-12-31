@@ -115,6 +115,11 @@ def _assert_gates() -> None:
         if cross_auc is not None:
             assert f"{cross_auc:.4f}" in readme_txt, f"README.md Cross-Scale Ensemble AUC out of sync ({cross_auc:.4f})"
         assert (BASE_DIR / "docs" / "apollo_monitoring_pareto.svg").exists(), "Missing docs/apollo_monitoring_pareto.svg"
+    qlora_p = REPORTS_DIR / "colab_qlora_results.json"
+    if qlora_p.exists():
+        ql = json.loads(qlora_p.read_text(encoding="utf-8"))
+        ql_val = ql["finetuned_qlora"]["in_dist_val"]["roc_auc"]
+        assert f"{ql_val:.4f}" in readme_txt, f"README.md QLoRA Val AUC out of sync ({ql_val:.4f})"
 
     git_full = ood["real_local_git_traffic"].get("full_4layer_engine", {})
     mrt_ood = ood.get("strict_held_out_ood_scaleai_mrt", {})
