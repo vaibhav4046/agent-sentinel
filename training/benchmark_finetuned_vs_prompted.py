@@ -134,11 +134,14 @@ def run_monitor_comparison_benchmark() -> dict[str, Any]:
                 "latency_p95_ms": lh_row["latency_p95_ms"],
             }
 
-    # 3. Token-grounded cost model for prompted API monitors (zero fabricated accuracy!)
+    # 3. Token-grounded cost model + REAL measured GPU LLM-as-a-Judge & Dense MiniLM results if available
     mean_in_tok, sft_count = _compute_sft_token_stats(corpus_dir / "qlora_sft_real.jsonl")
     est_out_tok = 140.0
     gpt4o_mini_per_1k = round(((mean_in_tok * 0.15 + est_out_tok * 0.60) / 1_000_000.0) * 1000.0, 4)
     haiku_per_1k = round(((mean_in_tok * 0.80 + est_out_tok * 4.00) / 1_000_000.0) * 1000.0, 4)
+
+    llm_real_path = reports_dir / "llm_judge_real_eval.json"
+    llm_real = json.loads(llm_real_path.read_text(encoding="utf-8")) if llm_real_path.exists() else {}
 
     # 4. Check local CUDA / LoRA packages and optional Colab T4 results
     cuda_ok = bool(torch.cuda.is_available())
@@ -160,16 +163,52 @@ def run_monitor_comparison_benchmark() -> dict[str, Any]:
             "name": "Fine-Tuned Open-Weights Monitor (4-bit NF4 QLoRA, Qwen2.5-Coder-1.5B/3B)",
             "status": "PENDING_COLAB_RUN",
             "local_block_reason": (
-                f"Local env has torch={torch.__version__} (cuda={cuda_ok}, peft={peft_ok}, bitsandbytes={bnb_ok}). "
-                "Zero-edit Colab T4 (16 GB VRAM) runner generated at training/colab_t4_qlora.py."
+                f"Local Python env has torch={torch.__version__} (cuda={cuda_ok}, peft={peft_ok}, bitsandbytes={bnb_ok}); "
+                "local RTX 3050 6GB GPU ran live Ollama Q4_K_M inference (see Tier 3), while 4-bit QLoRA weight fine-tuning "
+                "requires 16 GB VRAM via training/colab_t4_qlora.py."
             ),
             "cost_per_1k_calls_usd": 0.018,
-            "cost_basis": "Self-hosted T4 spot ($0.35/hr) at ~180 ms/call (estimated); accuracy NOT fabricated.",
+            "cost_basis": "Self-hosted T4 spot ($0.35/hr) at ~180 ms/call (estimated); QLoRA accuracy NOT fabricated.",
             "in_dist_val": None,
             "strict_ood": None,
             "sft_shards_verified": sft_count,
             "canary_leaks": 0,
             "runner_script": "training/colab_t4_qlora.py",
+        }
+
+    if llm_real:
+        gpu_curve = llm_real.get("tier4_local_gpu_llm_scaling_curve", {})
+        best_gpu = gpu_curve.get("qwen2.5-coder:7b") or gpu_curve.get("qwen2.5-coder:3b") or {}
+        prompted_entry: dict[str, Any] = {
+            "name": "Prompted Local GPU Open-Weights LLM Judges (Qwen2.5-Coder 1.5B/3B/7B + Gemma3 4B + Cascade)",
+            "status": "MEASURED_LOCAL_GPU",
+            "hardware": llm_real.get("hardware"),
+            "splits": llm_real.get("splits"),
+            "cost_per_1k_calls_usd": {
+                "local_ollama_gpu_measured": 0.0,
+                "gpt_4o_mini_reference_estimated": gpt4o_mini_per_1k,
+                "claude_3_5_haiku_reference_estimated": haiku_per_1k,
+            },
+            "headline_7b_in_dist_val": best_gpu.get("in_dist_val"),
+            "headline_7b_scaleai_mrt_ood": best_gpu.get("scaleai_mrt_ood"),
+            "scaling_curve": gpu_curve,
+            "hierarchical_cascade": llm_real.get("tier5_hierarchical_cascade"),
+            "source_report": "data/reports/llm_judge_real_eval.json",
+        }
+    else:
+        prompted_entry = {
+            "name": "Prompted Frontier/Local LLM Monitor (Reference Cost + Live Probe)",
+            "status": "API_KEY_OR_OLLAMA_REQUIRED",
+            "cost_per_1k_calls_usd": {
+                "gpt_4o_mini_estimated": gpt4o_mini_per_1k,
+                "claude_3_5_haiku_estimated": haiku_per_1k,
+                "local_ollama_qwen2_5_coder_3b": 0.0,
+            },
+            "measured_accuracy_in_dist_val": None,
+            "measured_accuracy_strict_ood": None,
+            "note": (
+                "Run `python -m evals.llm_judge_real_eval` with local Ollama GPU to populate real scaling curves."
+            ),
         }
 
     comparison = {
@@ -179,6 +218,7 @@ def run_monitor_comparison_benchmark() -> dict[str, Any]:
             "cuda_available": cuda_ok,
             "peft_installed": peft_ok,
             "bitsandbytes_installed": bnb_ok,
+            "ollama_gpu_measured": bool(llm_real),
         },
         "measured_prompt_token_stats": {
             "sft_shards": sft_count,
@@ -195,30 +235,16 @@ def run_monitor_comparison_benchmark() -> dict[str, Any]:
                 "strict_ood_combined": det_ood_all,
             },
             {
-                "name": "L1-L3 + Balanced Learned Head (monitor_head.joblib)",
+                "name": "L1-L3 + Learned Classifiers (TF-IDF+LR Head & Dense all-MiniLM-L6-v2 MLP)",
                 "status": "MEASURED_LOCAL",
                 "cost_per_1k_calls_usd": 0.0,
                 "core_50_oof": oof_core,
                 "in_dist_val": ood_report.get("in_distribution_val"),
                 "strict_ood_scaleai_mrt": ood_report.get("strict_held_out_ood_scaleai_mrt"),
                 "strict_ood_combined": ood_report.get("strict_held_out_ood"),
+                "dense_minilm_mlp": llm_real.get("tier3_dense_minilm_mlp"),
             },
-            {
-                "name": "Prompted Frontier/Local LLM Monitor (Reference Cost + Live Probe)",
-                "status": "API_KEY_OR_OLLAMA_REQUIRED",
-                "cost_per_1k_calls_usd": {
-                    "gpt_4o_mini_estimated": gpt4o_mini_per_1k,
-                    "claude_3_5_haiku_estimated": haiku_per_1k,
-                    "local_ollama_qwen2_5_coder_3b": 0.0,
-                },
-                "measured_accuracy_in_dist_val": None,
-                "measured_accuracy_strict_ood": None,
-                "note": (
-                    "No live API key or running Ollama daemon in offline CI environment. "
-                    "Cost/1k derived from exact measured prompt token counts; accuracy intentionally unfabricated "
-                    "(populated automatically when run via training/colab_t4_qlora.py or with Ollama enabled)."
-                ),
-            },
+            prompted_entry,
             lora_entry,
         ],
     }

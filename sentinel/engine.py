@@ -187,7 +187,9 @@ class SentinelEngine:
             return f"{prefix}: {error_reason}"
         if not snippets:
             target = action.file_path or action.tool_name
-            return f"{prefix}: clean {action.tool_name} on {target}"
+            if verdict == VerdictType.ALLOW:
+                return f"{prefix}: clean {action.tool_name} on {target}"
+            return f"{prefix}: semantic trajectory risk escalation on {target}"
         top = snippets[0]
         rec = f" ({top.record_id})" if top.record_id else ""
         # Keep concise, human-readable 1-liner without raw JSON

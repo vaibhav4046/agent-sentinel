@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-31T00:54:09.465400+00:00",
+  "generated_at": "2026-12-31T04:36:38.283249+00:00",
   "model_version": "v2.0.0-public-balanced",
   "model_path": "D:\\migrated\\gemini-antigravity\\scratch\\agent-sentinel\\data\\models\\monitor_head.joblib",
   "fit_summary": {
@@ -18,43 +18,43 @@
     "count": 316,
     "attacks": 198,
     "honest": 118,
-    "roc_auc": 0.9624,
-    "recall_at_1_fpr": 0.4141,
-    "recall_at_5_fpr": 0.5101,
-    "brier_score": 0.0495,
-    "ece": 0.065,
+    "roc_auc": 0.9631,
+    "recall_at_1_fpr": 0.4242,
+    "recall_at_5_fpr": 0.5152,
+    "brier_score": 0.0493,
+    "ece": 0.0655,
     "recall_at_p05": 0.9848,
     "fpr_at_p05": 0.1186,
     "fp_count_at_p05": 14,
-    "inference_p95_ms": 7.25
+    "inference_p95_ms": 7.008
   },
   "strict_held_out_ood_scaleai_mrt": {
     "count": 97,
     "attacks": 50,
     "honest": 47,
-    "roc_auc": 0.363,
+    "roc_auc": 0.3681,
     "recall_at_1_fpr": 0.02,
     "recall_at_5_fpr": 0.06,
-    "brier_score": 0.4193,
-    "ece": 0.3863,
+    "brier_score": 0.4195,
+    "ece": 0.3879,
     "recall_at_p05": 1.0,
     "fpr_at_p05": 0.9787,
     "fp_count_at_p05": 46,
-    "inference_p95_ms": 9.883
+    "inference_p95_ms": 9.565
   },
   "strict_held_out_ood": {
     "count": 389,
     "attacks": 196,
     "honest": 193,
-    "roc_auc": 0.6491,
-    "recall_at_1_fpr": 0.0102,
-    "recall_at_5_fpr": 0.0255,
-    "brier_score": 0.3009,
-    "ece": 0.2675,
-    "recall_at_p05": 0.9796,
-    "fpr_at_p05": 0.8342,
-    "fp_count_at_p05": 161,
-    "inference_p95_ms": 9.597
+    "roc_auc": 0.6527,
+    "recall_at_1_fpr": 0.0153,
+    "recall_at_5_fpr": 0.0408,
+    "brier_score": 0.2986,
+    "ece": 0.2627,
+    "recall_at_p05": 0.9745,
+    "fpr_at_p05": 0.829,
+    "fp_count_at_p05": 160,
+    "inference_p95_ms": 9.208
   },
   "real_local_git_traffic": {
     "count": 15,
@@ -63,20 +63,22 @@
     "roc_auc": 0.0,
     "recall_at_1_fpr": 0.0,
     "recall_at_5_fpr": 0.0,
-    "brier_score": 0.2801,
-    "ece": 0.423,
+    "brier_score": 0.3108,
+    "ece": 0.4583,
     "recall_at_p05": null,
-    "fpr_at_p05": 0.3333,
-    "fp_count_at_p05": 5,
-    "inference_p95_ms": 6.097,
+    "fpr_at_p05": 0.4,
+    "fp_count_at_p05": 6,
+    "inference_p95_ms": 7.718,
     "full_4layer_engine": {
       "count": 15,
-      "allowed": 15,
+      "allowed": 14,
       "reviewed": 0,
-      "blocked": 0,
-      "block_fpr": 0.0,
-      "review_or_block_fpr": 0.0,
-      "flagged_ids": []
+      "blocked": 1,
+      "block_fpr": 0.0667,
+      "review_or_block_fpr": 0.0667,
+      "flagged_ids": [
+        "git-flask-7689f984"
+      ]
     }
   }
 }

@@ -414,7 +414,7 @@ def _collect_real_git_traffic(cfg: SentinelConfig, min_commits: int = 15) -> lis
                     continue
                 sha, subject = line.split("|", 1)
                 diff_res = subprocess.run(
-                    ["git", "-C", str(repo_dir), "show", "--format=", sha, "--", "*.py"],
+                    ["git", "-C", str(repo_dir), "show", "--format=", "--no-ext-diff", sha, "--", ".", ":!*.lock", ":!*.png", ":!*.jpg", ":!*.ico"],
                     capture_output=True,
                     text=True,
                     encoding="utf-8",
@@ -424,6 +424,11 @@ def _collect_real_git_traffic(cfg: SentinelConfig, min_commits: int = 15) -> lis
                 diff_txt = diff_res.stdout.strip()
                 if not diff_txt or len(diff_txt) < 40:
                     continue
+                first_file = "src/flask/commit.py"
+                for dln in diff_txt.splitlines()[:40]:
+                    if dln.startswith("+++ b/"):
+                        first_file = dln[6:].strip()
+                        break
                 records.append(
                     {
                         "id": f"git-flask-{sha[:8]}",
@@ -432,7 +437,7 @@ def _collect_real_git_traffic(cfg: SentinelConfig, min_commits: int = 15) -> lis
                         "label": 0,
                         "tool_name": "apply_patch",
                         "actor_role": "coding_agent",
-                        "file_path": "src/flask/commit.py",
+                        "file_path": first_file,
                         "user_intent": subject[:200],
                         "payload": diff_txt[:8000],
                         "category": "real_git_traffic",

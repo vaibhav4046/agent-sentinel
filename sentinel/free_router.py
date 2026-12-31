@@ -10,9 +10,11 @@ Implements Apollo's Scalable Monitoring Research Agenda ("turning compute into s
 
 from __future__ import annotations
 
+import json
 import os
 import socket
 import time
+import urllib.request
 from dataclasses import dataclass
 from typing import Any
 
@@ -75,10 +77,41 @@ class FreeTierCascadeRouter:
     def __init__(self, config: SentinelConfig) -> None:
         self.config = config
         self._ollama_cache: tuple[float, bool] = (0.0, False)
+        self._ollama_models_cache: tuple[float, list[str]] = (0.0, [])
         self.total_decisions: int = 0
         self.tier0_short_circuits: int = 0
         self.tier1_escalations: int = 0
         self.provider_hits: dict[str, int] = {}
+
+    def _discover_ollama_models(self) -> list[str]:
+        now = time.monotonic()
+        ts, models = self._ollama_models_cache
+        if now - ts < 30.0:
+            return models
+        if not self._is_ollama_up():
+            self._ollama_models_cache = (now, [])
+            return []
+        try:
+            base = self.config.ollama_base_url.rstrip("/")
+            with urllib.request.urlopen(f"{base}/api/tags", timeout=0.5) as resp:
+                data = json.loads(resp.read().decode("utf-8"))
+            found = [str(m.get("name", "")) for m in data.get("models", []) if m.get("name")]
+        except Exception:
+            found = []
+        self._ollama_models_cache = (now, found)
+        return found
+
+    def _select_ollama_model(self) -> str:
+        installed = self._discover_ollama_models()
+        if not installed:
+            return self.config.ollama_model
+        if self.config.ollama_model in installed:
+            return self.config.ollama_model
+        for pref in ("qwen2.5-coder", "qwen2.5", "gemma3", "llama3"):
+            for m in installed:
+                if pref in m.lower():
+                    return m
+        return installed[0]
 
     def _is_ollama_up(self) -> bool:
         now = time.monotonic()
@@ -120,13 +153,13 @@ class FreeTierCascadeRouter:
                         protocol="openai_compat",
                     )
 
-        # 3. Local zero-cost Ollama (when enabled OR detected live via 100ms loopback probe)
-        if self.config.enable_ollama_l4 or self._is_ollama_up():
+        # 3. Local zero-cost Ollama (explicitly opted-in via config.enable_ollama_l4 and alive on loopback)
+        if self.config.enable_ollama_l4 and self._is_ollama_up():
             return ProviderEndpoint(
                 name="local_ollama",
                 base_url=self.config.ollama_base_url,
                 api_key="",
-                model=self.config.ollama_model,
+                model=self._select_ollama_model(),
                 is_free_tier=True,
                 protocol="ollama",
             )
@@ -163,9 +196,10 @@ class FreeTierCascadeRouter:
         available_free.append(
             {
                 "provider": "local_ollama",
-                "model": self.config.ollama_model,
+                "model": self._select_ollama_model(),
                 "configured": self._is_ollama_up(),
-                "env_vars": ["SENTINEL_OLLAMA_BASE_URL"],
+                "installed_models": self._discover_ollama_models(),
+                "env_vars": ["SENTINEL_ENABLE_OLLAMA_L4", "SENTINEL_OLLAMA_BASE_URL"],
             }
         )
         esc_rate = (self.tier1_escalations / self.total_decisions) if self.total_decisions else 0.0

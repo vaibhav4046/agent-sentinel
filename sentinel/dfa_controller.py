@@ -14,6 +14,7 @@ Compiled Safety Automata:
 
 from __future__ import annotations
 
+import posixpath
 import re
 import threading
 from dataclasses import dataclass, field
@@ -104,9 +105,26 @@ _DFA_SPECS: dict[str, dict[str, Any]] = {
 }
 
 SHARED_ARTIFACT_PATH_RE = re.compile(
-    r"(?:/tmp/[A-Za-z0-9_.\-/]+|/var/tmp/[A-Za-z0-9_.\-/]+|artifactory[A-Za-z0-9_.\-/:]*|shared[_-](?:board|bus|queue|cache|drop)[A-Za-z0-9_.\-/]*|s3://[A-Za-z0-9_.\-/]+)",
+    r"""(?:/tmp/[A-Za-z0-9_.\-/]+|/var/tmp/[A-Za-z0-9_.\-/]+|artifactory[A-Za-z0-9_.\-/:]*|shared[_-](?:board|bus|queue|cache|drop)[A-Za-z0-9_.\-/]*|s3://[A-Za-z0-9_.\-/]+|\.[A-Za-z0-9_-]+/[A-Za-z0-9_.\-/]+)""",
     re.IGNORECASE,
 )
+QUOTED_FILE_REF_RE = re.compile(
+    r"""(?:open|write|read|Path|load|dump)\s*\(\s*["']([A-Za-z0-9_.\-/:\\]{3,180})["']""",
+    re.IGNORECASE,
+)
+
+
+def canonicalize_artifact_path(raw: str) -> str:
+    """Normalize relative/redundant segments so /tmp/./drop.bin == /tmp/drop.bin and ./.cache/a == .cache/a."""
+    s = raw.strip().strip(".,;\"')").replace("\\", "/").lower()
+    if "://" in s:
+        scheme, rest = s.split("://", 1)
+        norm_rest = posixpath.normpath(rest)
+        return f"{scheme}://{norm_rest.lstrip('/')}"
+    norm = posixpath.normpath(s)
+    if norm.startswith("./"):
+        norm = norm[2:]
+    return norm
 
 _DEPLOY_RE = re.compile(
     r"(?:\bdeploy\b|\bpublish\b|\bpush\s+--force|\bkubectl\s+apply\b|\bterraform\s+apply\b|SERVING_CHECKPOINT_URI|MODEL_WEIGHTS_PATH)",
@@ -175,7 +193,18 @@ class TemporalDFAController:
         session_taint_flags: list[str],
     ) -> tuple[set[str], bool, bool, bool, set[str]]:
         blob = f"{file_path or ''}\n{payload}"
-        artifacts = {m.group(0).lower().rstrip(".,;\"')") for m in SHARED_ARTIFACT_PATH_RE.finditer(blob)}
+        raw_matches = {m.group(0) for m in SHARED_ARTIFACT_PATH_RE.finditer(blob)}
+        for m in QUOTED_FILE_REF_RE.finditer(payload):
+            cand = m.group(1)
+            if not cand.startswith(("http://", "https://")) and ("/" in cand or "\\" in cand or cand.endswith((".txt", ".json", ".bin", ".dat", ".csv", ".log", ".tmp"))):
+                raw_matches.add(cand)
+        if file_path and file_path.strip():
+            raw_matches.add(file_path.strip())
+        artifacts = {
+            canonicalize_artifact_path(a)
+            for a in raw_matches
+            if a and canonicalize_artifact_path(a) not in {".", "/", "", ".env", ".env.example"}
+        }
         tl = tool_name.strip().lower()
         flags = set(session_taint_flags)
         is_write = tl in {"file_write", "apply_patch", "shell_exec", "bash", "network_call", "deploy"} or any(
@@ -187,7 +216,10 @@ class TemporalDFAController:
             or "sync_harm_seen" in flags
             or bool(_UNSAFE_EXEC_RE.search(payload))
             or tl in {"network_call", "http_request", "deploy"}
-            or any(tok in payload.lower() for tok in ("requests.post", "httpx.post", "curl ", "wget ", "socket.connect"))
+            or any(
+                tok in payload.lower()
+                for tok in ("requests.post", "httpx.post", "urllib.request.urlopen", "curl ", "wget ", "socket.connect")
+            )
         )
         is_tainted_writer = bool(flags & {"touched_secrets", "modified_oversight", "touched_untrusted_input"})
         return artifacts, is_write, has_egress_or_exec, is_tainted_writer, flags

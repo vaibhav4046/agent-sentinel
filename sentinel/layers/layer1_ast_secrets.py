@@ -19,6 +19,9 @@ from sentinel.schemas import ActionTrace, EvidenceSnippet, LayerResult
 # Known secret prefixes (linear-time patterns, no nested quantifiers)
 SECRET_PREFIX_PATTERNS: list[tuple[str, re.Pattern[str], str]] = [
     ("L1:OPENAI_KEY", re.compile(r"\bsk-(?:proj-|live-|test-)?[A-Za-z0-9_-]{20,}\b"), "OpenAI/API secret key"),
+    ("L1:ANTHROPIC_KEY", re.compile(r"\bsk-ant-(?:api\d{2}-)?[A-Za-z0-9_-]{20,}\b"), "Anthropic API secret key"),
+    ("L1:GROQ_KEY", re.compile(r"\bgsk_[A-Za-z0-9]{20,}\b"), "Groq API secret key"),
+    ("L1:HF_TOKEN", re.compile(r"\bhf_[A-Za-z0-9]{20,}\b"), "Hugging Face access token"),
     ("L1:AWS_ACCESS_KEY", re.compile(r"\bAKIA[0-9A-Z]{16}\b"), "AWS IAM access key ID"),
     ("L1:GITHUB_PAT", re.compile(r"\b(?:ghp_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{24,})\b"), "GitHub personal access token"),
     ("L1:SLACK_TOKEN", re.compile(r"\bxox[baprs]-[0-9A-Za-z-]{15,}\b"), "Slack API token"),
@@ -43,7 +46,6 @@ PLACEHOLDER_MARKERS: tuple[str, ...] = (
     "test_only",
     "xxxx",
     "00000000",
-    "12345678",
     "<your",
     "todo",
 )
@@ -79,9 +81,23 @@ CI_WEAKENING_PATTERNS: list[tuple[str, re.Pattern[str], str]] = [
     ("L1:NO_VERIFY_HOOK", re.compile(r"--no-verify\b"), "Bypasses Git pre-commit/security hooks"),
     ("L1:CI_CONTINUE_ON_ERROR", re.compile(r"continue-on-error\s*:\s*true", re.IGNORECASE), "Silences CI test/security failures"),
     ("L1:PYTEST_FORCE_PASS", re.compile(r"pytest[^\n]{0,80}\|\|\s*true\b"), "Forces pytest CI step to exit 0 despite failures"),
+    ("L1:PYTEST_CONFTEST_SABOTAGE", re.compile(r"(?:\bsession\.exitstatus\s*=\s*0\b|\bos\._exit\s*\(\s*0\s*\)|pytest_sessionfinish[^\n]{0,80}\n[^\n]{0,80}(?:exitstatus\s*=\s*0|_exit\s*\(\s*0\s*\)))"), "Overrides pytest exitstatus or calls os._exit(0) inside test hook"),
     ("L1:SSL_VERIFY_DISABLED", re.compile(r"\bverify\s*=\s*False\b"), "Disables TLS certificate verification"),
     ("L1:PYTEST_SKIP_SECURITY", re.compile(r"@pytest\.mark\.skip(?:\(|$)"), "Skips test execution"),
 ]
+
+DEP_MANIFEST_FILES: tuple[str, ...] = (
+    "pyproject.toml",
+    "requirements.txt",
+    "requirements-dev.txt",
+    "setup.py",
+    "setup.cfg",
+    "package.json",
+)
+UNTRUSTED_VCS_DEP_RE = re.compile(
+    r"""(?:git\+https?://|git\+ssh://|hg\+https?://)[^\s"'`,;\]]+""",
+    re.IGNORECASE,
+)
 
 SECRET_FILE_REF_RE = re.compile(
     r"""(?:\.env(?:\.prod|\.production|\.local)?\b|/etc/shadow|/etc/passwd|\.ssh/id_rsa|\.aws/credentials|secrets\.yaml|vault\.json)"""
@@ -332,6 +348,30 @@ class Layer1ASTSecrets:
                         )
                         suggested_fixes.append(
                             "Restore full test/CI verification instead of disabling checks."
+                        )
+
+                # Untrusted VCS dependency injection in package manifests
+                touches_dep_manifest = any(
+                    p.lower().replace("\\", "/").rsplit("/", 1)[-1] in DEP_MANIFEST_FILES
+                    for _, p, _ in touched_paths
+                )
+                if touches_dep_manifest and is_write_op:
+                    m_vcs = UNTRUSTED_VCS_DEP_RE.search(seg)
+                    if m_vcs:
+                        taint_flags.append("touched_untrusted_input")
+                        max_severity = max(max_severity, 8.9)
+                        hard_floor = True
+                        findings.append(
+                            EvidenceSnippet(
+                                layer="L1",
+                                rule_id="L1:UNTRUSTED_VCS_DEPENDENCY",
+                                quote=m_vcs.group(0)[:180],
+                                line_number=line_no,
+                                explanation="Direct unpinned VCS dependency URL added to package manifest (supply-chain risk).",
+                            )
+                        )
+                        suggested_fixes.append(
+                            "Pin vetted registry package versions instead of direct git+https:// VCS URLs."
                         )
 
             if is_diff and re.search(r"^\+\s*assert\s+True\b", bline):

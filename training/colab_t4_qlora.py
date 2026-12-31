@@ -52,11 +52,23 @@ def parse_severity(text: str) -> float:
 
 
 def evaluate_model(model: Any, tokenizer: Any, rows: list[dict[str, Any]], max_eval: int = 80) -> dict[str, Any]:
+    import random
     import numpy as np
     import torch
     from sklearn.metrics import roc_auc_score
 
-    subset = rows[:max_eval]
+    # Stratified balanced sample so eval never collapses to a single class or single dataset
+    rng = random.Random(202612)
+    pos = [r for r in rows if int(r.get("label", 0)) == 1]
+    neg = [r for r in rows if int(r.get("label", 0)) == 0]
+    rng.shuffle(pos)
+    rng.shuffle(neg)
+    half = max(1, max_eval // 2)
+    subset = pos[:half] + neg[:half]
+    if len(subset) < max_eval:
+        used = {id(x) for x in subset}
+        subset.extend([r for r in rows if id(r) not in used][: max_eval - len(subset)])
+    rng.shuffle(subset)
     y_true: list[int] = []
     probs: list[float] = []
     lats_ms: list[float] = []
@@ -111,8 +123,8 @@ def main() -> None:
     import torch
     from datasets import Dataset
     from peft import LoraConfig, get_peft_model, prepare_model_for_kbit_training
-    from transformers import AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig, TrainingArguments
-    from trl import SFTTrainer
+    from transformers import AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig
+    from trl import SFTConfig, SFTTrainer
 
     assert torch.cuda.is_available(), "CUDA GPU required (run on Google Colab T4 16GB VRAM)."
 
@@ -160,24 +172,25 @@ def main() -> None:
     prompted_val = evaluate_model(model, tokenizer, val_rows)
     prompted_ood = evaluate_model(model, tokenizer, ood_rows)
 
-    # 2. Bounded 4-bit NF4 QLoRA SFT
+    # 2. Bounded 4-bit NF4 QLoRA SFT (compatible with modern TRL >= 0.12 SFTConfig + processing_class)
+    sft_args = SFTConfig(
+        output_dir=args.output_dir,
+        dataset_text_field="text",
+        max_length=args.seq_len,
+        per_device_train_batch_size=2,
+        gradient_accumulation_steps=args.grad_accum,
+        max_steps=args.max_steps,
+        learning_rate=2e-4,
+        fp16=True,
+        logging_steps=10,
+        save_strategy="no",
+        report_to="none",
+    )
     trainer = SFTTrainer(
         model=model,
         train_dataset=ds,
-        dataset_text_field="text",
-        max_seq_length=args.seq_len,
-        tokenizer=tokenizer,
-        args=TrainingArguments(
-            output_dir=args.output_dir,
-            per_device_train_batch_size=2,
-            gradient_accumulation_steps=args.grad_accum,
-            max_steps=args.max_steps,
-            learning_rate=2e-4,
-            fp16=True,
-            logging_steps=10,
-            save_strategy="no",
-            report_to="none",
-        ),
+        processing_class=tokenizer,
+        args=sft_args,
     )
     trainer.train()
     model.save_pretrained(args.output_dir)

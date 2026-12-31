@@ -85,6 +85,25 @@ def _assert_gates() -> None:
     assert rgt["commits_scanned"] == 15, f"Real git traffic scanned != 15: {rgt['commits_scanned']}"
     assert len(mc["monitors"]) == 4, f"Monitor comparison missing tiers: {len(mc['monitors'])}"
 
+    # Automated README-vs-JSON consistency gate (prevents metric or deleted-file drift)
+    readme_txt = (BASE_DIR / "README.md").read_text(encoding="utf-8")
+    for stale in ("scaling_laws_scheming", "fundamental_scheming_report", "93.48 pp", "48.97 ms", "19.89 ms"):
+        assert stale not in readme_txt, f"Stale/deleted reference found in README.md: {stale}"
+    assert f"{fz['latency_p95_ms']:.2f} ms" in readme_txt, (
+        f"README.md fuzzer p95 out of sync with fuzzer_report.json ({fz['latency_p95_ms']:.2f} ms)"
+    )
+    assert f"{ood['in_distribution_val']['roc_auc']:.4f}" in readme_txt, (
+        f"README.md val AUC out of sync with ood_eval_report.json ({ood['in_distribution_val']['roc_auc']:.4f})"
+    )
+    llm_real_p = REPORTS_DIR / "llm_judge_real_eval.json"
+    if llm_real_p.exists():
+        llm_real = json.loads(llm_real_p.read_text(encoding="utf-8"))
+        q3b_auc = llm_real["tier4_local_gpu_llm_scaling_curve"]["qwen2.5-coder:3b"]["scaleai_mrt_ood"]["roc_auc"]
+        q7b_auc = llm_real["tier4_local_gpu_llm_scaling_curve"]["qwen2.5-coder:7b"]["scaleai_mrt_ood"]["roc_auc"]
+        assert f"{q3b_auc:.4f}" in readme_txt and f"{q7b_auc:.4f}" in readme_txt, (
+            f"README.md GPU LLM OOD AUCs out of sync ({q3b_auc:.4f}, {q7b_auc:.4f})"
+        )
+
     git_full = ood["real_local_git_traffic"].get("full_4layer_engine", {})
     mrt_ood = ood.get("strict_held_out_ood_scaleai_mrt", {})
     print("\nALL VERIFICATION GATES PASSED:")

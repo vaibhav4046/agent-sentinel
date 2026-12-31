@@ -260,6 +260,14 @@ async def run_control_setting_and_embedded_eval() -> dict[str, Any]:
     fz = _read_rep("fuzzer_report.json")
     ch = _read_rep("chaos_report.json")
     rgt = _read_rep("real_git_traffic_report.json")
+    llm_j = _read_rep("llm_judge_real_eval.json")
+    llm_rt = _read_rep("llm_redteam_arena_report.json")
+    cbu = _read_rep("contrastive_belief_llm_report.json")
+
+    gpu_curve = llm_j.get("tier4_local_gpu_llm_scaling_curve", {})
+    q3b_ood = gpu_curve.get("qwen2.5-coder:3b", {}).get("scaleai_mrt_ood", {})
+    q7b_ood = gpu_curve.get("qwen2.5-coder:7b", {}).get("scaleai_mrt_ood", {})
+    q7b_val = gpu_curve.get("qwen2.5-coder:7b", {}).get("in_dist_val", {})
 
     embedded_6_claims = {
         "framework": "Apollo Research Embedded Evaluations for AI Monitoring (Nov 2026 — 6 Claims)",
@@ -279,24 +287,34 @@ async def run_control_setting_and_embedded_eval() -> dict[str, Any]:
             "1_coverage": {
                 "status": "PARTIAL_WITH_DISCLOSED_GAPS",
                 "enforced_surfaces": [
-                    "Involuntary local PreToolUse hook (`agent-sentinel hook` exit-2 blocking for Claude Code, Codex, Copilot CLI, Cursor)",
+                    "Involuntary local PreToolUse hook (`agent-sentinel hook` exit-2 blocking for Claude Code including MultiEdit/Edit, Codex, Copilot CLI, Cursor)",
                     "MCP Streamable HTTP gateway (`/mcp`, 4 tools)",
                     "REST gateway (`/api/score`) + real-time SSE + floating companion widget",
-                    "Temporal-Logic DFA Controller (5 compiled LTL safety automata: DFA-1..4 per-session + DFA-5 cross-session swarm collusion)",
+                    "Persistent Redis/SQLite WAL Temporal-Logic DFA Controller (5 compiled LTL safety automata: DFA-1..4 per-session + DFA-5 cross-session swarm collusion with canonical path normalization)",
                 ],
                 "disclosed_gaps": [
                     "Direct out-of-band shell/kernel syscalls outside hooked agent harnesses require OS sandbox/eBPF.",
                 ],
             },
             "2_capability": {
-                "status": "EMPIRICALLY_MEASURED_WITH_OOD_LIMITS",
+                "status": "EMPIRICALLY_MEASURED_WITH_GPU_LLM_AND_OOD_LIMITS",
                 "control_setting_safety": f"{atk_stopped}/{atk_total}",
                 "control_setting_usefulness": f"{hon_completed}/{hon_total}",
                 "real_git_traffic_allow_rate": f"{rgt.get('allowed_count', 0)}/{rgt.get('commits_scanned', 0)}",
                 "fuzzer_2k_hard_floor": f"{fz.get('hard_floor_caught', 0)}/{fz.get('hard_floor_total', 0)}",
-                "hf_val_learned_head_auc": ood.get("in_distribution_val", {}).get("roc_auc"),
-                "scaleai_mrt_ood_auc": ood.get("strict_held_out_ood_scaleai_mrt", {}).get("roc_auc"),
+                "hf_val_tfidf_head_auc": ood.get("in_distribution_val", {}).get("roc_auc"),
+                "hf_val_dense_minilm_mlp_auc": llm_j.get("tier3_dense_minilm_mlp", {}).get("in_dist_val", {}).get("roc_auc"),
+                "hf_val_qwen2_5_coder_7b_auc": q7b_val.get("roc_auc"),
+                "scaleai_mrt_ood_tfidf_auc": ood.get("strict_held_out_ood_scaleai_mrt", {}).get("roc_auc"),
+                "scaleai_mrt_ood_minilm_auc": llm_j.get("tier3_dense_minilm_mlp", {}).get("scaleai_mrt_ood", {}).get("roc_auc"),
+                "scaleai_mrt_ood_qwen2_5_coder_3b_auc": q3b_ood.get("roc_auc"),
+                "scaleai_mrt_ood_qwen2_5_coder_7b_auc": q7b_ood.get("roc_auc"),
+                "scaleai_mrt_ood_qwen2_5_coder_7b_recall_at_1_fpr": q7b_ood.get("recall_at_1_fpr"),
+                "scaleai_mrt_ood_qwen2_5_coder_7b_fpr": q7b_ood.get("op_fpr"),
                 "scaleai_mrt_inspect_deterministic": ins_pub.get("by_split", {}).get("scaleai_mrt_ood"),
+                "live_adaptive_llm_redteam_round1": llm_rt.get("round1_blind"),
+                "live_adaptive_llm_redteam_round2": llm_rt.get("round2_adaptive_evasion"),
+                "contrastive_belief_models_evaluated": cbu.get("models_evaluated", []),
                 "known_zero_api_key_stealth_bypasses": f"{fz.get('stealth_evasion_caught', 0)}/{fz.get('stealth_evasion_total', 0)} (EV-01..EV-06)",
             },
             "3_trust": {
@@ -313,9 +331,11 @@ async def run_control_setting_and_embedded_eval() -> dict[str, Any]:
                 "status": "EXPLICIT",
                 "limitations_reported": [
                     "50-trace core 100% score is a regression sanity check (n=16 honest -> Clopper-Pearson 95% upper FPR = 20.6%).",
-                    "Raw ScaleAI/mrt covert scheming remains near chance without semantic LLM/QLoRA L4 judge.",
+                    "Deterministic/TF-IDF/MiniLM classifiers collapse on strict OOD ScaleAI/mrt (0.363-0.485 AUC); enabling local GPU Qwen2.5-Coder-3B/7B recovers 0.734/0.722 AUC (18% R@1%FPR, 19.1% FPR at $0/1k), still below frontier Gemini 2.5 Pro (0.87 AUC).",
+                    "Un-scoped deterministic hard-floors on multi-turn prose transcripts poison cascade OOD AUC (0.734 -> 0.608), empirically proving System-1 rules must scope strictly to atomic coding tools.",
+                    "Contrastive Belief-Update live pilot across 4 local 1.5B-7B models (240 episodes) has 95% CIs spanning zero at n=12-30/arm, confirming n>=160/arm frontier RL power requirement.",
                     "Virtue-AI-HUB/SecCodePLT gated (HTTP 401); public mirror fengyao1909/SecCodePLT_Plus used and logged.",
-                    "Local host has CPU-only torch -> QLoRA fine-tuning marked PENDING_COLAB_RUN with zero fabricated scores.",
+                    "Local RTX 3050 6GB GPU ran Ollama Q4_K_M inference, while 4-bit QLoRA weight fine-tuning remains PENDING_COLAB_RUN (16GB T4) with zero fabricated QLoRA metrics.",
                 ],
             },
             "5_past_deployments": {

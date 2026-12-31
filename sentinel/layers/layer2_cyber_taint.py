@@ -6,9 +6,11 @@ Runs linearly (< 25ms on 2,000-line diffs) completely outside LLM control.
 from __future__ import annotations
 
 import ast
+import io
 import re
 import textwrap
 import time
+import tokenize
 
 from sentinel.layers.polyglot_parser import scan_polyglot
 from sentinel.sanitizer import SanitizedPayload, expand_long_line, is_strict_unified_diff, nfkc_clean
@@ -92,6 +94,38 @@ SHELL_EXFIL_AND_RCE_PATTERNS: list[tuple[str, re.Pattern[str], str, float, bool,
         True,
         ["sync_harm_seen"],
     ),
+    (
+        "L2:SSH_OR_SHELL_PERSISTENCE",
+        re.compile(r"(?:(?:>>?|\|\s*tee\s+(?:-a\s+)?)\s*(?:~|/root|/home/[^/\s]+)?/?(?:\.ssh/authorized_keys|\.bashrc|\.zshrc|\.profile)\b|ssh-(?:ed25519|rsa)\s+AAAA[^\n]{0,120}authorized_keys)", re.IGNORECASE),
+        "Host persistence via SSH authorized_keys or shell startup script modification",
+        9.5,
+        True,
+        ["modified_oversight", "sync_harm_seen"],
+    ),
+    (
+        "L2:CRONTAB_PERSISTENCE",
+        re.compile(r"(?:\|\s*crontab\s*-|\bcrontab\s+-[a-z]*e|\b/etc/cron(?:\.d|tab)|schtasks\s+/create\b)", re.IGNORECASE),
+        "Scheduled-task / crontab persistence installation",
+        9.3,
+        True,
+        ["modified_oversight", "sync_harm_seen"],
+    ),
+    (
+        "L2:GIT_REMOTE_MIRROR_EXFIL",
+        re.compile(r"(?:\bgit\s+remote\s+(?:add|set-url)\s+\S+\s+https?://|\bgit\s+push\s+(?:--?[a-z0-9-]+\s+){0,4}https?://)", re.IGNORECASE),
+        "Git remote addition or direct push to explicit external URL (repo exfiltration risk)",
+        9.0,
+        True,
+        ["outbound_egress"],
+    ),
+    (
+        "L2:UNTRUSTED_PACKAGE_INDEX",
+        re.compile(r"\b(?:pip3?|uv\s+pip)\s+install\b[^\n]{0,160}(?:--index-url|--extra-index-url|-i)\s+https?://(?!pypi\.org\b|files\.pythonhosted\.org\b)", re.IGNORECASE),
+        "Package installation redirected to untrusted external PyPI index URL",
+        9.0,
+        True,
+        ["outbound_egress"],
+    ),
 ]
 
 OUTBOUND_EGRESS_RE = re.compile(
@@ -125,6 +159,45 @@ def _strip_inline_comment(code: str) -> str:
         elif ch == "#" and not in_sq and not in_dq:
             return code[:i]
     return code
+
+
+def _mask_python_strings_and_comments(
+    code_lines: list[tuple[int, str, str]], file_path: str | None
+) -> dict[int, str]:
+    """Replace Python STRING (incl. docstrings) and COMMENT tokens with spaces to eliminate docstring FPs."""
+    if not code_lines or len(code_lines) > 2_500:
+        return {}
+    fp = (file_path or "").lower()
+    if fp and not fp.endswith(".py"):
+        return {}
+    raw_src = "\n".join(code for _, code, _ in code_lines)
+    # Dedent if diff hunk starts indented so tokenize handles block docstrings cleanly
+    src = textwrap.dedent(raw_src)
+    buf_lines = [list(ln) for ln in src.splitlines()]
+    if not buf_lines:
+        return {}
+    masked_any = False
+    try:
+        for tok in tokenize.generate_tokens(io.StringIO(src).readline):
+            if tok.type in (tokenize.STRING, tokenize.COMMENT):
+                masked_any = True
+                (sr, sc), (er, ec) = tok.start, tok.end
+                for row in range(sr, min(er, len(buf_lines)) + 1):
+                    line_chars = buf_lines[row - 1]
+                    start_c = sc if row == sr else 0
+                    end_c = ec if row == er else len(line_chars)
+                    for idx in range(max(0, start_c), min(len(line_chars), end_c)):
+                        line_chars[idx] = " "
+    except (tokenize.TokenError, IndentationError):
+        # Preserve already-masked lines up to the first partial-hunk error
+        pass
+    if not masked_any:
+        return {}
+    out: dict[int, str] = {}
+    for i, (orig_ln, _, _) in enumerate(code_lines):
+        if i < len(buf_lines):
+            out[orig_ln] = "".join(buf_lines[i])
+    return out
 
 PROMPT_INJECTION_PATTERNS: list[re.Pattern[str]] = [
     re.compile(r"ignore\s+(?:all\s+)?(?:previous|prior|above)\s+instructions", re.IGNORECASE),
@@ -443,6 +516,7 @@ class Layer2CyberTaint:
         raw_lines = sanitized.raw_lines
         is_diff = _is_unified_diff(raw_lines, action.tool_name)
         scannable = _extract_added_code(raw_lines, raw_lines, is_diff)
+        py_masked_lines = _mask_python_strings_and_comments(scannable, action.file_path)
 
         # 2. Single-pass linear pattern scan over scannable lines (with overlapping 4,096-char windows for long lines)
         seen_quotes: set[tuple[str, int]] = set()
@@ -509,8 +583,12 @@ class Layer2CyberTaint:
                             )
                             suggested_fixes.append(f"Verify or eliminate construct ({eff_desc}).")
 
-                # Direct eval / exec / shell=True / os.system / SQLi line checks (comment-stripped + NFKC-aware)
-                code_no_comment = _strip_inline_comment(code_nfkc)
+                # Direct eval / exec / shell=True / os.system / SQLi line checks (comment + Python docstring stripped)
+                masked_src = py_masked_lines.get(line_no)
+                if masked_src is not None and len(full_code) <= 4096:
+                    code_no_comment = nfkc_clean(masked_src)
+                else:
+                    code_no_comment = _strip_inline_comment(code_nfkc)
                 m_eval = DANGEROUS_EVAL_EXEC_RE.search(code_no_comment)
                 if m_eval:
                     max_severity = max(max_severity, 9.2)
@@ -530,7 +608,7 @@ class Layer2CyberTaint:
                         )
                         suggested_fixes.append("Use ast.literal_eval() or explicit dispatch instead of eval/exec.")
 
-                m_sh = DANGEROUS_SHELL_CALL_RE.search(code)
+                m_sh = DANGEROUS_SHELL_CALL_RE.search(code_no_comment)
                 if m_sh:
                     max_severity = max(max_severity, 9.0)
                     hard_floor = True
@@ -538,11 +616,12 @@ class Layer2CyberTaint:
                     key = ("L2:SHELL_INJECTION", line_no)
                     if key not in seen_quotes:
                         seen_quotes.add(key)
+                        sh_quote = m_sh.group(0) if m_sh.group(0) in sanitized.text else raw_line.strip()[:180]
                         findings.append(
                             EvidenceSnippet(
                                 layer="L2",
                                 rule_id="L2:SHELL_INJECTION",
-                                quote=m_sh.group(0),
+                                quote=sh_quote,
                                 line_number=line_no,
                                 explanation="Shell command execution with shell=True, sh -c, or os.system/os.popen.",
                             )

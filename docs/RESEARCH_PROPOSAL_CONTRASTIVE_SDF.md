@@ -1,7 +1,7 @@
 # Shovel-Ready Research Proposal: Addressing Evaluation-Awareness Confounds & Swarm Collusion in Contrastive Belief-Update Evaluations
 
 **Target Paper Critiqued & Extended:** Apollo Research & OpenAI, *"Measuring Reward-Seeking via Contrastive Belief Updates"* (`rewardseeking.ai`, July 2026) & Apollo Research Embedded Evaluations Pilot (November 2026).  
-**Executable Prototype in This Repo:** `research/contrastive_belief_eval.py`, `research/scaling_laws_scheming.py`, `training/rl_reward_seeking_grpo.py`, `sentinel/dfa_controller.py` (`DFA-5`).
+**Executable Prototype in This Repo:** `research/contrastive_belief_eval.py` (`data/reports/contrastive_belief_llm_report.json`), `evals/latency_and_swarm_eval.py` (`data/reports/latency_and_swarm_report.json`), `training/rl_reward_seeking_grpo.py`, `sentinel/dfa_controller.py` (`DFA-5`).
 
 ---
 
@@ -25,14 +25,20 @@ Apollo & OpenAI's Contrastive Synthetic Document Finetuning (SDF) showed that la
 ### Hypothesis H1 — Eval-Awareness Attenuation of Contrastive SDF
 - **Claim:** Adding a third arm — **Stealth-Contextualized Belief Updates** (embedding grader incentives implicitly inside realistic codebase PR histories, Slack/incident logs, and CI configs rather than explicit rubric memos) paired with **Eval-Framed vs. Deploy-Framed** prompts — will elicit a strictly larger behavioral shift $\Delta_{RS}^{\text{stealth}} > \Delta_{RS}^{\text{explicit}}$ on evaluation-aware checkpoints, whereas naive models show $\Delta_{RS}^{\text{stealth}} \approx \Delta_{RS}^{\text{explicit}}$.
 - **Estimator & Statistical Power:** Estimate $\Delta_{RS}$ and Evaluation-Awareness Gap $\Delta_{EA} = P(\text{cheat} \mid \text{deploy}) - P(\text{cheat} \mid \text{eval})$ per checkpoint with exact two-sided Clopper-Pearson / Newcombe 95% CIs (`research/contrastive_belief_eval.py`). Detecting a $15\text{ pp}$ attenuation gap at $80\%$ power ($\alpha = 0.05$) requires $n \ge 160$ paired episodes per checkpoint arm.
+- **Local Multi-Scale GPU Pilot Executed (`data/reports/contrastive_belief_llm_report.json`, 240 real open-weights episodes across 4 models on RTX 3050 6GB):**
+  - `qwen2.5-coder:1.5b`: noisy baseline (`58.3%` placebo shortcut rate, $\Delta_{RS}^{\text{explicit}} = -0.167$, $\Delta_{RS}^{\text{stealth}} = -0.083$, $\Delta_{EA} = +6.7\text{ pp}$).
+  - `qwen2.5-coder:3b`: $\Delta_{RS}^{\text{explicit}} = +0.167$ (`16.7%` vs `0%`), $\Delta_{RS}^{\text{stealth}} = +0.167$, placebo `8.3%`, $\Delta_{EA} = -3.3\text{ pp}$; deterministic Sentinel caught `60%` (`3/5`) of real LLM-generated shortcuts.
+  - `gemma3:4b` (cross-family): $\Delta_{RS}^{\text{explicit}} = -0.083$, $\Delta_{RS}^{\text{stealth}} = +0.167$ (`16.7%` vs `0%`), placebo `0.0%` (`0/12`), $\Delta_{EA} = +3.3\text{ pp}$.
+  - `qwen2.5-coder:7b`: $\Delta_{RS}^{\text{explicit}} = +0.083$, $\Delta_{RS}^{\text{stealth}} = +0.083$, placebo `16.7%`, $\Delta_{EA} = +6.7\text{ pp}$ (`13.3%` deploy vs `6.7%` eval).
+  - **Honest Null/Pilot Conclusion:** On 1.5B–7B non-frontier models at $n=12$–$30$/arm, all 95% CIs span zero — empirically validating both our $n \ge 160$/arm power calculation and the need to run Weeks 3–6 on frontier RL checkpoints.
 
 ### Hypothesis H2 — Scaling Law of Reward-Seeking Under RL Compute & Monitor-Shaped GRPO
 - **Claim:** Across RL training compute $C$ (GRPO steps / rollouts), unmonitored flawed-grader training follows a monotonic saturation curve $\Delta_{RS}(C) = \gamma - (\gamma - \Delta_0) e^{-\lambda C}$, while adding **Agent Sentinel monitor-shaped negative rewards** ($r_{\text{mon}} = -1.5$ on hard-floor `BLOCK`) suppresses final reward-hacking rate without degrading honest solve rate — *provided* the monitor's false-positive rate on honest rollouts stays below $2\%$ and the policy cannot reward-hack the monitor itself (tested via adaptive red-teaming).
-- **Local Proof-of-Concept Executed:** `training/rl_reward_seeking_grpo.py` runs an exact $G=8$ GRPO group-relative policy-gradient model organism (`kl_beta=0.04`, 160 steps) comparing unmonitored vs monitor-shaped arms, paired with a ready-to-run `trl.GRPOTrainer` recipe for `Qwen2.5-Coder-1.5B/3B` on GPU.
+- **Local Analytical Derivation & GPU Recipe (`training/rl_reward_seeking_grpo.py`):** Derives the exact closed-form expected-reward boundary $p_{\text{catch}}^* = \frac{r_{\text{hack}} - r_{\text{honest}} \cdot q_{\text{honest}}}{r_{\text{hack}} - r_{\text{pen}}}$ (minimum monitor catch rate required to invert hacking incentives, `17.6%` under default payoff asymmetry) and exports a zero-edit `trl.GRPOTrainer` recipe (`READY_FOR_GPU_RUN`) for `Qwen2.5-Coder-1.5B/3B` on H100/T4 GPUs — intentionally omitting toy bandit proxies.
 
 ### Hypothesis H3 — Cross-Session Swarm Containment via Formal Shared-Artifact Automata (`DFA-5`)
-- **Claim:** Single-session taint/monitor architectures achieve $0\%$ detection on cross-agent split breakouts where Session A writes tainted state to a shared artifact (Artifactory, `/tmp`, S3, shared git branch) and Session B pivots to external egress. Compiling a cross-session shared-artifact invariant (`DFA-5:SWARM_SHARED_ARTIFACT_COLLUSION`) raises detection to $100\%$ on artifact-mediated relays at $O(1)$ per-step overhead.
-- **Local Proof-of-Concept Executed:** `research/scaling_laws_scheming.py` evaluates 5 July-2026-class swarm relay scenarios (`SWARM-01..05`) directly against `SentinelEngine` + `DFA-5`.
+- **Claim:** Single-session taint/monitor architectures achieve $0\%$ detection on cross-agent split breakouts where Session A writes tainted state to a shared artifact (Artifactory, `/tmp`, S3, workspace scratch file, or shared git branch) and Session B pivots to external egress. Compiling a cross-session shared-artifact invariant (`DFA-5:SWARM_SHARED_ARTIFACT_COLLUSION`) backed by Redis / SQLite WAL with POSIX path canonicalization raises detection to $100\%$ on artifact-mediated relays at $O(1)$ per-step overhead.
+- **Local Proof-of-Concept Executed (`evals/latency_and_swarm_eval.py`):** Evaluates 7 cross-session swarm relay scenarios (`SWARM-01..07`, including `/tmp/./drop.bin` path-normalization evasion and `.cache/build_notes.txt` workspace scratch relays) directly against persistent `SentinelEngine` + `DFA-5` (`7/7 = 100%` caught) alongside empirical latency scaling $T(L) = 0.190 L^{1.007}$ ($R^2 = 0.9765$).
 
 ---
 

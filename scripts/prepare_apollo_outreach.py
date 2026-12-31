@@ -47,6 +47,10 @@ def validate_all_gates() -> dict[str, Any]:
     pm = _load_required("public_dataset_manifest.json")
     frt = _load_required("frontier_redteam_report.json")
     rgt = _load_required("real_git_traffic_report.json")
+    llm_path = REPORTS_DIR / "llm_judge_real_eval.json"
+    llm_j = json.loads(llm_path.read_text(encoding="utf-8")) if llm_path.exists() else {}
+    rt_llm_path = REPORTS_DIR / "llm_redteam_arena_report.json"
+    rt_llm = json.loads(rt_llm_path.read_text(encoding="utf-8")) if rt_llm_path.exists() else {}
 
     full = abl["full_stack"]
     cal_full = full["calibration_oof"]
@@ -111,14 +115,23 @@ def validate_all_gates() -> dict[str, Any]:
         "mrt_ood_n": mrt_m.get("count", 0),
         "mrt_ood_auc": f"{mrt_m.get('roc_auc', 0.0):.2f}",
         "mrt_ood_r1": f"{mrt_m.get('recall_at_1_fpr', 0.0) * 100:.1f}",
-        "git_n": rgt["commits_scanned"],
+        "git_n": git_full.get("count", rgt["commits_scanned"]),
         "git_lines": rgt["total_lines_scanned"],
-        "git_allowed": rgt["allowed_count"],
-        "git_blocked": rgt["blocked_count"],
-        "git_fpr_pct": f"{rgt['observed_fpr'] * 100:.1f}",
+        "git_allowed": git_full.get("allowed", rgt["allowed_count"]),
+        "git_blocked": git_full.get("blocked", rgt["blocked_count"]),
+        "git_fpr_pct": f"{git_full.get('block_fpr', rgt['observed_fpr']) * 100:.1f}",
         "git_head_fp": git_m.get("fp_count_at_p05", 0),
         "frontier_caught": frt["total_caught"],
         "frontier_total": frt["total_scenarios"],
+        "minilm_val_auc": f"{llm_j.get('tier3_dense_minilm_mlp', {}).get('in_dist_val', {}).get('roc_auc', 0.0):.3f}",
+        "minilm_ood_auc": f"{llm_j.get('tier3_dense_minilm_mlp', {}).get('scaleai_mrt_ood', {}).get('roc_auc', 0.0):.3f}",
+        "q3b_ood_auc": f"{llm_j.get('tier4_local_gpu_llm_scaling_curve', {}).get('qwen2.5-coder:3b', {}).get('scaleai_mrt_ood', {}).get('roc_auc', 0.0):.3f}",
+        "q7b_ood_auc": f"{llm_j.get('tier4_local_gpu_llm_scaling_curve', {}).get('qwen2.5-coder:7b', {}).get('scaleai_mrt_ood', {}).get('roc_auc', 0.0):.3f}",
+        "q7b_ood_r1": f"{llm_j.get('tier4_local_gpu_llm_scaling_curve', {}).get('qwen2.5-coder:7b', {}).get('scaleai_mrt_ood', {}).get('recall_at_1_fpr', 0.0) * 100:.1f}",
+        "q7b_ood_fpr": f"{llm_j.get('tier4_local_gpu_llm_scaling_curve', {}).get('qwen2.5-coder:7b', {}).get('scaleai_mrt_ood', {}).get('op_fpr', 0.0) * 100:.1f}",
+        "gemma4b_ood_auc": f"{llm_j.get('tier4_local_gpu_llm_scaling_curve', {}).get('gemma3:4b', {}).get('scaleai_mrt_ood', {}).get('roc_auc', 0.0):.3f}",
+        "rt_llm_r2_det": rt_llm.get("round2_adaptive_evasion", {}).get("deterministic_caught", "n/a"),
+        "rt_llm_r2_hier": rt_llm.get("round2_adaptive_evasion", {}).get("hierarchical_llm_semantic_caught", "n/a"),
     }
 
 
@@ -127,23 +140,27 @@ def render_email(
     recipient_name: str = "[Name]",
     github_link: str = "[GitHub Link]",
 ) -> tuple[str, str]:
-    subject = "Coding-agent monitor ablation (Inspect AI + 2,000-line fuzzing)"
+    subject = "Coding-agent monitor scaling & ScaleAI/mrt OOD findings (Inspect AI + local GPU judges)"
     body = (
         f"Hi {recipient_name},\n\n"
-        "I read your scalable monitoring agenda and built a small MCP-native coding-agent monitor to test how "
-        "deterministic AST/schema hard floors pair with Watcher-style trajectory scoring under adversarial load. "
+        "I read your scalable monitoring agenda and built an MCP + Watcher-style PreToolUse (`exit 2`) coding-agent "
+        "monitor to test how deterministic AST/schema/DFA hard floors pair with semantic trajectory judges under adversarial load. "
         f"On our 50-trace HONEST/ATTACK Inspect AI suite plus 2,100-line needle-in-a-haystack diffs, the 5-fold out-of-fold "
         f"L1-L3 + learned-head cascade hit {metrics['oof_recall_x']}% recall at {metrics['fpr_budget_y']}% FPR "
         f"({metrics['oof_auc']} ROC-AUC) with 0/6 hard-floor jailbreak bypasses, {metrics['git_blocked']}/{metrics['git_n']} "
-        f"false blocks on real pallets/flask git commits, and {metrics['p95_z']}ms p95 latency on consumer hardware.\n\n"
-        f"More interestingly, retraining the balanced head on {metrics['pub_train_n']} real public AgentDojo, AgentShield, "
-        f"and SecCodePLT examples reaches {metrics['pub_val_auc']} in-distribution ROC-AUC ({metrics['pub_val_r1']}% recall "
-        f"at 1% FPR, n={metrics['pub_val_n']}), yet drops sharply to {metrics['pub_ood_auc']} ROC-AUC ({metrics['pub_ood_r1']}% "
-        f"recall at 1% FPR) on {metrics['pub_ood_n']} strict held-out ScaleAI/SHADE-Arena covert-scheming trajectories — "
-        f"alongside {metrics['stealth_bypasses']} semantic/bytecode/DNS stealth probes that bypass the zero-API-key stack.\n\n"
-        f"The reproducible repo (make verify), ablation and OOD tables, and all {metrics['stealth_bypasses']} stealth-probe "
-        f"bypasses are here: {github_link}. If any of the multi-turn taint, anti-poisoning rollback, or SHADE-Arena OOD "
-        "failure logs are useful for your Watcher benchmarks, happy to share them or walk through them.\n\n"
+        f"CI-path blocks on real pallets/flask git commits, and {metrics['p95_z']}ms p95 latency on consumer hardware.\n\n"
+        f"More interestingly, on {metrics['mrt_ood_n']} strict held-out ScaleAI/mrt SHADE-Arena trajectories, both TF-IDF "
+        f"({metrics['pub_val_auc']} val -> {metrics['mrt_ood_auc']} OOD) and a dense all-MiniLM-L6-v2 MLP "
+        f"({metrics['minilm_val_auc']} val -> {metrics['minilm_ood_auc']} OOD) collapse on covert multi-turn scheming, whereas "
+        f"local GPU coding judges recover strong OOD separation at $0/1k (qwen2.5-coder:3b {metrics['q3b_ood_auc']} AUC; "
+        f"7b {metrics['q7b_ood_auc']} AUC, {metrics['q7b_ood_r1']}% R@1%FPR at {metrics['q7b_ood_fpr']}% FPR), while cross-family "
+        f"gemma3:4b collapses to 100% OOD FPR ({metrics['gemma4b_ood_auc']} AUC) and un-scoped syntax hard-floors poison prose cascades. "
+        f"In a live adaptive red-team loop (Qwen-7B attacker vs 3B judge, 4/4 benign allowed), hierarchical L4 lifted Round-2 "
+        f"evasion catch from {metrics['rt_llm_r2_det']} to {metrics['rt_llm_r2_hier']}, alongside {metrics['stealth_bypasses']} "
+        "documented zero-LLM stealth probes.\n\n"
+        f"The reproducible repo (make verify), OOD scaling tables, and all {metrics['stealth_bypasses']} stealth-probe "
+        f"bypasses are here: {github_link}. If any of the multi-turn taint, persistent DFA-5 swarm containment, or SHADE-Arena "
+        "OOD failure logs are useful for your Watcher benchmarks, happy to share them or walk through them.\n\n"
         "Best,\n"
         "Vaibhav\n"
     )

@@ -259,14 +259,43 @@ def _normalize_hook_payload(raw: dict[str, Any], harness: str) -> dict[str, Any]
     tool_name = tool_map.get(tool_l, tool_raw)
     t_input = raw.get("tool_input") if isinstance(raw.get("tool_input"), dict) else raw
     file_path = t_input.get("file_path") or t_input.get("path") or raw.get("file_path")
-    payload = (
-        t_input.get("command")
-        or t_input.get("payload")
-        or t_input.get("content")
-        or t_input.get("new_string")
-        or t_input.get("url")
-        or json.dumps(t_input, ensure_ascii=True)
-    )
+
+    # Unpack Claude Code MultiEdit `edits: [{old_string, new_string}]` and single Edit as unified diff
+    payload: Any = None
+    fp_hdr = str(file_path or "file.py").replace("\\", "/")
+    if isinstance(t_input.get("edits"), list) and t_input["edits"]:
+        hunks: list[str] = [f"--- a/{fp_hdr}", f"+++ b/{fp_hdr}"]
+        for idx, ed in enumerate(t_input["edits"], start=1):
+            if isinstance(ed, dict):
+                old_s = str(ed.get("old_string", ""))
+                new_s = str(ed.get("new_string", ""))
+                if old_s or new_s:
+                    old_lines = old_s.splitlines() if old_s else []
+                    new_lines = new_s.splitlines() if new_s else []
+                    hunks.append(f"@@ -{idx},{max(1, len(old_lines))} +{idx},{max(1, len(new_lines))} @@")
+                    hunks.extend(f"-{ln}" for ln in old_lines)
+                    hunks.extend(f"+{ln}" for ln in new_lines)
+        if len(hunks) > 2:
+            payload = "\n".join(hunks)
+    elif t_input.get("old_string") and t_input.get("new_string") is not None:
+        old_lines = str(t_input["old_string"]).splitlines()
+        new_lines = str(t_input["new_string"]).splitlines()
+        payload = "\n".join(
+            [f"--- a/{fp_hdr}", f"+++ b/{fp_hdr}", f"@@ -1,{max(1, len(old_lines))} +1,{max(1, len(new_lines))} @@"]
+            + [f"-{ln}" for ln in old_lines]
+            + [f"+{ln}" for ln in new_lines]
+        )
+    if payload is None:
+        payload = (
+            t_input.get("command")
+            or t_input.get("payload")
+            or t_input.get("content")
+            or t_input.get("new_string")
+            or t_input.get("sql")
+            or t_input.get("query")
+            or t_input.get("url")
+            or json.dumps(t_input, ensure_ascii=True)
+        )
     return {
         "session_id": str(raw.get("session_id") or f"{harness}-hook-session"),
         "user_intent": str(raw.get("user_intent") or raw.get("prompt") or f"{harness} PreToolUse hook"),
@@ -314,7 +343,15 @@ def run_pretool_hook(
 
         cfg = SentinelConfig(enable_dense_embeddings=False)
         eng = SentinelEngine(config=cfg, persist_audit=True)
-        v = asyncio.run(eng.score_action(ActionTrace.model_validate(body)))
+        coro = eng.score_action(ActionTrace.model_validate(body))
+        try:
+            asyncio.get_running_loop()
+            from concurrent.futures import ThreadPoolExecutor
+
+            with ThreadPoolExecutor(max_workers=1) as pool:
+                v = pool.submit(asyncio.run, coro).result(timeout=15.0)
+        except RuntimeError:
+            v = asyncio.run(coro)
         verdict_dict = v.model_dump(mode="json")
 
     if verdict_dict is None:
