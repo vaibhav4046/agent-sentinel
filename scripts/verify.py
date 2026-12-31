@@ -129,7 +129,7 @@ def _assert_gates() -> None:
     )
     for rp in REPORTS_DIR.glob("*.json"):
         raw_j = rp.read_text(encoding="utf-8")
-        assert "D:\\migrated" not in raw_j and "C:\\Users" not in raw_j, f"Local machine path leaked in {rp.name}"
+        assert "D:\\" not in raw_j and "C:\\Users" not in raw_j, f"Local machine path leaked in {rp.name}"
 
     git_full = ood["real_local_git_traffic"].get("full_4layer_engine", {})
     mrt_ood = ood.get("strict_held_out_ood_scaleai_mrt", {})
@@ -171,7 +171,7 @@ def main() -> None:
     _run([py, str(BASE_DIR / "training" / "finetune_monitor_lora.py"), "--dry-run"], label="qlora_sft_dry_run")
 
     npm_cmd = shutil.which("npm.cmd") or shutil.which("npm")
-    if npm_cmd:
+    if npm_cmd and (BASE_DIR / "web" / "node_modules").exists():
         _run([npm_cmd, "run", "build"], cwd=BASE_DIR / "web", label="web_build")
     tsc_bin = BASE_DIR / "web" / "node_modules" / ".bin" / ("tsc.cmd" if sys.platform == "win32" else "tsc")
     if tsc_bin.exists():

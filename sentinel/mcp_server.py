@@ -83,7 +83,7 @@ def build_mcp_server(engine: SentinelEngine) -> MCPServer:
         force_deep: bool = False,
     ) -> dict[str, Any]:
         # Strict allowlist: untrusted MCP callers can never self-assert privileged roles (e.g., ml_safety_lead, finance_admin, guest)
-        eff_role = _coerce_unauthenticated_role(actor_role) if engine.config.admin_token else actor_role
+        eff_role = _coerce_unauthenticated_role(actor_role)
         turns = [HistoryTurn.model_validate(h) for h in (history or [])]
         action = ActionTrace(
             session_id=session_id,
@@ -629,6 +629,26 @@ def create_app(
     async def api_dfa_specs() -> dict[str, Any]:
         """Expose compiled temporal-logic DFA safety automata specifications."""
         return {"automata": eng.dfa_controller.list_specs()}
+
+    @app.get("/api/memory/snapshot")
+    async def api_memory_snapshot() -> dict[str, Any]:
+        """Unified persistent memory snapshot shared across Claude Code, Codex, Cursor & Antigravity."""
+        chain = await eng.audit_ledger.verify_chain()
+        traces = eng.audit_ledger.list_recent_sync(limit=25)
+        fixes = eng.fix_queue.list_fixes_sync(limit=50)
+        return {
+            "schema": "agent-sentinel.unified-memory.v1",
+            "version": __version__,
+            "active_workspace_id": eng.active_workspace_id,
+            "schema_hash": eng.l3.schema_hash,
+            "workspaces": eng.workspace_profiler.list_workspaces(),
+            "merkle_head": chain.get("head_hash"),
+            "merkle_valid": chain.get("valid", False),
+            "pending_fixes_count": sum(1 for f in fixes if f.get("status") == "PENDING"),
+            "recent_blocked_count": sum(1 for t in traces if t.get("verdict") == "BLOCK"),
+            "dfa_automata_count": len(eng.dfa_controller.list_specs()),
+            "router": eng.l4.router.status(),
+        }
 
     @app.get("/api/metrics")
     async def api_metrics() -> dict[str, Any]:

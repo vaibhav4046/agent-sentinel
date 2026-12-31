@@ -1,6 +1,6 @@
 """Real Empirical Multi-Tier Monitor Evaluation on Strict Held-Out Public Corpora.
 
-Closes the #1 gap identified in our Apollo Research hiring review: replaces `API_KEY_REQUIRED`
+Closes a key gap in local open-weights monitoring evaluation: replaces `API_KEY_REQUIRED`
 placeholders with real, reproducible empirical benchmarks on identical held-out splits:
 1. Strict Held-Out OOD: ALL 97 `ScaleAI/mrt` SHADE-Arena trajectories (`50` attack, `47` honest)
 2. In-Distribution Real Public Val: Stratified `n=100` (`50` attack, `50` honest) from
@@ -8,7 +8,7 @@ placeholders with real, reproducible empirical benchmarks on identical held-out 
 
 Compares 6 real measured monitor tiers on identical splits:
 - Tier 1: Deterministic L1–L3 + DFA-1..5 ($0.00/1k)
-- Tier 2: Per-source balanced TF-IDF + LR head (`monitor_head.joblib`, $0.00/1k)
+- Tier 2: Per-source balanced TF-IDF + LR head (`monitor_head.json`, $0.00/1k)
 - Tier 3: Dense Transformer Semantic Monitor (`BAAI/bge-base-en-v1.5` embeddings + L2-reg neural MLP
   trained strictly on `train.jsonl` with 0 canary/OOD leaks, $0.00/1k)
 - Tier 4a/4b/4c: Real Local Open-Weights LLM-as-a-Judge Scaling Curve

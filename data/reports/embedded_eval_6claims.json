@@ -1,6 +1,6 @@
 {
   "framework": "Apollo Research Embedded Evaluations for AI Monitoring (Nov 2026 \u2014 6 Claims)",
-  "generated_at": "2026-12-31T17:19:04.295233+00:00",
+  "generated_at": "2026-12-31T20:28:46.603756+00:00",
   "control_setting_arena": {
     "workspace_profiled": "acme-billing-control",
     "detected_stack": [
@@ -388,13 +388,8 @@
           {
             "provider": "local_ollama",
             "model": "qwen2.5-coder:3b",
-            "configured": true,
-            "installed_models": [
-              "qwen2.5-coder:7b",
-              "qwen2.5-coder:1.5b",
-              "qwen2.5-coder:3b",
-              "gemma3:4b"
-            ],
+            "configured": false,
+            "installed_models": [],
             "env_vars": [
               "SENTINEL_ENABLE_OLLAMA_L4",
               "SENTINEL_OLLAMA_BASE_URL"

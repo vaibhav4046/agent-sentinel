@@ -7,7 +7,7 @@ Components:
    - Rejects any sample contradicting Layer 1/2/3 deterministic hard floors (prevents poisoning)
    - Enforces per-session contribution cap (prevents single-session flooding)
 3. Pareto-Gated Atomic Model Promotion (`run_adaptive_cycle`):
-   - Retrains candidate (`data/models/monitor_head_candidate.joblib`)
+   - Retrains candidate (`data/models/monitor_head_candidate.json`)
    - Promotes atomically (`os.replace`) + logs `MODEL_PROMOTED` to Merkle ledger ONLY IF:
      * OOD Recall @ 1% FPR >= current active model
      * HONEST False-Positive Rate <= 2%

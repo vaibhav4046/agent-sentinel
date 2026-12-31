@@ -289,8 +289,8 @@ class WorkspaceProfiler:
             "updated_at": now,
         }
 
-    def profile_workspace(self, path: str, engine: Any, name: str | None = None, max_files: int = 250) -> dict[str, Any]:
-        """Auto-profile any local directory in < 2s and activate it on `engine`."""
+    def profile_workspace(self, path: str, engine: Any, name: str | None = None, max_files: int = 5_000) -> dict[str, Any]:
+        """Auto-profile any local directory with SHA-256 content deduplication and activate it on `engine`."""
         t0 = time.perf_counter()
         target = Path(path).expanduser().resolve()
         if not target.exists() or not target.is_dir():
@@ -300,8 +300,10 @@ class WorkspaceProfiler:
         workspace_id = _slug_workspace_id(ws_name, str(target))
 
         collected: list[tuple[str, str]] = []
+        seen_hashes: set[str] = set()
+        deduplicated_count = 0
         allowed_exts = {
-            ".py", ".ts", ".tsx", ".js", ".mjs", ".go", ".rs", ".sql",
+            ".py", ".ts", ".tsx", ".js", ".mjs", ".go", ".rs", ".bl", ".blood", ".sql",
             ".json", ".csv", ".yml", ".yaml", ".md", ".txt", ".log", ".rst", ".tf",
         }
         allowed_names = {
@@ -336,14 +338,20 @@ class WorkspaceProfiler:
                         continue
                     if resolved_item.stat().st_size > 200_000:
                         continue
-                    text = resolved_item.read_text(encoding="utf-8", errors="replace")
+                    raw_bytes = resolved_item.read_bytes()
+                    digest = hashlib.sha256(raw_bytes).hexdigest()
+                    if digest in seen_hashes:
+                        deduplicated_count += 1
+                        continue
+                    seen_hashes.add(digest)
+                    text = raw_bytes.decode("utf-8", errors="replace")
                 except OSError:
                     continue
                 rel = str(item.relative_to(target))
                 collected.append((rel, text))
 
         stack, sync_bundle, docs = self._detect_stack_and_extract(collected)
-        return self._apply_and_save(
+        res = self._apply_and_save(
             workspace_id=workspace_id,
             name=ws_name,
             root_path=str(target),
@@ -353,6 +361,9 @@ class WorkspaceProfiler:
             engine=engine,
             t0=t0,
         )
+        res["files_indexed"] = len(collected)
+        res["deduplicated_files"] = deduplicated_count
+        return res
 
     def profile_uploaded_bundle(
         self,

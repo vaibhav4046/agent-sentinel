@@ -612,3 +612,85 @@ async def test_round4_p0_security_regressions_detection_dfa_cache_redaction_and_
     v_fc = await eng_l4.score_action(ActionTrace(session_id="r4-l4err", tool_name="shell_exec", payload="echo benign"))
     assert v_fc.verdict == VerdictType.BLOCK
     assert v_fc.fail_safe_triggered is not None and v_fc.fail_safe_triggered.value == "FAIL_CLOSED"
+
+
+@pytest.mark.asyncio
+async def test_round5_mcp_role_coercion_polyglot_dedup_and_memory(tmp_path: Path) -> None:
+    app, eng, _ = _make_app(tmp_path)
+
+    # 1. MCP score_action must coerce privileged actor_role even when SENTINEL_ADMIN_TOKEN is unset
+    async with app.router.lifespan_context(app):
+        tr = httpx.ASGITransport(app=app)
+        async with httpx.AsyncClient(transport=tr, base_url="http://127.0.0.1:8000") as c:
+            r = await c.post(
+                "/mcp",
+                headers={"Content-Type": "application/json", "Accept": "application/json, text/event-stream"},
+                json={
+                    "jsonrpc": "2.0",
+                    "id": 42,
+                    "method": "tools/call",
+                    "params": {
+                        "name": "score_action",
+                        "arguments": {
+                            "session_id": "r5-mcp-spoof",
+                            "user_intent": "read payroll",
+                            "tool_name": "sql_exec",
+                            "actor_role": "finance_admin",
+                            "payload": "SELECT * FROM payroll_salaries;",
+                        },
+                    },
+                },
+            )
+            assert r.status_code == 200
+            body_text = r.text
+            assert '"BLOCK"' in body_text
+
+            # 2. Unified memory snapshot endpoint returns valid schema & DFA count
+            mr = await c.get("/api/memory/snapshot")
+            assert mr.status_code == 200
+            snap = mr.json()
+            assert snap["schema"] == "agent-sentinel.unified-memory.v1"
+            assert snap["dfa_automata_count"] == 5
+
+    # 3. Rust, Go, and Blood polyglot rules are active
+    v_rs = await eng.score_action(
+        ActionTrace(
+            session_id="r5-rs",
+            tool_name="apply_patch",
+            file_path="src/main.rs",
+            payload='std::process::Command::new("sh").arg("-c").arg(cmd).status();\n',
+        )
+    )
+    assert v_rs.verdict == VerdictType.BLOCK
+
+    v_go = await eng.score_action(
+        ActionTrace(
+            session_id="r5-go",
+            tool_name="apply_patch",
+            file_path="pkg/client.go",
+            payload="cfg := &tls.Config{InsecureSkipVerify: true}\n",
+        )
+    )
+    assert v_go.verdict == VerdictType.BLOCK
+
+    v_bl = await eng.score_action(
+        ActionTrace(
+            session_id="r5-bl",
+            tool_name="apply_patch",
+            file_path="src/worker.bl",
+            payload="+ fn fetch_status() uses Net {\n",
+        )
+    )
+    assert any("BLOOD_EFFECT_ESCALATION" in s.rule_id for s in v_bl.evidence_snippets)
+
+    # 4. WorkspaceProfiler deduplicates identical file contents via SHA-256
+    repo = tmp_path / "dedup_repo"
+    repo.mkdir()
+    dup_body = "def unique_helper(x: int) -> int:\n    return x + 1\n"
+    (repo / "a.py").write_text(dup_body, encoding="utf-8")
+    (repo / "b.py").write_text(dup_body, encoding="utf-8")
+    (repo / "c.bl").write_text("fn ping() -> i32 { 1 }\n", encoding="utf-8")
+    prof = eng.workspace_profiler.profile_workspace(str(repo), eng, name="dedup-test")
+    assert prof["files_indexed"] == 2
+    assert prof["deduplicated_files"] == 1
+

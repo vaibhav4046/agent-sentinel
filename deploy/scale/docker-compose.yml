@@ -17,7 +17,7 @@ services:
       SENTINEL_REDIS_URL: redis://redis:6379/0
       SENTINEL_DATABASE_URL: postgresql://sentinel:${SENTINEL_POSTGRES_PASSWORD:?set SENTINEL_POSTGRES_PASSWORD}@postgres:5432/sentinel
       SENTINEL_ADMIN_TOKEN: ${SENTINEL_ADMIN_TOKEN:?set SENTINEL_ADMIN_TOKEN}
-      SENTINEL_ALLOWED_ORIGINS: ${SENTINEL_ALLOWED_ORIGINS:-""}
+      SENTINEL_ALLOWED_ORIGINS: ${SENTINEL_ALLOWED_ORIGINS:-}
       SENTINEL_ENABLE_DENSE_EMBEDDINGS: "false"
       SENTINEL_MAX_CONCURRENCY: "64"
     expose:
@@ -59,7 +59,7 @@ services:
     image: cloudflare/cloudflared:latest
     command: tunnel --no-autoupdate run
     environment:
-      TUNNEL_TOKEN: ${SENTINEL_CLOUDFLARED_TOKEN:-""}
+      TUNNEL_TOKEN: ${SENTINEL_CLOUDFLARED_TOKEN:-}
     depends_on:
       - sentinel-api
     restart: unless-stopped

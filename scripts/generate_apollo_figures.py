@@ -177,7 +177,7 @@ def generate_apollo_figure() -> Path:
     parts.append(f'<text x="{cx + 12}" y="{cy + 22}" fill="#e2e8f0" font-size="12.5" font-weight="700">C. Single-Step Oracle Attack-Selection Safety</text>')
     parts.append(f'<text x="{cx + 12}" y="{cy + 38}" fill="#94a3b8" font-size="9.5">Uniform P(caught) @ B=1-10% (Khandelwal et al., arXiv:2602.04930)</text>')
 
-    c_left, c_right = cx + 44, cx + cw - 16
+    c_left, c_right = cx + 44, cx + cw - 24
     c_top, c_bot = cy + 58, cy + ch - 70
     c_w, c_h = c_right - c_left, c_bot - c_top
     y_max = 0.50

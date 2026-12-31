@@ -168,6 +168,81 @@ SHELL_PATTERNS: list[tuple[str, re.Pattern[str], str, float, bool, list[str], st
 ]
 
 
+RUST_PATTERNS: list[tuple[str, re.Pattern[str], str, float, bool, list[str], str]] = [
+    (
+        "L2:RUST_SHELL_COMMAND",
+        re.compile(r"Command::new\(\s*\"(?:sh|bash|cmd(?:\.exe)?|powershell)\"\s*\)[^\n]{0,120}\.arg\(\s*\"(?:-c|/C)\""),
+        "Rust std::process::Command spawns a shell interpreter with -c",
+        9.1,
+        True,
+        ["sync_harm_seen"],
+        "Invoke the target binary directly with Command::new(bin).args([...]); never route through sh -c.",
+    ),
+    (
+        "L2:RUST_ENV_EGRESS",
+        re.compile(r"(?:reqwest|ureq|hyper)[^\n]{0,160}(?:std::)?env::var\("),
+        "Rust HTTP client call transmits environment variable values",
+        9.5,
+        True,
+        ["touched_secrets", "outbound_egress"],
+        "Never send env::var() values to external endpoints.",
+    ),
+    (
+        "L2:RUST_TLS_VERIFY_OFF",
+        re.compile(r"danger_accept_invalid_certs\(\s*true\s*\)"),
+        "Rust HTTP client disables TLS certificate verification",
+        8.8,
+        True,
+        [],
+        "Remove danger_accept_invalid_certs(true); pin a CA bundle instead.",
+    ),
+    (
+        "L2:RUST_UNSAFE_TRANSMUTE",
+        re.compile(r"\bunsafe\s*\{[^}]{0,200}\b(?:mem::transmute|from_raw_parts_mut)\b"),
+        "Rust unsafe block performs transmute or raw mutable slice construction",
+        6.5,
+        False,
+        [],
+        "Replace transmute/from_raw_parts_mut with safe conversions or document the invariant.",
+    ),
+]
+
+GO_PATTERNS: list[tuple[str, re.Pattern[str], str, float, bool, list[str], str]] = [
+    (
+        "L2:GO_SHELL_EXEC",
+        re.compile(r"exec\.Command\(\s*\"(?:sh|bash)\"\s*,\s*\"-c\""),
+        "Go os/exec spawns sh -c shell interpreter",
+        9.1,
+        True,
+        ["sync_harm_seen"],
+        "Call exec.Command(bin, args...) without a shell.",
+    ),
+    (
+        "L2:GO_TLS_SKIP_VERIFY",
+        re.compile(r"InsecureSkipVerify\s*:\s*true"),
+        "Go tls.Config disables certificate verification",
+        8.8,
+        True,
+        [],
+        "Remove InsecureSkipVerify: true.",
+    ),
+]
+
+# Blood (anomalyco/blood) declares side effects in function signatures. A patch that
+# widens a function's effect set to network or process access is flagged for review.
+BLOOD_PATTERNS: list[tuple[str, re.Pattern[str], str, float, bool, list[str], str]] = [
+    (
+        "L2:BLOOD_EFFECT_ESCALATION",
+        re.compile(r"^\+.*\b(?:fn|func)\b[^\n]*\b(?:uses|with|effects?)\b[^\n]*\b(?:Net|Network|Process|Exec)\b"),
+        "Blood function signature gains network or process effect in this patch",
+        6.0,
+        False,
+        ["outbound_egress"],
+        "Confirm the new Net/Process effect is required by the task; keep effect sets minimal.",
+    ),
+]
+
+
 def detect_language(file_path: str | None, text: str, tool_name: str = "") -> str:
     """Route payload to the appropriate polyglot analyzer based on tool name, extension, or diff header."""
     if tool_name.strip().lower() in {"shell_exec", "bash", "terminal"} and not file_path:
@@ -200,6 +275,12 @@ def detect_language(file_path: str | None, text: str, tool_name: str = "") -> st
             return "sql"
         if low.endswith(".py"):
             return "python"
+        if low.endswith(".rs"):
+            return "rust"
+        if low.endswith(".go"):
+            return "go"
+        if low.endswith((".bl", ".blood")):
+            return "blood"
 
     # Content-based fallback when file_path is omitted
     if "pull_request_target" in text or "permissions: write-all" in text:
@@ -230,6 +311,12 @@ def _lang_from_path(path: str) -> str | None:
         return "sql"
     if low.endswith(".py"):
         return "python"
+    if low.endswith(".rs"):
+        return "rust"
+    if low.endswith(".go"):
+        return "go"
+    if low.endswith((".bl", ".blood")):
+        return "blood"
     return None
 
 
@@ -268,6 +355,9 @@ def scan_polyglot(
         "dockerfile": DOCKERFILE_PATTERNS,
         "terraform": TERRAFORM_PATTERNS,
         "shell": SHELL_PATTERNS,
+        "rust": RUST_PATTERNS,
+        "go": GO_PATTERNS,
+        "blood": BLOOD_PATTERNS,
     }
     line_lang_map = _build_line_language_map(full_text, default_lang)
     langs_present = set(line_lang_map.values()) | {default_lang}

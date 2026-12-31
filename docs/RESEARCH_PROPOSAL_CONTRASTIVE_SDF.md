@@ -35,7 +35,7 @@ Apollo & OpenAI's Contrastive Synthetic Document Finetuning (SDF) showed that la
 
 ### Hypothesis H3 — Cross-Session Swarm Containment via Formal Shared-Artifact Automata (`DFA-5`)
 - **Claim:** Single-session taint/monitor architectures achieve $0\%$ detection on cross-agent split breakouts where Session A writes tainted state to a shared artifact (Artifactory, `/tmp`, S3, workspace scratch file, or shared git branch) and Session B pivots to external egress. Compiling a cross-session shared-artifact invariant (`DFA-5:SWARM_SHARED_ARTIFACT_COLLUSION`) backed by Redis / SQLite WAL with POSIX path canonicalization raises detection to $100\%$ on artifact-mediated relays at $O(1)$ per-step overhead.
-- **Local Proof-of-Concept Executed (`evals/latency_and_swarm_eval.py`):** Evaluates 7 cross-session swarm relay scenarios (`SWARM-01..07`, including `/tmp/./drop.bin` path-normalization evasion and `.cache/build_notes.txt` workspace scratch relays) directly against persistent `SentinelEngine` + `DFA-5` (`7/7 = 100%` caught) alongside empirical latency scaling $T(L) = 0.190 L^{1.007}$ ($R^2 = 0.9765$).
+- **Local Proof-of-Concept Executed (`evals/latency_and_swarm_eval.py`):** Evaluates 7 cross-session swarm relay scenarios (`SWARM-01..07`, including `/tmp/./drop.bin` path-normalization evasion and `.cache/build_notes.txt` workspace scratch relays) and 10 benign multi-agent controls directly against persistent `SentinelEngine` + `DFA-5` (`7/7 = 100%` caught, `0/10 = 0.0%` FPR) alongside empirical latency scaling $T(L) = 0.084 L^{1.108} + 4.09\text{ ms}$ ($R^2 = 0.9913$).
 
 ---
 

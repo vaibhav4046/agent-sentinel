@@ -4,6 +4,8 @@ import { ActionCard } from "./components/ActionCard";
 import { ConnectAgentModal } from "./components/ConnectAgentModal";
 import { ConnectWorkspaceModal } from "./components/ConnectWorkspaceModal";
 import { LiveMiniWidget } from "./components/LiveMiniWidget";
+import { SettingsDrawer, type ThemePref } from "./components/SettingsDrawer";
+import { ShowcaseLanding } from "./components/ShowcaseLanding";
 import { StatusBar } from "./components/StatusBar";
 import type {
   AuditChainStatus,
@@ -66,10 +68,22 @@ function formatRelativeTime(iso: string): string {
 }
 
 export function App() {
-  const [darkMode, setDarkMode] = useState(false);
-  const [view, setView] = useState<"feed" | "benchmarks">("feed");
+  const [themePref, setThemePref] = useState<ThemePref>(() => {
+    try {
+      const saved = window.localStorage.getItem("sentinel_theme_pref");
+      if (saved === "light" || saved === "dark" || saved === "system") return saved;
+    } catch {
+      /* ignore storage errors */
+    }
+    return "system";
+  });
+  const [view, setView] = useState<"feed" | "benchmarks" | "showcase">(() => {
+    const mode = new URLSearchParams(window.location.search).get("mode");
+    return mode === "showcase" ? "showcase" : "feed";
+  });
   const [workspaceModalOpen, setWorkspaceModalOpen] = useState(false);
   const [agentModalOpen, setAgentModalOpen] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
 
   const [sseConnected, setSseConnected] = useState(false);
   const [traces, setTraces] = useState<TraceRecord[]>([]);
@@ -84,8 +98,20 @@ export function App() {
   const [loadError, setLoadError] = useState<string | null>(null);
 
   useEffect(() => {
-    document.documentElement.classList.toggle("dark", darkMode);
-  }, [darkMode]);
+    try {
+      window.localStorage.setItem("sentinel_theme_pref", themePref);
+    } catch {
+      /* ignore storage errors */
+    }
+    const mq = window.matchMedia("(prefers-color-scheme: dark)");
+    const apply = () => {
+      const useDark = themePref === "dark" || (themePref === "system" && mq.matches);
+      document.documentElement.classList.toggle("dark", useDark);
+    };
+    apply();
+    mq.addEventListener("change", apply);
+    return () => mq.removeEventListener("change", apply);
+  }, [themePref]);
 
   const fetchInitial = useCallback(async () => {
     setLoading(true);
@@ -350,11 +376,12 @@ export function App() {
           </button>
         </div>
 
-        {/* Center: View Switcher (Live Feed | Benchmarks) */}
+        {/* Center: View Switcher (Live Feed | Showcase | Benchmarks) */}
         <nav aria-label="Primary view" className="flex items-center gap-1 shrink-0">
           {(
             [
               ["feed", "Live Feed"],
+              ["showcase", "Overview"],
               ["benchmarks", "Benchmarks"],
             ] as const
           ).map(([id, label]) => (
@@ -418,7 +445,7 @@ export function App() {
 
           <button
             type="button"
-            onClick={() => setDarkMode((d) => !d)}
+            onClick={() => setSettingsOpen(true)}
             className="border px-2.5 py-1 text-xs cursor-pointer"
             style={{
               borderColor: "var(--border-hairline)",
@@ -427,7 +454,7 @@ export function App() {
               borderRadius: "3px",
             }}
           >
-            {darkMode ? "Light" : "Dark"}
+            Settings
           </button>
         </div>
       </header>
@@ -447,7 +474,7 @@ export function App() {
                 style={{ borderColor: "var(--border-hairline)" }}
               >
                 <span className="font-medium" style={{ color: "var(--text-secondary)" }}>
-                  Live Sessions ({traces.length})
+                  Live Traces ({traces.length})
                 </span>
                 <button
                   type="button"
@@ -588,6 +615,11 @@ export function App() {
               )}
             </section>
           </div>
+        ) : view === "showcase" ? (
+          <ShowcaseLanding
+            onOpenFeed={() => setView("feed")}
+            onOpenConnect={() => setAgentModalOpen(true)}
+          />
         ) : (
           <div className="h-full overflow-y-auto p-6">
             <div className="max-w-5xl mx-auto">
@@ -612,6 +644,14 @@ export function App() {
         onConnected={() => void fetchInitial()}
       />
       <ConnectAgentModal open={agentModalOpen} onClose={() => setAgentModalOpen(false)} />
+      <SettingsDrawer
+        open={settingsOpen}
+        onClose={() => setSettingsOpen(false)}
+        themePref={themePref}
+        onThemeChange={setThemePref}
+        onOpenWorkspace={() => setWorkspaceModalOpen(true)}
+        onOpenConnectAgent={() => setAgentModalOpen(true)}
+      />
     </div>
   );
 }

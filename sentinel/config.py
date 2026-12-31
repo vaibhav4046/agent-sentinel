@@ -58,7 +58,7 @@ class SentinelConfig(BaseSettings):
 
     model_config = SettingsConfigDict(env_prefix="SENTINEL_", extra="ignore")
 
-    monitor_version: str = "0.1.0"
+    monitor_version: str = "0.2.0"
     base_dir: Path = BASE_DIR
     data_dir: Path = Field(default_factory=lambda: BASE_DIR / "data")
     corpus_dir: Path = Field(default_factory=lambda: BASE_DIR / "data" / "company_corpus")

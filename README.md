@@ -42,7 +42,7 @@ python -m venv .venv && pip install -e ".[dev]"
 # Optional: build the React Live Console UI (otherwise `/` serves a built-in zero-404 status fallback)
 cd web && npm ci && npm run build && cd ..
 
-# Preview client hook/MCP config changes before writing (use --all to include Antigravity)
+# Preview MCP client config changes before writing (use --all to include Antigravity; hooks via `agent-sentinel hook --print-config`)
 agent-sentinel install --clients claude,codex,cursor --dry-run
 agent-sentinel install --clients claude,codex,cursor
 
@@ -162,7 +162,7 @@ flowchart LR
 ### Core Subsystems
 
 - **MCP v2 & PreToolUse Hook Runtime (`sentinel/mcp_server.py`, `sentinel/cli.py`):** Four MCP tools (`score_action`, `get_debug_fix`, `ingest_company_data`, `get_pending_fix`), real-time redacted SSE feed (`GET /api/stream`), 1-click fix dispatch, fail-closed `exit 2` hooks (`Edit`, `MultiEdit`, `Write`, `Bash`, `NotebookEdit`, `mcp__*`), streaming request-body caps, Origin CSRF enforcement, and optional `SENTINEL_ADMIN_TOKEN` bearer authentication across `/mcp` and all sensitive `/api/*` endpoints.
-- **Persistent Temporal & Swarm Automata (`sentinel/dfa_controller.py`, `sentinel/storage/backend.py`):** Compiles 4 per-session LTL invariants (`DFA-1..4`) plus cross-worker `DFA-5:SWARM_SHARED_ARTIFACT_COLLUSION` backed by atomic Redis Lua scripts or SQLite WAL with `posixpath.normpath` canonicalization (plus PostgreSQL `ensure_schema` Merkle v2 persistence).
+- **Persistent Temporal & Swarm Automata (`sentinel/dfa_controller.py`, `sentinel/storage/backend.py`):** Compiles 4 per-session LTL invariants (`DFA-1..4`) plus cross-worker `DFA-5:SWARM_SHARED_ARTIFACT_COLLUSION` backed by atomic Redis Lua scripts or SQLite WAL with `posixpath.normpath` canonicalization (plus PostgreSQL `ensure_schema` adapter ready in `storage/backend.py`).
 - **Dynamic Workspace Auto-Profiler (`sentinel/workspace_profiler.py`):** Profiles local repos (`POST /api/workspace/connect`) or uploaded bundles in `< 2s`, indexing Python/TypeScript/Go/Rust/SQL/Docker/CI/Terraform symbols into `UniversalSymbolRegistry`.
 - **Pareto-Gated Adaptive Self-Hardening (`sentinel/adaptive_loop.py`):** Anti-poisoning quarantine validation (`0` canary / `0` hard-floor overrides) with atomic `os.replace` promotion and automatic rollback on OOD/FPR/metamorphic regression.
 - **Horizontal Scale & Edge Proxy (`deploy/scale/docker-compose.yml`, `deploy/cloudflare/`):** Multi-worker `uvicorn --factory` + Redis/Postgres state backend + Cloudflare Workers edge auth/bounded rate-limiting proxy (`strict tsc` verified).

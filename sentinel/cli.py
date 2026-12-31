@@ -166,6 +166,11 @@ def install_mcp_clients(
     }
 
 
+def _auth_headers() -> dict[str, str]:
+    tok = os.environ.get("SENTINEL_ADMIN_TOKEN", "").strip()
+    return {"Authorization": f"Bearer {tok}"} if tok else {}
+
+
 def run_doctor(base_url: str = "http://127.0.0.1:8000", home_dir: Path | None = None) -> dict[str, Any]:
     """Verify live unified server, bare /mcp 200 OK, UI bundle, Merkle ledger & installed AI apps."""
     home = Path(home_dir) if home_dir is not None else Path.home()
@@ -173,7 +178,7 @@ def run_doctor(base_url: str = "http://127.0.0.1:8000", home_dir: Path | None = 
     report: dict[str, Any] = {"base_url": base, "server_reachable": False}
 
     try:
-        with httpx.Client(timeout=5.0, follow_redirects=False) as client:
+        with httpx.Client(timeout=5.0, follow_redirects=False, headers=_auth_headers()) as client:
             h = client.get(f"{base}/api/health")
             report["health_status"] = h.status_code
             report["health"] = h.json() if h.status_code == 200 else {}
@@ -519,6 +524,7 @@ def main(argv: list[str] | None = None) -> int:
         r = httpx.post(
             f"{args.url.rstrip('/')}/api/workspace/connect",
             json={"path": target, "name": args.name or None},
+            headers=_auth_headers(),
             timeout=30.0,
         )
         r.raise_for_status()
