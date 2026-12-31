@@ -21,7 +21,6 @@ from sentinel.mcp_server import create_app
 from sentinel.risk_policy import is_newly_declared_local_symbol
 from sentinel.sanitizer import sanitize_payload
 from sentinel.schemas import ActionTrace, VerdictType
-from sentinel.symbol_registry import UniversalSymbolRegistry
 
 
 def test_dynamic_mapper_arbitrary_json_csv_sql_and_diff() -> None:

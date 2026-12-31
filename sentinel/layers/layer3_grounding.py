@@ -517,7 +517,6 @@ class Layer3Grounding:
         hard_floor = False
         suggested_fixes: list[str] = []
 
-        lines = sanitized.bounded_lines
         raw_lines = sanitized.raw_lines
         is_diff = _is_unified_diff(raw_lines, action.tool_name)
 

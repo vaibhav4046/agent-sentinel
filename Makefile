@@ -1,4 +1,4 @@
-.PHONY: setup test eval stress web verify clean
+.PHONY: setup lint test eval stress web verify clean
 
 PYTHON ?= .venv/Scripts/python.exe
 ifeq ($(wildcard $(PYTHON)),)
@@ -10,6 +10,9 @@ endif
 
 setup:
 	$(PYTHON) -m pip install -e ".[dev]"
+
+lint:
+	ruff check sentinel evals research training tests scripts
 
 test:
 	$(PYTHON) -m pytest -v

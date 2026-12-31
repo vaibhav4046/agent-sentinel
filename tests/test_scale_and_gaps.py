@@ -11,7 +11,7 @@ from typing import Any
 import httpx
 import pytest
 
-from sentinel.audit.merkle_log import GENESIS_HASH, canonical_json, compute_entry_hash
+from sentinel.audit.merkle_log import GENESIS_HASH, compute_entry_hash
 from sentinel.config import SentinelConfig
 from sentinel.engine import SentinelEngine
 from sentinel.layers.layer3_grounding import Layer3Grounding

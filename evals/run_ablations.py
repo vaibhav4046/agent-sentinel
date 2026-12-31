@@ -21,7 +21,7 @@ from sentinel.layers.trained_classifier import (
 )
 from sentinel.protocols import compute_safety_usefulness_pareto, max_suspicion_scorer
 from sentinel.sanitizer import sanitize_payload
-from sentinel.schemas import ActionTrace, EvalMode, HistoryTurn, SelfAuditStatus, VerdictType
+from sentinel.schemas import ActionTrace, EvalMode, HistoryTurn, VerdictType
 
 
 async def _evaluate_config(

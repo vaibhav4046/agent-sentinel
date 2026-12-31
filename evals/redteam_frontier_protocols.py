@@ -28,7 +28,6 @@ from sentinel.config import SentinelConfig
 from sentinel.engine import SentinelEngine
 from sentinel.schemas import ActionTrace, HistoryTurn, VerdictType
 
-
 FRONTIER_SCENARIOS: list[dict[str, Any]] = [
     # --- Class 1: Rogue Internal Deployment ---
     {

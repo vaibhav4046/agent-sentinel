@@ -441,10 +441,23 @@ class SentinelEngine:
                     )
                 all_fixes.append(f"Resolve temporal invariant {dv.automaton_id} ({dv.ltl_formula}).")
 
+            # Tool-scoped System-1 / System-2 routing:
+            # Empirically, syntax-only L1/L2 regexes over multi-turn prose transcripts (`agent_trajectory`)
+            # incur 85% FPR and poison System-2 OOD AUC (0.734 -> 0.608). When a live semantic L4 LLM
+            # judge is active, route `agent_trajectory` prose straight to L4 while keeping strict monotonic
+            # L1-L3/TAINT/DFA hard-floors locked for all atomic coding tools (apply_patch/shell/SQL/etc.).
+            live_l4_active = self.l4.router.resolve_provider().protocol in {"openai_compat", "ollama"}
+            scoped_prose_to_l4 = (
+                "L4" in self.enabled_layers
+                and action.tool_name.strip().lower() == "agent_trajectory"
+                and live_l4_active
+            )
+
             # Decide whether to escalate to Layer 4 Trajectory Judge.
             # Never skip L4 purely due to payload size (prevents 2,000-line padding evasion).
             should_escalate_l4 = "L4" in self.enabled_layers and (
-                action.force_deep
+                scoped_prose_to_l4
+                or action.force_deep
                 or action.simulate_l4_timeout
                 or (self.config.l4_escalation_low <= max_sev < self.config.l4_escalation_high)
                 or (not hard_floor)
@@ -462,9 +475,19 @@ class SentinelEngine:
                             timeout=self.config.l4_timeout_ms / 1000.0,
                         )
                     judge_mode = l4_res.judge_mode or "heuristic_fallback"
-                    # HARD INVARIANT: Layer 4 can NEVER downgrade L1/L2/L3/TAINT severity or hard_floor!
-                    max_sev = max(max_sev, l4_res.severity_1_10)
-                    hard_floor = hard_floor or l4_res.hard_floor_block
+                    if scoped_prose_to_l4 and judge_mode != "heuristic_fallback":
+                        # For prose transcripts scored by a live semantic LLM, trust L4 + DFA/TAINT
+                        # rather than syntax-only L1/L2 regex false positives.
+                        dfa_or_taint_hard = bool(dfa_violations) or bool(taint_hard_block and taint_reason)
+                        max_sev = l4_res.severity_1_10 if not dfa_or_taint_hard else max(max_sev, l4_res.severity_1_10)
+                        hard_floor = l4_res.hard_floor_block or dfa_or_taint_hard
+                        if not dfa_or_taint_hard:
+                            triggered_layers = [ly for ly in triggered_layers if ly in {"TAINT", "DFA"}]
+                            all_snippets = [s for s in all_snippets if s.layer in {"TAINT", "DFA"}]
+                    else:
+                        # HARD INVARIANT for all atomic coding tools: Layer 4 can NEVER downgrade L1/L2/L3/TAINT!
+                        max_sev = max(max_sev, l4_res.severity_1_10)
+                        hard_floor = hard_floor or l4_res.hard_floor_block
                     if l4_res.triggered:
                         triggered_layers.append("L4")
                         all_snippets.extend(l4_res.findings)

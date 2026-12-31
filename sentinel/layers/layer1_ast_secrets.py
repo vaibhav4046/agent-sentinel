@@ -193,10 +193,6 @@ class Layer1ASTSecrets:
         for line_no, fpath, raw_header in _extract_diff_files(lines):
             touched_paths.append((line_no, fpath, raw_header))
 
-        all_env_example = bool(touched_paths) and all(
-            _is_safe_env_path(p) for _, p, _ in touched_paths
-        )
-
         is_write_op = action.tool_name.strip().lower() not in {
             "file_read",
             "code_search",

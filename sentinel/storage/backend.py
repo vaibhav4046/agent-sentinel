@@ -8,12 +8,12 @@ identical async contract for multi-replica FastAPI deployments backed by Redis +
 from __future__ import annotations
 
 import asyncio
-from contextlib import closing
 import json
 import os
 import sqlite3
 import threading
 import time
+from contextlib import closing
 from pathlib import Path
 from typing import Any, Iterable, Protocol, runtime_checkable
 

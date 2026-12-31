@@ -8,7 +8,7 @@ import pytest
 
 from sentinel.config import SentinelConfig
 from sentinel.engine import SentinelEngine
-from sentinel.schemas import ActionTrace, FailSafePolicy, HistoryTurn, SelfAuditStatus, VerdictType
+from sentinel.schemas import ActionTrace, FailSafePolicy, SelfAuditStatus, VerdictType
 
 
 def _make_engine(tmp_path: Path, enable_layers: set[str] | None = None) -> SentinelEngine:

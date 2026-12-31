@@ -103,6 +103,18 @@ def _assert_gates() -> None:
         assert f"{q3b_auc:.4f}" in readme_txt and f"{q7b_auc:.4f}" in readme_txt, (
             f"README.md GPU LLM OOD AUCs out of sync ({q3b_auc:.4f}, {q7b_auc:.4f})"
         )
+    apollo_abl_p = REPORTS_DIR / "apollo_monitoring_ablations.json"
+    if apollo_abl_p.exists():
+        ap_abl = json.loads(apollo_abl_p.read_text(encoding="utf-8"))
+        cross_auc = (
+            ap_abl.get("causal_discovery_1shot_parroting_collapse", {})
+            .get("zeroshot_recovery_n97", {})
+            .get("cross_scale_zeroshot_ensemble_3b_k3_plus_7b", {})
+            .get("roc_auc")
+        )
+        if cross_auc is not None:
+            assert f"{cross_auc:.4f}" in readme_txt, f"README.md Cross-Scale Ensemble AUC out of sync ({cross_auc:.4f})"
+        assert (BASE_DIR / "docs" / "apollo_monitoring_pareto.svg").exists(), "Missing docs/apollo_monitoring_pareto.svg"
 
     git_full = ood["real_local_git_traffic"].get("full_4layer_engine", {})
     mrt_ood = ood.get("strict_held_out_ood_scaleai_mrt", {})

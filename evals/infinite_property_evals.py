@@ -20,7 +20,8 @@ import time
 from pathlib import Path
 from typing import Any
 
-from hypothesis import HealthCheck, given, settings, strategies as st
+from hypothesis import HealthCheck, given, settings
+from hypothesis import strategies as st
 
 from evals.dataset_builder import write_all_datasets
 from evals.real_data_loader import run_real_data_ingestion

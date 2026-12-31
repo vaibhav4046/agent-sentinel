@@ -53,6 +53,7 @@ def parse_severity(text: str) -> float:
 
 def evaluate_model(model: Any, tokenizer: Any, rows: list[dict[str, Any]], max_eval: int = 80) -> dict[str, Any]:
     import random
+
     import numpy as np
     import torch
     from sklearn.metrics import roc_auc_score

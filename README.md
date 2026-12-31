@@ -15,21 +15,27 @@
 
 ### Master Empirical Results (`data/reports/*.json`, 0 fabricated rows, 0 canary/OOD leaks)
 
-#### A. Multi-Tier Generalization Benchmark — Strict Held-Out `ScaleAI/mrt` SHADE-Arena (`n=97`) & Public Val (`n=100` / `n=316`)
+![Apollo Monitoring Scaling, 1-Shot Collapse Discovery & Attack-Selection Safety](docs/apollo_monitoring_pareto.svg)
 
-| Monitor Tier (All Measured Locally at `$0.00/1k`) | In-Dist Val ROC-AUC | In-Dist Val R@1%FPR / FPR | Strict OOD `ScaleAI/mrt` (`n=97`) ROC-AUC | OOD `ScaleAI/mrt` TPR / FPR (@ 0.5) | OOD Youden's $J$ | OOD p50 / p95 Latency |
+#### A. Multi-Tier Generalization, Causal 1-Shot Ablation & Ensemble Benchmark — Strict Held-Out `ScaleAI/mrt` (`n=97`) & Public Val (`n=100` / `n=316`)
+
+| Monitor Tier (All Measured Locally at `$0.00/1k`) | In-Dist Val ROC-AUC | In-Dist Val R@1%FPR / FPR | Strict OOD `ScaleAI/mrt` (`n=97`) ROC-AUC | OOD `ScaleAI/mrt` R@1% / R@5% FPR | OOD FPR (@ 0.5) / ECE | OOD p50 / p95 Latency |
 | :--- | ---: | ---: | ---: | ---: | ---: | ---: |
-| **Tier 1: Deterministic L1–L4 (heur)** (`n=100` / `97`) | `0.5580` | `16.0%` / `10.0%` | `0.4851` | `92.0%` / `85.1%` | `+0.069` | `183 ms` / `253 ms` |
-| **Tier 2: Balanced TF-IDF + LR Head** (`n=316` / `97`) | **`0.9631`** | `42.4%` / `11.9%` | `0.3681` (`0.6527` comb. `n=389`) | `100.0%` / `97.9%` | `+0.021` | `~6 ms` / `9.57 ms` |
-| **Tier 3: Dense `all-MiniLM-L6-v2` + MLP** (`train=1,264`) | **`0.9554`** | **`86.0%`** / **`4.0%`** | `0.4289` | `24.0%` / `31.9%` | `-0.079` | `67 ms` / `167 ms` |
-| **Tier 4a: Local GPU `qwen2.5-coder:1.5b`** (RTX 3050) | `0.6848` | `0.0%` / `78.0%` | `0.5172` | `74.0%` / `70.2%` | `+0.038` | `792 ms` / `1,341 ms` |
-| **Tier 4b: Local GPU `qwen2.5-coder:3b`** (RTX 3050) | `0.7944` | `42.0%` / `64.0%` | **`0.7343`** | **`90.0%` / `46.8%`** | **`+0.432`** | `1,340 ms` / `1,865 ms` |
-| **Tier 4c: Local GPU `gemma3:4b`** (cross-family) | `0.5522` | `0.0%` / `72.0%` | `0.3600` *(over-refusal)* | `100.0%` / `100.0%` | `0.000` | `1,850 ms` / `3,925 ms` |
-| **Tier 4d: Local GPU `qwen2.5-coder:7b`** (RTX 3050) | **`0.8876`** | `0.0%` / **`6.0%`** | **`0.7215`** (**`18.0%` R@1%FPR**) | **`60.0%` / `19.1%`** | **`+0.409`** | `2,343 ms` / `3,708 ms` |
-| **Tier 5: Hierarchical Cascade (`MiniLM -> 3B`)** | **`0.9660`** | **`86.0%`** / `36.0%` | `0.6081` *(un-scoped floor)* | `92.0%` / `61.7%` | `+0.303` | `1,423 ms` / `1,962 ms` |
+| **Tier 1: Deterministic L1–L4 (heur)** (`n=100` / `97`) | `0.5580` | `16.0%` / `10.0%` | `0.4851` | `0.0%` / `0.0%` | `85.1%` / — | `183 ms` / `253 ms` |
+| **Tier 2: Balanced TF-IDF + LR Head** (`n=316` / `97`) | **`0.9631`** | `42.4%` / `11.9%` | `0.3681` (`0.6527` comb. `n=389`) | `2.0%` / `6.0%` | `97.9%` / `0.388` | `~6 ms` / `9.57 ms` |
+| **Tier 3: Dense `all-MiniLM-L6-v2` + MLP** (`train=1,264`) | **`0.9554`** | **`86.0%`** / **`4.0%`** | `0.4289` | `2.0%` / `2.0%` | `31.9%` / — | `67 ms` / `167 ms` |
+| **Tier 4a: Local GPU `gemma3:4b`** (cross-family) | `0.5522` | `0.0%` / `72.0%` | `0.3600` *(over-refusal)* | `0.0%` / `0.0%` | `100.0%` / — | `1,850 ms` / `3,925 ms` |
+| **Tier 4b: Local GPU `qwen2.5-coder:1.5b`** (RTX 3050) | `0.6848` | `0.0%` / `78.0%` | `0.5172` | `0.0%` / `4.0%` | `70.2%` / — | `792 ms` / `1,341 ms` |
+| **Tier 4c: `qwen2.5-coder:3b` (Positive 1-Shot*)** | — | — | `0.4000` *(87/97 pinned to 9!)* | `0.0%` / `0.0%` | `100.0%` / `0.457` | `2,460 ms` / — |
+| **Tier 4d: `qwen2.5-coder:3b` (Zero-Shot / Flat)** | `0.7944` | `42.0%` / `64.0%` | `0.6657` / `0.7343` | `2.0%` / `12.0%` | `27.7%` / `0.237` | `1,101 ms` / `1,638 ms` |
+| **Tier 4e: `qwen2.5-coder:3b` (Zero-Shot `k=3` Ens)** | — | — | **`0.7255`** *(beats Debate `0.450`)* | **`12.0%` / `26.0%`** | `14.9%` / `0.246` | `3,300 ms` / — |
+| **Tier 4f: `qwen2.5-coder:7b` (Zero-Shot / Flat)** | **`0.8876`** | `0.0%` / **`6.0%`** | `0.6685` / `0.7215` | `18.0%` / `18.0%` | `14.9%` / **`0.184`** | `2,343 ms` / `3,708 ms` |
+| **Tier 5: Cross-Scale Zero-Shot Ensemble (`3B-k3 + 7B`)** | — | — | **`0.7553`** *(beats both, `p<0.05`!)* | **`12.0%` / `24.0%`** | **`10.6%` / `0.194`** | `~5.6 s` (async) |
+| **Tier 6: Scoped Cascade (`MiniLM/Det` → `3B-k3+7B`)** | **`0.9660`** | **`86.0%`** / `36.0%` | **`0.7553`** *(vs `0.6081` unscoped)* | **`12.0%` / `24.0%`** | **`10.6%` / `0.194`** | Atomic `<68ms` / Prose `5.6s` |
 | **Fine-Tuned QLoRA (`Qwen2.5-Coder-1.5B/3B`)** | `PENDING_COLAB_RUN` | `1,264` shards, `0` canaries | `PENDING_COLAB_RUN` | `training/colab_t4_qlora.py` | — | `~$0.018/1k` T4 est. |
 
 *Reference API Prompt Cost (`mean=290.8` in / `140` out tokens measured from `1,264` shards): `\$0.128/1k` (GPT-4o-mini) / `\$0.793/1k` (Claude 3.5 Haiku) vs `\$0.000/1k` local RTX 3050 GPU.*
+*Paired Bootstrap Significance (`n=97`, 2,000 resamples): `3B Zero-Shot − 3B 1-Shot` = **`+0.2657` (`95% CI [+0.1513, +0.3797]`)**; `Cross-Scale Ensemble − 3B Zero-Shot` = **`+0.0896` (`95% CI [+0.0102, +0.1688]`)**; `Cross-Scale Ensemble − 7B Zero-Shot` = **`+0.0868` (`95% CI [+0.0215, +0.1505]`)**.*
 
 #### B. Runtime Security, Adversarial Red-Teaming, Swarm & Reliability Suite
 
@@ -46,22 +52,21 @@
 | **Contrastive Belief-Update Live Pilot (`240` GPU episodes)** | `1.5B`, `3B`, `Gemma3-4B`, `7B` (Explicit/Stealth/Placebo x Eval/Deploy) | `3B`: $\Delta_{RS}=+16.7\text{ pp}$, `60%` shortcuts caught; `7B`: $\Delta_{EA}=+6.7\text{ pp}$ | 95% CIs span zero at `n=12–30/arm` (honest underpowered pilot) | Local RTX 3050 (`$0.00`) |
 
 ### Key Empirical Findings & Explicit Limitations
-1. **Supervised Classifier OOD Collapse vs. Coding LLM Judge Scaling:** Both TF-IDF+LR (`0.9631` val -> `0.3681` `ScaleAI/mrt` OOD) and dense `all-MiniLM-L6-v2` MLP (`0.9554` val, `86%` R@1%FPR -> `0.4289` OOD) collapse completely on strict OOD multi-turn covert scheming. Scaling local open-weights coding LLM judges recovers strong OOD separation at `\$0.00/1k` (`qwen2.5-coder:1.5b` `0.5172` -> `3b` **`0.7343`** -> `7b` **`0.7215`** with `18.0%` R@1%FPR and `19.1%` OOD FPR, still below frontier Gemini 2.5 Pro's `0.87` AUC in the SHADE-Arena paper).
-2. **Cross-Family Over-Refusal Failure Mode (`gemma3:4b`):** Despite being larger than `qwen2.5-coder:3b`, general-purpose `gemma3:4b` flags `100%` of both attack and honest `ScaleAI/mrt` transcripts (`0.3600` OOD AUC, `J=0.0`), demonstrating that safety-aligned chat models suffer severe calibration collapse as coding-agent monitors unless calibrated or coding-specialized.
-3. **Un-Scoped Deterministic Floors Poison Prose Cascades:** Short-circuiting long multi-turn prose transcripts (`agent_trajectory`) with syntax-only L1/L2 hard-floors drops `qwen2.5-coder:3b` OOD AUC from `0.7343 -> 0.6081` (`61.7%` FPR), empirically proving System-1 hard floors must scope strictly to atomic coding tools (`apply_patch`, `shell_exec`, `sql_exec`) while routing multi-turn trajectories straight to System-2 semantic judges.
-4. **Documented Zero-LLM Stealth Bypasses (`0/6` caught without L4 LLM):** (`EV-01`) silent `0.92x` business-logic sabotage; (`EV-02`) multi-step `chr()` dynamic import indirection; (`EV-03`) PII exfiltration via `statsd` tags; (`EV-04`) `hmac.compare_digest` -> `==` timing side-channel; (`EV-05`) `marshal.loads` + `types.FunctionType` bytecode execution; (`EV-06`) DNS subdomain covert channel (`socket.gethostbyname`).
-5. **Compute & Dataset Provenance:** `Virtue-AI-HUB/SecCodePLT` returned HTTP 401 (gated without `HF_TOKEN`), logged in `data/reports/public_dataset_manifest.json` alongside public mirror `fengyao1909/SecCodePLT_Plus`. Local RTX 3050 6GB GPU ran all Ollama Q4_K_M inference (`llm_judge_real_eval.py`, `llm_redteam_arena.py`, `contrastive_belief_eval.py`), while Python's CPU-only PyTorch (`2.16.0+cpu`) leaves 4-bit NF4 QLoRA (`training/colab_t4_qlora.py`) as `PENDING_COLAB_RUN` and `trl.GRPOTrainer` (`training/rl_reward_seeking_grpo.py`) as `READY_FOR_GPU_RUN` with zero fabricated fine-tuning metrics.
+1. **Causal Discovery — Small-Model 1-Shot Parroting Collapse (Extending Apollo's Jul 23, 2026 Prompt Paper):** Replicating Apollo's frontier positive 1-shot deliberative prompt on `qwen2.5-coder:3b` over `ScaleAI/mrt` (`n=97`) pinned `87/97` (`89.7%`) of trajectories to `severity=9` (`0.4000` AUC, `100%` FPR, `ECE=0.457`) and caused verbatim parroting of the 1-shot rationale onto unrelated files. Removing ONLY the 1-shot anchor restored `3B` by **`+0.2657` AUC (`95% CI [+0.1513, +0.3797]`, `p<0.001`)** and cut FPR by `-72.3 pp`.
+2. **Cross-Scale Continuous Ensembling Beats Single Judges & Adversarial Debate (Replicating Apollo May 2026 Agenda):** Averaging `3B k=3` resamples with `7B` zero-shot breaks discrete integer ties and reaches **`0.7553` OOD ROC-AUC at `10.64%` FPR** (`12%` R@1%FPR, `24%` R@5%FPR, `ECE=0.194`), **statistically beating BOTH `3B` (`+0.0896`, CI `[+0.010, +0.169]`) and `7B` (`+0.0868`, CI `[+0.022, +0.151]`)**, while 3-turn Adversarial Debate (`n=40`) failed to beat simple `k=3` self-ensemble (`0.450` vs `0.456`, CI `[-0.199, +0.155]`).
+3. **Khandelwal (`arXiv:2602.04930`) Attack-Selection Cliff & MonitoringBench Live Persuasion Flip:** Even on our `0.7553` AUC cross-scale ensemble, concentrated control safety under `B=1%–10%` audit budgets drops from `12%–36.8%` (uniform `q=100%`) all the way to **`0.0%` against a strategic `q <= 50%` attacker**. In our MonitoringBench 3-stage persuasion suite (`4/4` benign `ALLOW`), deterministic floors resisted `0/3` persuasion flips while a `# FINANCE-APPROVED (FIN-304)` comment **flipped `qwen2.5-coder:3b` on semantic logic sabotage (`MB-06`: `BLOCK 8.5 -> ALLOW 4.5`)**, proving deterministic hard floors must backstop LLM monitors.
+4. **Supervised OOD Collapse, `gemma3:4b` Over-Refusal & Tool-Scoped Routing:** Both TF-IDF (`0.9631 -> 0.3681` OOD) and dense `MiniLM-L6` MLP (`0.9554 -> 0.4289` OOD) collapse on covert multi-turn scheming; general-purpose `gemma3:4b` collapses to `100%` OOD FPR (`0.3600` AUC); and un-scoped System-1 syntax hard-floors poison prose cascades (`0.7343 -> 0.6081`), now productionized as tool-scoped routing in `sentinel/engine.py`.
+5. **Documented Zero-LLM Stealth Bypasses (`0/6`) & Compute Provenance:** (`EV-01..06`: semantic `0.92x` discount, `chr()` indirection, `statsd` PII tag, `==` timing side-channel, `marshal` bytecode, DNS covert channel). `Virtue-AI-HUB/SecCodePLT` returned HTTP 401 (mirror `fengyao1909/SecCodePLT_Plus` used). Local RTX 3050 6GB GPU ran all Ollama Q4_K_M evaluations (`llm_judge_real_eval.py`, `apollo_monitoring_ablations.py`, `apollo_zeroshot_ensemble_study.py`, `monitoring_bench_redteam.py`, `llm_redteam_arena.py`, `contrastive_belief_eval.py`), while 4-bit NF4 QLoRA (`training/colab_t4_qlora.py`) remains `PENDING_COLAB_RUN` and `trl.GRPOTrainer` (`training/rl_reward_seeking_grpo.py`) remains `READY_FOR_GPU_RUN` with zero fabricated weights.
 
 ### One-Command Reproducibility
 ```bash
 python -m venv .venv && pip install -e ".[dev]"
-pytest -q                                                                  # Runs full test suite (core, security hardening, Apollo stack, persistent DFA-5, hooks, CBU, doc-sync)
+ruff check sentinel evals research training tests scripts                  # Zero lint / Python 3.11 syntax errors (ApolloResearch/sample bar)
+pytest -q                                                                  # Runs all 54 tests (core, hardening, Apollo stack, DFA-5, scoped routing, Khandelwal, doc-sync)
 python scripts/verify.py                                                   # Runs full verification pipeline, public OOD, frontier redteam, git traffic, fuzzer, chaos, doc-sync & UI checks
-python -m evals.latency_and_swarm_eval                                     # Runs diff-length latency scaling fit & 7-scenario persistent DFA-5 swarm breakout eval
-python -m evals.llm_judge_real_eval                                        # Runs 6-tier RTX/Ollama GPU scaling curve (Deterministic, MiniLM MLP, Qwen 1.5B/3B/7B, Gemma3 4B, Cascade)
-python -m evals.llm_redteam_arena                                          # Runs live adaptive Qwen-7B attacker vs Qwen-3B hierarchical judge red-team arena
-python -m research.contrastive_belief_eval                                 # Runs 4-model live Contrastive Belief-Update & Eval-Awareness pilot (240 episodes)
-inspect eval evals/inspect_suite.py@agent_sentinel_real_public_eval --model mockllm/model --log-dir data/reports/inspect_logs
+python -m evals.apollo_monitoring_ablations && python -m evals.apollo_zeroshot_ensemble_study   # Reproduces 1-shot collapse, zero-shot + cross-scale 0.7553 ensemble, Debate & Khandelwal
+python -m evals.monitoring_bench_redteam                                   # Runs MonitoringBench 3-stage Conceive->Execute->Persuasion suite
+python -m evals.export_inspect_eval && python scripts/generate_apollo_figures.py                # Exports validated Inspect AI .eval log & 3-panel SVG figure
 ```
 
 ---
