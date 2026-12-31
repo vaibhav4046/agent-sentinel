@@ -26,3 +26,4 @@ logs/
 
 # Noodle runtime state
 .noodle/
+.worktrees/
