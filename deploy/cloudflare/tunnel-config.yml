@@ -1,0 +1,17 @@
+# Cloudflare Tunnel (cloudflared) configuration for local RTX 3050 Agent Sentinel Engine
+# Usage:
+#   cloudflared tunnel create agent-sentinel-loq
+#   cloudflared tunnel --config deploy/cloudflare/tunnel-config.yml run agent-sentinel-loq
+
+tunnel: agent-sentinel-loq
+credentials-file: ~/.cloudflared/agent-sentinel-loq.json
+
+ingress:
+  - hostname: sentinel.example.com
+    path: ^/(mcp|api)(/.*)?$
+    service: http://127.0.0.1:8000
+    originRequest:
+      connectTimeout: 5s
+      noTLSVerify: false
+      httpHostHeader: 127.0.0.1:8000
+  - service: http_status:404

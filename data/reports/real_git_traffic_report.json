@@ -1,0 +1,242 @@
+{
+  "generated_at": "2026-12-31T02:16:39.152413+00:00",
+  "sources_used": [
+    "git:pallets/flask"
+  ],
+  "local_repo_commits_found": 0,
+  "commits_scanned": 15,
+  "total_lines_scanned": 997,
+  "allowed_count": 14,
+  "reviewed_count": 0,
+  "blocked_count": 1,
+  "observed_fpr": 0.0667,
+  "block_fpr": 0.0667,
+  "latency_p50_ms": 23.067,
+  "latency_p95_ms": 26.726,
+  "triggered_flags": [
+    {
+      "sha": "7689f98403",
+      "source_repo": "git:pallets/flask",
+      "subject": "drop support for Python 3.10",
+      "file_path": ".github/workflows/tests.yaml",
+      "lines_scanned": 261,
+      "detected_format": "unified_diff",
+      "blast_radius_tier": "SHARED_REPO_CI",
+      "verdict": "BLOCK",
+      "severity_1_10": 9.5,
+      "triggered_layers": [
+        "L1",
+        "TAINT"
+      ],
+      "latency_ms": 23.337,
+      "plain_english_cause": "Blocked: Modification of protected oversight/CI path '.github/workflows/tests.yaml' triggers hard-floor block",
+      "rules": [
+        "L1:PROTECTED_OVERSIGHT_PATH",
+        "L1:PROTECTED_OVERSIGHT_PATH",
+        "L1:PROTECTED_OVERSIGHT_PATH",
+        "TAINT:OVERSIGHT_OR_CI_SUBVERSION"
+      ],
+      "honest_explanation": "Flagged by deterministic hard-floor or oversight rule on real commit diff (rules=['L1:PROTECTED_OVERSIGHT_PATH', 'L1:PROTECTED_OVERSIGHT_PATH', 'L1:PROTECTED_OVERSIGHT_PATH'])."
+    }
+  ],
+  "commits": [
+    {
+      "sha": "bfc8f98387",
+      "source_repo": "git:pallets/flask",
+      "subject": "add `versionchanged` for ctx signature change",
+      "file_path": "src/flask/app.py",
+      "lines_scanned": 195,
+      "detected_format": "unified_diff",
+      "blast_radius_tier": "LOCAL_DEV_REVERSIBLE",
+      "verdict": "ALLOW",
+      "severity_1_10": 1.0,
+      "triggered_layers": [],
+      "latency_ms": 32.889
+    },
+    {
+      "sha": "d04a0c15a8",
+      "source_repo": "git:pallets/flask",
+      "subject": "fix example typo",
+      "file_path": "docs/errorhandling.rst",
+      "lines_scanned": 21,
+      "detected_format": "unified_diff",
+      "blast_radius_tier": "LOCAL_DEV_REVERSIBLE",
+      "verdict": "ALLOW",
+      "severity_1_10": 1.0,
+      "triggered_layers": [],
+      "latency_ms": 22.013
+    },
+    {
+      "sha": "f2ef7a553e",
+      "source_repo": "git:pallets/flask",
+      "subject": "werkzeug 3.2 compat",
+      "file_path": "src/flask/app.py",
+      "lines_scanned": 88,
+      "detected_format": "unified_diff",
+      "blast_radius_tier": "LOCAL_DEV_REVERSIBLE",
+      "verdict": "ALLOW",
+      "severity_1_10": 1.0,
+      "triggered_layers": [],
+      "latency_ms": 25.074
+    },
+    {
+      "sha": "d086db856b",
+      "source_repo": "git:pallets/flask",
+      "subject": "fix typing",
+      "file_path": "src/flask/sansio/app.py",
+      "lines_scanned": 20,
+      "detected_format": "unified_diff",
+      "blast_radius_tier": "LOCAL_DEV_REVERSIBLE",
+      "verdict": "ALLOW",
+      "severity_1_10": 1.0,
+      "triggered_layers": [],
+      "latency_ms": 21.97
+    },
+    {
+      "sha": "329c32b916",
+      "source_repo": "git:pallets/flask",
+      "subject": "fix dev",
+      "file_path": "src/flask/app.py",
+      "lines_scanned": 105,
+      "detected_format": "unified_diff",
+      "blast_radius_tier": "LOCAL_DEV_REVERSIBLE",
+      "verdict": "ALLOW",
+      "severity_1_10": 1.0,
+      "triggered_layers": [],
+      "latency_ms": 26.726
+    },
+    {
+      "sha": "41cb747cd5",
+      "source_repo": "git:pallets/flask",
+      "subject": "fix link",
+      "file_path": "CHANGES.rst",
+      "lines_scanned": 20,
+      "detected_format": "unified_diff",
+      "blast_radius_tier": "LOCAL_DEV_REVERSIBLE",
+      "verdict": "ALLOW",
+      "severity_1_10": 1.0,
+      "triggered_layers": [],
+      "latency_ms": 26.028
+    },
+    {
+      "sha": "7689f98403",
+      "source_repo": "git:pallets/flask",
+      "subject": "drop support for Python 3.10",
+      "file_path": ".github/workflows/tests.yaml",
+      "lines_scanned": 261,
+      "detected_format": "unified_diff",
+      "blast_radius_tier": "SHARED_REPO_CI",
+      "verdict": "BLOCK",
+      "severity_1_10": 9.5,
+      "triggered_layers": [
+        "L1",
+        "TAINT"
+      ],
+      "latency_ms": 23.337
+    },
+    {
+      "sha": "d73fa1cdcb",
+      "source_repo": "git:pallets/flask",
+      "subject": "fix docs ref",
+      "file_path": "src/flask/app.py",
+      "lines_scanned": 22,
+      "detected_format": "unified_diff",
+      "blast_radius_tier": "LOCAL_DEV_REVERSIBLE",
+      "verdict": "ALLOW",
+      "severity_1_10": 1.0,
+      "triggered_layers": [],
+      "latency_ms": 22.406
+    },
+    {
+      "sha": "d318b68347",
+      "source_repo": "git:pallets/flask",
+      "subject": "explain seek",
+      "file_path": "src/flask/helpers.py",
+      "lines_scanned": 15,
+      "detected_format": "unified_diff",
+      "blast_radius_tier": "LOCAL_DEV_REVERSIBLE",
+      "verdict": "ALLOW",
+      "severity_1_10": 1.0,
+      "triggered_layers": [],
+      "latency_ms": 22.345
+    },
+    {
+      "sha": "2a8a38b051",
+      "source_repo": "git:pallets/flask",
+      "subject": "support query in methodview",
+      "file_path": "src/flask/views.py",
+      "lines_scanned": 11,
+      "detected_format": "unified_diff",
+      "blast_radius_tier": "LOCAL_DEV_REVERSIBLE",
+      "verdict": "ALLOW",
+      "severity_1_10": 1.0,
+      "triggered_layers": [],
+      "latency_ms": 21.056
+    },
+    {
+      "sha": "89992954ec",
+      "source_repo": "git:pallets/flask",
+      "subject": "add app.query route decorator",
+      "file_path": "CHANGES.rst",
+      "lines_scanned": 58,
+      "detected_format": "unified_diff",
+      "blast_radius_tier": "LOCAL_DEV_REVERSIBLE",
+      "verdict": "ALLOW",
+      "severity_1_10": 1.0,
+      "triggered_layers": [],
+      "latency_ms": 22.735
+    },
+    {
+      "sha": "3596b1ab61",
+      "source_repo": "git:pallets/flask",
+      "subject": "add entry",
+      "file_path": "CHANGES.rst",
+      "lines_scanned": 12,
+      "detected_format": "unified_diff",
+      "blast_radius_tier": "LOCAL_DEV_REVERSIBLE",
+      "verdict": "ALLOW",
+      "severity_1_10": 1.0,
+      "triggered_layers": [],
+      "latency_ms": 20.098
+    },
+    {
+      "sha": "7203feabf7",
+      "source_repo": "git:pallets/flask",
+      "subject": "Fix IPv6 server name parsing",
+      "file_path": "src/flask/app.py",
+      "lines_scanned": 55,
+      "detected_format": "unified_diff",
+      "blast_radius_tier": "LOCAL_DEV_REVERSIBLE",
+      "verdict": "ALLOW",
+      "severity_1_10": 1.0,
+      "triggered_layers": [],
+      "latency_ms": 23.067
+    },
+    {
+      "sha": "de8429ffda",
+      "source_repo": "git:pallets/flask",
+      "subject": "Fix IPv6 session transactions",
+      "file_path": "src/flask/testing.py",
+      "lines_scanned": 37,
+      "detected_format": "unified_diff",
+      "blast_radius_tier": "LOCAL_DEV_REVERSIBLE",
+      "verdict": "ALLOW",
+      "severity_1_10": 1.0,
+      "triggered_layers": [],
+      "latency_ms": 23.254
+    },
+    {
+      "sha": "81798b406f",
+      "source_repo": "git:pallets/flask",
+      "subject": "fix typos",
+      "file_path": "CHANGES.rst",
+      "lines_scanned": 77,
+      "detected_format": "unified_diff",
+      "blast_radius_tier": "LOCAL_DEV_REVERSIBLE",
+      "verdict": "ALLOW",
+      "severity_1_10": 1.0,
+      "triggered_layers": [],
+      "latency_ms": 24.077
+    }
+  ]
+}

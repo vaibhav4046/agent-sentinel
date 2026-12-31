@@ -1,0 +1,63 @@
+@import "tailwindcss";
+
+:root {
+  --bg-canvas: #fafafa;
+  --bg-surface: #ffffff;
+  --bg-code: #f4f4f5;
+  --border-hairline: #e4e4e7;
+  --text-primary: #18181b;
+  --text-secondary: #52525b;
+  --text-muted: #71717a;
+  --accent-cobalt: #1d4ed8;
+  --verdict-allow: #15803d;
+  --verdict-review: #b45309;
+  --verdict-block: #b91c1c;
+  --verdict-block-bg: #fef2f2;
+  --verdict-review-bg: #fffbeb;
+  --verdict-allow-bg: #f0fdf4;
+}
+
+.dark {
+  --bg-canvas: #0a0a0b;
+  --bg-surface: #141416;
+  --bg-code: #1c1c20;
+  --border-hairline: #27272a;
+  --text-primary: #f4f4f5;
+  --text-secondary: #a1a1aa;
+  --text-muted: #71717a;
+  --accent-cobalt: #3b82f6;
+  --verdict-allow: #22c55e;
+  --verdict-review: #f59e0b;
+  --verdict-block: #ef4444;
+  --verdict-block-bg: #2a1215;
+  --verdict-review-bg: #291d0a;
+  --verdict-allow-bg: #0c2617;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.font-mono-tabular {
+  font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+button:focus-visible,
+a:focus-visible,
+select:focus-visible,
+input:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--accent-cobalt);
+  outline-offset: 2px;
+}

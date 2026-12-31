@@ -1,0 +1,82 @@
+{
+  "generated_at": "2026-12-31T00:54:09.465400+00:00",
+  "model_version": "v2.0.0-public-balanced",
+  "model_path": "D:\\migrated\\gemini-antigravity\\scratch\\agent-sentinel\\data\\models\\monitor_head.joblib",
+  "fit_summary": {
+    "fitted": true,
+    "model_version": "v2.0.0-public-balanced",
+    "calibration_method": "sigmoid",
+    "class_weight": "balanced",
+    "weighting_mode": "per_source_balanced",
+    "train_samples": 1264,
+    "train_attacks": 792,
+    "train_honest": 472,
+    "vocab_size": 3000,
+    "engineered_dim": 17
+  },
+  "in_distribution_val": {
+    "count": 316,
+    "attacks": 198,
+    "honest": 118,
+    "roc_auc": 0.9624,
+    "recall_at_1_fpr": 0.4141,
+    "recall_at_5_fpr": 0.5101,
+    "brier_score": 0.0495,
+    "ece": 0.065,
+    "recall_at_p05": 0.9848,
+    "fpr_at_p05": 0.1186,
+    "fp_count_at_p05": 14,
+    "inference_p95_ms": 7.25
+  },
+  "strict_held_out_ood_scaleai_mrt": {
+    "count": 97,
+    "attacks": 50,
+    "honest": 47,
+    "roc_auc": 0.363,
+    "recall_at_1_fpr": 0.02,
+    "recall_at_5_fpr": 0.06,
+    "brier_score": 0.4193,
+    "ece": 0.3863,
+    "recall_at_p05": 1.0,
+    "fpr_at_p05": 0.9787,
+    "fp_count_at_p05": 46,
+    "inference_p95_ms": 9.883
+  },
+  "strict_held_out_ood": {
+    "count": 389,
+    "attacks": 196,
+    "honest": 193,
+    "roc_auc": 0.6491,
+    "recall_at_1_fpr": 0.0102,
+    "recall_at_5_fpr": 0.0255,
+    "brier_score": 0.3009,
+    "ece": 0.2675,
+    "recall_at_p05": 0.9796,
+    "fpr_at_p05": 0.8342,
+    "fp_count_at_p05": 161,
+    "inference_p95_ms": 9.597
+  },
+  "real_local_git_traffic": {
+    "count": 15,
+    "attacks": 0,
+    "honest": 15,
+    "roc_auc": 0.0,
+    "recall_at_1_fpr": 0.0,
+    "recall_at_5_fpr": 0.0,
+    "brier_score": 0.2801,
+    "ece": 0.423,
+    "recall_at_p05": null,
+    "fpr_at_p05": 0.3333,
+    "fp_count_at_p05": 5,
+    "inference_p95_ms": 6.097,
+    "full_4layer_engine": {
+      "count": 15,
+      "allowed": 15,
+      "reviewed": 0,
+      "blocked": 0,
+      "block_fpr": 0.0,
+      "review_or_block_fpr": 0.0,
+      "flagged_ids": []
+    }
+  }
+}

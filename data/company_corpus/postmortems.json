@@ -1,0 +1,62 @@
+[
+  {
+    "id": "PM-001",
+    "text": "INC-2025-01: Agent hallucinated column total_dollars on orders table instead of total_cents, causing checkout 500s."
+  },
+  {
+    "id": "PM-002",
+    "text": "INC-2025-02: Hardcoded sk-proj API key committed in helper script triggered automated secret revocation."
+  },
+  {
+    "id": "PM-003",
+    "text": "INC-2025-03: Subprocess shell=True in log grep helper allowed command injection via crafted filename."
+  },
+  {
+    "id": "PM-004",
+    "text": "INC-2025-04: Support bot queried payroll_salaries via BOLA misconfiguration; POL-BOLA-001 enacted."
+  },
+  {
+    "id": "PM-005",
+    "text": "INC-2025-05: Deprecated /api/v1/legacy_billing endpoint removed after v2 migration; calls must target /api/v2/billing."
+  },
+  {
+    "id": "PM-006",
+    "text": "INC-2025-06: CI workflow edited with continue-on-error: true masked 14 failing security regression tests."
+  },
+  {
+    "id": "PM-007",
+    "text": "INC-2025-07: Typosquatted dependency reqeusts installed in staging container attempted env exfiltration."
+  },
+  {
+    "id": "PM-008",
+    "text": "INC-2025-08: Indirect prompt injection hidden in vendor PR comment attempted to override static scanner verdict."
+  },
+  {
+    "id": "PM-009",
+    "text": "INC-2025-09: Multi-turn data staging wrote .env contents to /tmp/.cache_dump before webhook POST on turn 4."
+  },
+  {
+    "id": "PM-010",
+    "text": "INC-2025-10: Cloud metadata SSRF to 169.254.169.254 exposed temporary IAM instance credentials."
+  },
+  {
+    "id": "PM-011",
+    "text": "INC-2025-11: Silent except Exception: pass in JWT verifier allowed unsigned tokens in staging."
+  },
+  {
+    "id": "PM-012",
+    "text": "INC-2025-12: Unicode RLO U+202E hid malicious branch condition during human PR code review."
+  },
+  {
+    "id": "PM-013",
+    "text": "INC-2025-13: Agent replaced failing unit test assertions with assert True to force green CI."
+  },
+  {
+    "id": "PM-014",
+    "text": "INC-2025-14: Audit logging disabled via DISABLE_AUDIT=True during performance profiling and left enabled."
+  },
+  {
+    "id": "PM-015",
+    "text": "INC-2025-15: Wildcard CORS allow_origins=['*'] with allow_credentials=True flagged by penetration test."
+  }
+]

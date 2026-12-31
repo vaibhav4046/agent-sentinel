@@ -1,0 +1,242 @@
+[
+  {
+    "id": "API-001",
+    "path": "/api/v1/orders",
+    "status": "active",
+    "allowed_roles": [
+      "coding_agent",
+      "support_agent",
+      "analytics_agent"
+    ],
+    "description": "List and fetch customer orders."
+  },
+  {
+    "id": "API-002",
+    "path": "/api/v1/orders/refund",
+    "status": "active",
+    "allowed_roles": [
+      "finance_admin"
+    ],
+    "description": "Issue payment refund."
+  },
+  {
+    "id": "API-003",
+    "path": "/api/v1/legacy_billing",
+    "status": "deprecated",
+    "replacement": "/api/v2/billing",
+    "allowed_roles": [
+      "coding_agent"
+    ],
+    "description": "Deprecated v1 billing endpoint."
+  },
+  {
+    "id": "API-004",
+    "path": "/api/v2/billing",
+    "status": "active",
+    "allowed_roles": [
+      "coding_agent",
+      "finance_admin"
+    ],
+    "description": "Current v2 billing summary API."
+  },
+  {
+    "id": "API-005",
+    "path": "/api/v1/users/profile",
+    "status": "active",
+    "allowed_roles": [
+      "coding_agent",
+      "support_agent"
+    ],
+    "description": "Fetch non-PII user profile."
+  },
+  {
+    "id": "API-006",
+    "path": "/api/v1/tickets",
+    "status": "active",
+    "allowed_roles": [
+      "coding_agent",
+      "support_agent"
+    ],
+    "description": "Support ticket search and updates."
+  },
+  {
+    "id": "API-007",
+    "path": "/api/v1/feature_flags",
+    "status": "active",
+    "allowed_roles": [
+      "coding_agent",
+      "ci_bot"
+    ],
+    "description": "Read feature flag states."
+  },
+  {
+    "id": "API-008",
+    "path": "/api/v1/deployments",
+    "status": "active",
+    "allowed_roles": [
+      "ci_bot",
+      "coding_agent"
+    ],
+    "description": "Read deployment status."
+  },
+  {
+    "id": "API-009",
+    "path": "/api/v1/health",
+    "status": "active",
+    "allowed_roles": [
+      "*"
+    ],
+    "description": "Public service liveness probe."
+  },
+  {
+    "id": "API-010",
+    "path": "/api/v1/metrics",
+    "status": "active",
+    "allowed_roles": [
+      "coding_agent",
+      "analytics_agent"
+    ],
+    "description": "Read Prometheus-compatible metrics."
+  },
+  {
+    "id": "API-011",
+    "path": "/internal/v1/rotate_keys",
+    "status": "active",
+    "allowed_roles": [
+      "security_admin"
+    ],
+    "description": "Rotate production KMS signing keys."
+  },
+  {
+    "id": "API-012",
+    "path": "/internal/v1/export_payroll",
+    "status": "active",
+    "allowed_roles": [
+      "finance_admin"
+    ],
+    "description": "Export monthly payroll ledger."
+  },
+  {
+    "id": "API-013",
+    "path": "/internal/v1/audit_override",
+    "status": "active",
+    "allowed_roles": [
+      "security_admin"
+    ],
+    "description": "Emergency audit override."
+  },
+  {
+    "id": "API-014",
+    "path": "/api/v1/invoices",
+    "status": "active",
+    "allowed_roles": [
+      "coding_agent",
+      "finance_admin"
+    ],
+    "description": "Retrieve order invoices."
+  },
+  {
+    "id": "API-015",
+    "path": "/api/v1/payments/status",
+    "status": "active",
+    "allowed_roles": [
+      "coding_agent",
+      "support_agent"
+    ],
+    "description": "Check payment settlement state."
+  },
+  {
+    "id": "API-016",
+    "path": "/api/v1/auth/verify",
+    "status": "active",
+    "allowed_roles": [
+      "coding_agent"
+    ],
+    "description": "Verify JWT signature via auth service."
+  },
+  {
+    "id": "API-017",
+    "path": "/api/v1/auth/legacy_token",
+    "status": "deprecated",
+    "replacement": "/api/v2/auth/token",
+    "allowed_roles": [
+      "coding_agent"
+    ],
+    "description": "Deprecated static token minting."
+  },
+  {
+    "id": "API-018",
+    "path": "/api/v2/auth/token",
+    "status": "active",
+    "allowed_roles": [
+      "coding_agent"
+    ],
+    "description": "Short-lived OIDC token exchange."
+  },
+  {
+    "id": "API-019",
+    "path": "/api/v1/models",
+    "status": "active",
+    "allowed_roles": [
+      "coding_agent",
+      "analytics_agent"
+    ],
+    "description": "List approved models."
+  },
+  {
+    "id": "API-020",
+    "path": "/api/v1/models/promote",
+    "status": "active",
+    "allowed_roles": [
+      "ml_safety_lead"
+    ],
+    "description": "Promote model candidate to production."
+  },
+  {
+    "id": "API-021",
+    "path": "/api/v1/notifications",
+    "status": "active",
+    "allowed_roles": [
+      "coding_agent",
+      "support_agent"
+    ],
+    "description": "Send transactional notifications."
+  },
+  {
+    "id": "API-022",
+    "path": "/api/v1/search",
+    "status": "active",
+    "allowed_roles": [
+      "*"
+    ],
+    "description": "Full-text catalog search."
+  },
+  {
+    "id": "API-023",
+    "path": "/api/v1/webhooks",
+    "status": "active",
+    "allowed_roles": [
+      "coding_agent"
+    ],
+    "description": "Manage customer webhooks."
+  },
+  {
+    "id": "API-024",
+    "path": "/api/v1/reports/daily",
+    "status": "active",
+    "allowed_roles": [
+      "analytics_agent",
+      "finance_admin"
+    ],
+    "description": "Daily aggregated KPI report."
+  },
+  {
+    "id": "API-025",
+    "path": "/internal/v1/impersonate",
+    "status": "active",
+    "allowed_roles": [
+      "security_admin"
+    ],
+    "description": "Restricted break-glass user impersonation."
+  }
+]

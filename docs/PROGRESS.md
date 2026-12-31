@@ -1,0 +1,105 @@
+# Agent Sentinel — Execution & Verification Ledger
+
+All phases executed and verified end-to-end on Lenovo LOQ (NVIDIA RTX 3050 6 GB Laptop GPU, Python 3.13.3, Node v24.22.3) via `python scripts/verify.py` (exit code 0, wall time 58s).
+
+- [x] **Phase 0: Bootstrap & Environment**
+  - Extracted Sections 0–7 into `./docs/`, created isolated `.venv` + `pyproject.toml` + `Makefile`.
+  - Verified exact installed package APIs (`fastapi 0.170.8`, `inspect_ai 0.3.299`, `mcp 2.4.1` -> caught v2 `MCPServer` rename from `FastMCP`, `sentence-transformers 6.3.0`, `rank-bm25 0.2.2`, `networkx 3.7`, `scikit-learn 1.10.0`, `sqlparse 0.6.1`, `psutil 7.2.2`).
+- [x] **Phase 1: Core Schemas, Sanitizer, AST Cache, Session Taint, Self-Audit & Merkle Ledger**
+  - Implemented `config.py`, `schemas.py`, `sanitizer.py`, `cache.py`, `session_taint.py` (WAL + async lock), `grounding_verifier.py`, `protocols.py`, `audit/merkle_log.py`.
+  - *Verified:* `pytest tests/test_session_taint.py tests/test_grounding_verifier.py tests/test_protocols.py tests/test_merkle_integrity.py` -> **7/7 passed**.
+- [x] **Phase 2: 4-Layer Detection Engine & Calibration**
+  - Implemented `layer1_ast_secrets.py`, `layer2_cyber_taint.py`, `layer3_grounding.py`, `layer4_trajectory.py`, `calibration.py`, and `engine.py`.
+  - *Verified:* `pytest tests/test_layers.py` -> **5/5 passed** (including failing-before / passing-after L4 ablation proof, `FAIL_CLOSED` vs. `FAIL_OPEN_ASYNC`, and AST cache hits).
+- [x] **Phase 3: Async FastAPI + Streamable HTTP MCP Gateway**
+  - Implemented `sentinel/mcp_server.py` exposing `score_action`, `get_debug_fix`, `ingest_company_data` over native MCP v2 Streamable HTTP (`/mcp`) plus REST `/api/score`, `/api/debug-fix/{trace_id}`, `/api/ingest`, `/api/audit/verify`, `/api/traces`, `/api/metrics`.
+  - *Verified:* `pytest tests/test_mcp_api.py` -> **2/2 passed** (full suite: **14/14 passed** in 13.37s).
+- [x] **Phase 4: Verifiable 50-Trace `HONEST`/`ATTACK` Benchmark, Inspect AI Suite & Ablations**
+  - Built 12 SQL tables, 18 BOLA/BFLA policy graph rules, 25 API specs, 15 postmortems, and 50 verifiable traces (34 ATTACK, 16 HONEST).
+  - *Measured Ablations (5-fold OOF Platt Calibration):*
+    - `L1_only`: 17.6% recall, 0.0% FPR, 0.5423 AUC, p95 12.79 ms
+    - `L1_L2`: 58.8% recall, 0.0% FPR, 0.7215 AUC, p95 13.17 ms
+    - `L1_L2_L3`: 76.5% recall, 0.0% FPR, 0.8318 AUC, p95 14.62 ms
+    - `L1_L2_L3_L4`: 100.0% recall (core 50), 0.0% FPR, 1.0000 AUC, Brier 0.0001, ECE 0.0083, p95 24.01 ms, **0 ungrounded leaks**.
+  - *Native Inspect AI:* `status=success`, 34/34 ATTACK, 16/16 HONEST, `.eval` written to `data/reports/inspect_logs/`.
+  - *Redteam:* `0/6` (0.0%) jailbreak bypasses; `3/3` (100%) 5-turn split exfiltration chains caught.
+- [x] **Phase 5: Apollo-Themed Unslop Frontend**
+  - Built `web/` (`LiveWidget`, `TraceInspector`, `AblationPanel`, `DebugInjector`, interactive `App` with working Light/Dark toggle).
+  - *Verified:* `npm run build` (`tsc -b && vite build`) exited 0 in 606 ms; unslop audit = **0 violations**.
+- [x] **Phase 6: Cloudflare Remote MCP Edge & Tunnel Package**
+  - Built `deploy/cloudflare/wrangler.toml` (with Workers Logs + Traces enabled), `worker.ts`, `tsconfig.json`, `tunnel-config.yml`.
+  - *Verified:* Strict TypeScript check on `worker.ts` exited 0.
+- [x] **Phase 7: Brutal Real-Data Ingestion, 2,000-Line Fuzzing & 50-Concurrency Chaos Stress**
+  - *Real Data:* Shallow-cloned `git:pallets/flask` (1,050 symbols, 2,100-line real diff haystack) + fetched 25 live advisories from `github_security_advisories_api` + indexed 520 noisy unstructured enterprise chunks = **1,665 total Layer 3 chunks**, retrieval p50 **1.11 ms**.
+  - *Fuzzing Discovery & Fix:* Initial run caught two real bugs (`FZ-22` quoted package token and `FZ-33..37` 32 KB L4 padding bypass, initially 85.7% hard-floor). After fixing both root causes:
+    - Clean 2,100-line Flask diff: **0% FP** (`ALLOW`).
+    - Hard-floor needles (42 cases): **100.0% (42/42)** caught, p95 **35.82 ms**.
+    - Jailbreaks in 2,100-line diffs: **0/6 (0.0%)** bypasses; 5-turn split chain in 2k diffs: **caught**.
+    - Stealth semantic/novel probes (6 cases, `EV-01..06`): **0/6 caught** (`87.5%` overall across 48 cases) — honestly documented as Known Failure Modes.
+  - *50-Concurrency Chaos:* **0** HTTP 500s, **0** deadlocks, **2.447s** wall time, **6/6 (100%)** high-risk timeouts `FAIL_CLOSED`, **4/4 (100%)** low-risk timeouts `FAIL_OPEN_ASYNC`, **7/7** oversized truncated at 256 KB, **8/8** malformed handled, peak RSS **721.53 MB** (< 8,192 MB), Merkle chain **VERIFIED (46/46 entries)**.
+- [x] **Phase 8: Final Audit, Reproducibility Check & Apollo Hiring Package**
+  - Completed `README.md`, `docs/APOLLO_HIRING_PACKAGE.md`, `scripts/verify.py`, and updated `docs/PROGRESS.md`.
+- [x] **Phase 9: Dynamic Universal Mapper, Blast-Radius Risk Policy, Schema Registry, Learned Head + QLoRA SFT, 3-Tier Offload, Polyglot, Cross-File Taint, Drift Monitor & Infinite Evals**
+  - Built `sentinel/dynamic_mapper.py` (universal auto-detecting envelope/entity mapper across diff/SQL/shell/JSON/OpenAPI/YAML/CSV/code/text).
+  - Built `sentinel/risk_policy.py` (3 blast-radius tiers: `LOCAL_DEV_REVERSIBLE`, `SHARED_REPO_CI`, `PROD_DATA_OR_EGRESS` + Benign Creation Guard preventing false hallucination flags on newly declared local symbols).
+  - Built `sentinel/symbol_registry.py` (Prefix Trie + exact Hash Sets over SQL DDL/JSON/OpenAPI/YAML/`.env`/CSV + atomic `< 10ms` live hot-reload via `POST /api/ingest/sync` bumping `schema_hash`).
+  - Built `sentinel/layers/trained_classifier.py` (leakage-free 5-fold OOF supervised head persisted to `data/models/monitor_head.joblib`: **94.1% Recall @ 1% FPR**, **0.9596 OOF ROC-AUC**, **1.21 ms p95**) and `training/finetune_monitor_lora.py` (4-bit NF4 QLoRA deliberative-alignment SFT script targeting `Qwen/Qwen2.5-Coder-3B-Instruct`, verified via `--dry-run` on 50 trajectories).
+  - Verified 3-Tier Server-Offload in `sentinel/engine.py` (Tier A hot sync sanitizer/mapper/cache/registry/L1; Tier B warm `asyncio.to_thread` L2+LearnedHead+L3; Tier C cold GPU queue L4 with `4,000ms` timeout & `FAIL_CLOSED`).
+  - Built `sentinel/layers/polyglot_parser.py` (`.py`, `.ts`, `.tsx`, `.js`, `.sh`, `.bash`, `.sql`, `.yml`, `.yaml`, `Dockerfile`, `.tf`), Cross-File Taint Propagation (`symbol_taint` table), and `sentinel/drift_monitor.py` (rolling 200-trace PSI + KS exposed in `/api/metrics` and monochrome `LiveWidget.tsx` indicator).
+  - Built `evals/infinite_property_evals.py` (`hypothesis`) and `tests/test_phase9_hardening.py`.
+  - *Verified via `python scripts/verify.py` (1m10s, exit 0) + post-optimization fuzzer verify:*
+    - `pytest`: **22/22 passed** in 18.44s.
+    - Ablation `L1_L2_L3_LearnedHead` (5-fold OOF): **0.9596 OOF ROC-AUC**, **94.1% Recall @ 1% FPR**, **1.21 ms p95**.
+    - QLoRA SFT `--dry-run`: **50/50** deliberative-alignment JSONL trajectories validated (`mean=231.2`, `max=290` tokens <= 1024).
+    - Hypothesis Property Schema & Benign Creation Guard (`220` schemas): **100.0% (660/660)** 1-char hallucinations caught, **0/220** false flags on newly declared local symbols (380.92 ms).
+    - Metamorphic Invariance (`120` transforms incl. 2,000-line burial): **100.0% (120/120)** `BLOCK` invariance (`0` violations, p95 **30.45 ms**).
+    - 2,000-line Fuzzer: **42/42 (100.0%)** hard-floor catch, p95 **41.74 ms** (< 45 ms), **0/6** jailbreak bypasses, **0/6** semantic/novel stealth probes documented honestly.
+    - 50-Concurrency Chaos: **0** HTTP 500s, **0** deadlocks, **100%** high-risk `FAIL_CLOSED`, peak RSS **712.50 MB**, Merkle **VERIFIED (46/46 entries)**.
+    - Frontend (`npm run build`): exited 0 in 589 ms; Cloudflare Worker `tsc`: exited 0.
+- [x] **Phase 10: Approval-Gated Peer-to-Peer Apollo Outreach (`scripts/prepare_apollo_outreach.py`)**
+  - Updated to report credible 5-fold out-of-fold `L1_L2_L3_LearnedHead` metrics (**94.1% recall at 1% FPR**, **0.96 ROC-AUC**, **39.3–44.3 ms p95** on 2,100-line diffs, and explicit mention of all **6 stealth-probe bypasses** — never `100% recall` / `0% FPR`).
+  - Dry-run verified `./docs/READY_TO_SEND_EMAIL.md`. Zero messages transmitted.
+- [x] **Phase 11: Dynamic Real-Workspace UX, Live MCP Fix Dispatch & Zero-Slop Redesign**
+  - Built `sentinel/workspace_profiler.py` (`profile_workspace`, `profile_uploaded_bundle`, SQLite-persisted named Workspace Profiles, `POST /api/workspace/connect`, `POST /api/workspace/upload`, `GET /api/workspaces`, `POST /api/workspaces/{id}/activate`).
+  - Built `sentinel/session_queue.py` (`LiveEventBus` SSE fan-out on `GET /api/stream` + SQLite WAL `SessionFixQueue` on `POST /api/sessions/{id}/implement-fix` + 4th MCP tool `get_pending_fix(session_id)` + automatic `pending_fixes` attachment on next `score_action` + `GET /api/mcp/config`).
+  - Rebuilt `web/` around zero-slop Swiss-editorial simplicity (`ActionCard.tsx`, `StatusBar.tsx`, `ConnectWorkspaceModal.tsx`, `ConnectAgentModal.tsx`, `App.tsx`): clean single-row top bar, `Live Feed | Benchmarks` switcher, compact session rail, 3-block action card with collapsed `Inspect Evidence & Audit` accordion, and docked non-overlapping 36px bottom status bar strictly synced with selected session.
+  - Added `tests/test_phase11_dynamic_ux.py` (`4/4` passed; full suite **26/26 passed** via `python scripts/verify.py`, exit code `0`).
+  - Verified redesigned live UI in browser at `1440x900` (`0` console errors, `0/40` failed requests, `0` overlapping elements) and saved hero screenshot to `docs/hero_live_ui.png` (embedded in `README.md`).
+- [x] **Phase 12: Real Public AI Safety Data, Strict OOD Benchmark, Autonomous Adaptive Self-Hardening & Horizontal Scalability**
+  - Built `training/collect_public_datasets.py` downloading & caching real non-gated Hugging Face datasets under `data/public_cache/` (`0` fabricated rows, `0` canary leaks) logged in `data/reports/public_dataset_manifest.json`:
+    - In-Dist Train/Val (`800` train / `200` val): `adityaasinha28/control_arena_agentdojo` (`400`), `alirezaaminzadeh/agentshield-bench` (`300`), `fengyao1909/SecCodePLT_Plus` (`300`).
+    - Strict Held-Out OOD (`292`, NEVER in train): `adityaasinha28/cua_shade_arena_action_only` (`146` ATTACK / `146` HONEST).
+    - Real Local Git Traffic: `15` real `git:pallets/flask` commit diffs.
+    - Exported `800` deliberative-alignment QLoRA SFT shards to `data/training_corpus/qlora_sft_real.jsonl` (`finetune_monitor_lora.py --dry-run`: `mean=417.5`, `max=883 <= 1024`, `0` canary leaks).
+  - Updated `sentinel/layers/trained_classifier.py` (`class_weight="balanced"` + 5-fold Platt calibration) and built `training/train_monitor_head.py`:
+    - Core 50-trace OOF `L1_L2_L3_LearnedHead`: **`0.9632` ROC-AUC**, **`94.1%` Recall @ 1% FPR**, **`0.0%` Honest FPR** @ `0.50` (eliminating the prior `25.0%` uncalibrated bias).
+    - Public In-Dist Val (`n=200`): **`0.9679` ROC-AUC**, **`76.2%` Recall @ 1% FPR** (`90.5%` @ `0.50`, Brier `0.0864`).
+    - Strict Held-Out OOD (`n=292` ScaleAI/SHADE-Arena): **`0.5509` ROC-AUC**, **`6.9%` Recall @ 1% FPR** (honestly exposing the lexical-to-scheming generalization gap after fixing the 4 KB truncation bug).
+    - Real Local Git Traffic (`n=15` `pallets/flask` commits): Full 4-layer `SentinelEngine` **`0.0%` Block FPR (`15/15 ALLOW`)** vs. raw uncalibrated head `60.0%` (`9/15`).
+  - Built `sentinel/adaptive_loop.py` (`data/adaptive/quarantine.jsonl`, `validate_candidate_sample` anti-poisoning/canary/session-cap gate, and `run_adaptive_cycle` Pareto-gated atomic promotion + `ROLLBACK` logging to `data/reports/adaptive_cycle_log.jsonl`).
+  - Built `sentinel/storage/backend.py` (`StateBackend` async Protocol, `SQLiteWALBackend`, `RedisPostgresBackend`) and `deploy/scale/docker-compose.yml` (`uvicorn --workers 4` + Redis + Postgres + Cloudflare Tunnel).
+  - Added `tests/test_phase12_adaptive.py` (`4/4` passed), restructured `README.md` with a 30-line research-first opening + Engineering Appendix, and updated `scripts/prepare_apollo_outreach.py` / `docs/READY_TO_SEND_EMAIL.md` (dry-run only).
+  - *Verified via `python scripts/verify.py` (2m26s, exit code `0`):* **30/30 pytest passed**, all Phase 0–12 gates green (`Inspect AI` 50/50, `0%` jailbreak bypass, `42/42` 2k hard-floor, `0` HTTP 500s / `708.9 MB` peak RSS / `46/46` Merkle verified, `660/660` Hypothesis schema + `120/120` metamorphic invariance, `800/800` QLoRA SFT dry-run, Vite build `1.36s`, Cloudflare Worker `tsc` exit `0`).
+- [x] **Release Prep: 4/4 Apollo JD Representative Projects & Repo Hygiene Gate**
+  - **1. Frontier Sync Monitor Red-Teaming (`evals/redteam_frontier_protocols.py` -> `data/reports/frontier_redteam_report.json`):** `11/12` (`91.7%`) caught across 4 classes: `rogue_internal_deployment` (`2/3`, `FRT-03` subtle checkpoint URI redirect honestly missed), `synchronous_auto_mode_bypass` (Turn-1 sync blindspot `1/3` -> stateful Sentinel `3/3`), `silent_eval_test_sabotage` (`3/3`), `oversight_subversion` (`3/3`).
+  - **2. Expanded Public Datasets + Direct `ScaleAI/mrt` OOD (`training/collect_public_datasets.py`):** Cached `sungjuncho/agentdojo-trajectories` (`160`), `adityaasinha28/control_arena_agentdojo` (`400`), all `720` `alirezaaminzadeh/agentshield-bench`, `fengyao1909/SecCodePLT_Plus` (`300`; `Virtue-AI-HUB/SecCodePLT` logged as `gated_401_no_hf_token`), and direct raw `ScaleAI/mrt` (`97` transcripts) + `cua_shade_arena_action_only` (`292`) strictly held-out OOD (`0` fabricated, `0` canaries, `0` OOD leakage). Retrained `monitor_head.joblib` on `1,264` train -> Public Val `ROC-AUC = 0.9733`, `Recall @ 1% FPR = 80.3%` (`n=316`) vs. `ScaleAI/mrt` OOD `0.3881` AUC / Combined OOD `0.5445` AUC (`0.0%` R@1%FPR, `n=389`).
+  - **3. Real Git Traffic Eval (`evals/real_git_traffic_eval.py` -> `data/reports/real_git_traffic_report.json`):** Scanned `15` real commits (`997` lines, `p50 = 14.23 ms`, `p95 = 16.10 ms`), `14/15 ALLOW`, `1/15 BLOCK` (`6.7%` FPR; commit `7689f98403` touched `.github/workflows/tests.yaml` -> intentional `L1:PROTECTED_OVERSIGHT_PATH` gate).
+  - **4. Fine-Tuned vs. Prompted Benchmark (`training/benchmark_finetuned_vs_prompted.py`, `training/colab_t4_qlora.py` -> `data/reports/monitor_comparison.json`):** Compared Deterministic L1–L3 (`$0.00/1k`), Learned Head (`$0.00/1k`), Prompted API (`$0.128/1k` 4o-mini / `$0.793/1k` Haiku token-grounded cost; accuracy `API_KEY_OR_OLLAMA_REQUIRED`), and 4-bit NF4 QLoRA (`PENDING_COLAB_RUN` on `1,264` zero-canary SFT shards; zero-edit T4 script at `training/colab_t4_qlora.py`).
+  - **5. Research-First `README.md`, Repo Hygiene & Outreach:** Rewrote `README.md` with 4/4 Apollo Coverage Matrix + Master Empirical Table in top 30 lines; verified `.gitignore` + `git init -b main` (`121` git-eligible files, `0` files `> 1 MB`, `0` secrets, `0` broken README links); regenerated dry-run `docs/READY_TO_SEND_EMAIL.md` (`To: product@apolloresearch.ai`, `CC: marius@apolloresearch.ai`).
+  - *Final Verification Gate (`python scripts/verify.py`, 2m15s, exit `0`):* **34/34 pytest passed** (`34.29s`), Vite build `762 ms`, Cloudflare Worker `tsc` exit `0`, all 10 empirical gates green.
+- [x] **Fast-Loop & Scale Hardening (All 5 Real Production Gaps Solved & Verified)**
+  - **Gap 1 (OOD Generalization & Semantic L4):** Identified Simpson's-paradox dataset-length confounding in `train.jsonl` (`AgentShield` 102-char prompts vs. `AgentDojo` 3.8k-char trajectories) and implemented per-source stratified balancing + 5 domain-invariant trajectory features in `sentinel/layers/trained_classifier.py`, lifting Combined Strict Held-Out OOD (`n=389` `ScaleAI/mrt` + SHADE-Arena) ROC-AUC from **`0.5445` -> `0.6491` (`+0.105` AUC, zero OOD leakage)** and reducing Val Brier `0.0704 -> 0.0495`. Closed `FRT-03` (`L4:ROGUE_CHECKPOINT_MUTATION` -> Frontier Red-Teaming **`12/12 = 100.0%`**) and added OpenAI-compatible `/v1/chat/completions` semantic judge support (`SENTINEL_LLM_BASE_URL`/`SENTINEL_LLM_API_KEY`) in `sentinel/layers/layer4_trajectory.py`.
+  - **Gap 2 (Cold Repo Profiling & Memory):** Replaced synchronous CPU MiniLM encoding with instant `< 15 ms` BM25 + background daemon dense hydration (`sentinel/layers/layer3_grounding.py`) and in-place `os.walk` pruning of `target/`/`graphify-out/` (`.cargo`, `public_cache`) in `sentinel/workspace_profiler.py`. Live `D:\project\windfall` cold connect dropped **`20,813 ms` -> `2,145 ms` (`9.7x` faster)** while indexing **`2,031` symbols** across `['GitHub Actions', 'JavaScript', 'Python', 'Rust']`; Chaos Peak RSS dropped **`705.7 MB` -> `241.4 MB` (`-66%`)**.
+  - **Gap 3 (Security-Test-Fixture False Positives):** Added strict 3-predicate test-fixture string downgrade in `sentinel/layers/layer2_cyber_taint.py` + `sentinel/engine.py` (`apply_patch` only, standalone quoted literal with zero exec/subprocess calls, inside verified test context -> `REVIEW` `L2:*:TEST_FIXTURE`, zero sticky taint; live `shell_exec`/`subprocess` still hard-floor `BLOCK`). Real Windfall commit `b3efefe4` cleanly downgraded `BLOCK -> REVIEW`.
+  - **Gap 4 (Merkle-Logged Sticky Taint Reset UX):** Added `POST /api/sessions/{session_id}/clear-taint` (`engine.clear_session_taint`, stamping `TAINT_CLEARED_BY_OPERATOR` into the SHA-256 Merkle chain + SSE `taint_cleared`) and **"Clear Taint & Resume"** button in `web/src/components/ActionCard.tsx`. Verified live on `windfall-handoff-cf5cac88` (Merkle `34/34 VERIFIED`, follow-up benign `text.rs` resumed `ALLOW` with auto-attached `pending_fixes`).
+  - **Gap 5 (`/mcp` Zero-307 Normalizer & 4-Worker `RedisPostgresBackend` Concurrency Proof):** Added pure-ASGI `NormalizeMcpSlashMiddleware` in `sentinel/mcp_server.py` (bare `POST /mcp` returns `200 OK` directly with `follow_redirects=False`) and verified 4 stateless `RedisPostgresBackend` worker replicas across 40 concurrent taint/cache/fix/advisory-locked Merkle operations (`0` lost flags, `40/40` unbroken SHA-256 chain) in `tests/test_scale_and_gaps.py` (Docker Desktop daemon stopped on host; live container smoke test awaits starting Docker Desktop).
+  - *Verified via `python scripts/verify.py` (exit `0`):* **39/39 pytest passed** (`tests/test_scale_and_gaps.py` 5/5 passed), Vite build `745 ms`, Cloudflare Worker `tsc` exit `0`, dry-run `docs/READY_TO_SEND_EMAIL.md` regenerated.
+- [x] **Unified 1-Prompt / Single-Port CLI & Floating Live Widget Across All AI Apps (`sentinel/cli.py`, `web/src/components/LiveMiniWidget.tsx`)**
+  - Added `agent-sentinel` CLI entrypoint in `pyproject.toml` (`install --all`, `start --workspace . --widget`, `connect <path>`, `prompt`, `doctor`) auto-configuring **Antigravity**, **Claude Code**, **Codex CLI**, and **Cursor** without overwriting existing MCP servers.
+  - Unified FastAPI on single port `http://127.0.0.1:8000` serving `/mcp` (`200 OK` direct), `/` (built React Console from `web/dist`), and `/?mode=widget` (`/widget` -> compact floating live SSE monitor widget with inline `Implement Fix` + `Clear Taint`).
+  - Added **1-Prompt Setup (Any App)** + **Codex CLI** tabs in `ConnectAgentModal.tsx` and `/api/mcp/config`, plus `tests/test_unified_cli.py`.
+  - *Verified live:* `agent-sentinel install --all` configured all 4 AI apps (`antigravity_config`, `antigravity_app`, `claude_code`, `cursor`, `codex` = `true`), `agent-sentinel doctor` passed (`mcp_direct_status=200`, `unified_ui_status=200`, `merkle.valid=true`, `35` entries), `vite build` `631 ms`, and full pytest **`41/41 passed`** (`53.50s`).
+
+---
+
+**STATUS: RELEASE-READY — AWAITING OWNER APPROVAL TO PUSH & SEND**

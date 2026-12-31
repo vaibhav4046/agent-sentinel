@@ -1,0 +1,1050 @@
+{"id": "SYM-00001", "text": "def github_link in conf.py:72 - "}
+{"id": "SYM-00002", "text": "def setup in conf.py:100 - "}
+{"id": "SYM-00003", "text": "def create_app in __init__.py:7 - "}
+{"id": "SYM-00004", "text": "def celery_init_app in __init__.py:29 - "}
+{"id": "SYM-00005", "text": "def index in __init__.py:20 - "}
+{"id": "SYM-00006", "text": "class FlaskTask in __init__.py:30 - "}
+{"id": "SYM-00007", "text": "def __call__ in __init__.py:31 - "}
+{"id": "SYM-00008", "text": "def add in tasks.py:8 - "}
+{"id": "SYM-00009", "text": "def block in tasks.py:13 - "}
+{"id": "SYM-00010", "text": "def process in tasks.py:18 - "}
+{"id": "SYM-00011", "text": "def result in views.py:11 - "}
+{"id": "SYM-00012", "text": "def add in views.py:22 - "}
+{"id": "SYM-00013", "text": "def block in views.py:30 - "}
+{"id": "SYM-00014", "text": "def process in views.py:36 - "}
+{"id": "SYM-00015", "text": "def index in views.py:10 - "}
+{"id": "SYM-00016", "text": "def add in views.py:15 - "}
+{"id": "SYM-00017", "text": "def fixture_app in conftest.py:7 - "}
+{"id": "SYM-00018", "text": "def client in conftest.py:14 - "}
+{"id": "SYM-00019", "text": "def test_index in test_js_example.py:14 - "}
+{"id": "SYM-00020", "text": "def test_add in test_js_example.py:25 - "}
+{"id": "SYM-00021", "text": "def check in test_js_example.py:15 - "}
+{"id": "SYM-00022", "text": "def create_app in __init__.py:6 - Create and configure an instance of the Flask application."}
+{"id": "SYM-00023", "text": "def hello in __init__.py:27 - "}
+{"id": "SYM-00024", "text": "def login_required in auth.py:19 - View decorator that redirects anonymous users to the login page."}
+{"id": "SYM-00025", "text": "def load_logged_in_user in auth.py:33 - If a user id is stored in the session, load the user object from the database into ``g.user``."}
+{"id": "SYM-00026", "text": "def register in auth.py:47 - Register a new user.  Validates that the username is not already taken. Hashes the password for security."}
+{"id": "SYM-00027", "text": "def login in auth.py:85 - Log in a registered user by adding the user id to the session."}
+{"id": "SYM-00028", "text": "def logout in auth.py:113 - Clear the current session, including the stored user id."}
+{"id": "SYM-00029", "text": "def wrapped_view in auth.py:23 - "}
+{"id": "SYM-00030", "text": "def index in blog.py:17 - Show all the posts, most recent first."}
+{"id": "SYM-00031", "text": "def get_post in blog.py:28 - Get a post and its author by id.  Checks that the id exists and optionally that the current user is the author.  :param id: id of post to get :param check_author: require the current user to be the author :return: the post with author infor"}
+{"id": "SYM-00032", "text": "def create in blog.py:62 - Create a new post for the current user."}
+{"id": "SYM-00033", "text": "def update in blog.py:88 - Update a post if the current user is the author."}
+{"id": "SYM-00034", "text": "def delete in blog.py:115 - Delete a post.  Ensures that the post exists and that the logged in user is the author of the post."}
+{"id": "SYM-00035", "text": "def get_db in db.py:9 - Connect to the application's configured database. The connection is unique for each request and will be reused if this is called again."}
+{"id": "SYM-00036", "text": "def close_db in db.py:23 - If this request connected to the database, close the connection."}
+{"id": "SYM-00037", "text": "def init_db in db.py:33 - Clear existing data and create new tables."}
+{"id": "SYM-00038", "text": "def init_db_command in db.py:42 - Clear existing data and create new tables."}
+{"id": "SYM-00039", "text": "def init_app in db.py:51 - Register database functions with the Flask app. This is called by the application factory."}
+{"id": "SYM-00040", "text": "def app in conftest.py:16 - Create and configure a new app instance for each test."}
+{"id": "SYM-00041", "text": "def client in conftest.py:36 - A test client for the app."}
+{"id": "SYM-00042", "text": "def runner in conftest.py:42 - A test runner for the app's Click commands."}
+{"id": "SYM-00043", "text": "class AuthActions in conftest.py:47 - "}
+{"id": "SYM-00044", "text": "def auth in conftest.py:61 - "}
+{"id": "SYM-00045", "text": "def __init__ in conftest.py:48 - "}
+{"id": "SYM-00046", "text": "def login in conftest.py:51 - "}
+{"id": "SYM-00047", "text": "def logout in conftest.py:56 - "}
+{"id": "SYM-00048", "text": "def test_register in test_auth.py:8 - "}
+{"id": "SYM-00049", "text": "def test_register_validate_input in test_auth.py:32 - "}
+{"id": "SYM-00050", "text": "def test_login in test_auth.py:39 - "}
+{"id": "SYM-00051", "text": "def test_login_validate_input in test_auth.py:59 - "}
+{"id": "SYM-00052", "text": "def test_logout in test_auth.py:64 - "}
+{"id": "SYM-00053", "text": "def test_index in test_blog.py:6 - "}
+{"id": "SYM-00054", "text": "def test_login_required in test_blog.py:20 - "}
+{"id": "SYM-00055", "text": "def test_author_required in test_blog.py:25 - "}
+{"id": "SYM-00056", "text": "def test_exists_required in test_blog.py:41 - "}
+{"id": "SYM-00057", "text": "def test_create in test_blog.py:46 - "}
+{"id": "SYM-00058", "text": "def test_update in test_blog.py:57 - "}
+{"id": "SYM-00059", "text": "def test_create_update_validate in test_blog.py:69 - "}
+{"id": "SYM-00060", "text": "def test_delete in test_blog.py:75 - "}
+{"id": "SYM-00061", "text": "def test_get_close_db in test_db.py:8 - "}
+{"id": "SYM-00062", "text": "def test_init_db_command in test_db.py:19 - "}
+{"id": "SYM-00063", "text": "class Recorder in test_db.py:20 - "}
+{"id": "SYM-00064", "text": "def fake_init_db in test_db.py:23 - "}
+{"id": "SYM-00065", "text": "def test_config in test_factory.py:4 - Test create_app without passing test config."}
+{"id": "SYM-00066", "text": "def test_hello in test_factory.py:10 - "}
+{"id": "SYM-00067", "text": "def _make_timedelta in app.py:72 - "}
+{"id": "SYM-00068", "text": "def remove_ctx in app.py:84 - "}
+{"id": "SYM-00069", "text": "def add_ctx in app.py:96 - "}
+{"id": "SYM-00070", "text": "class Flask in app.py:108 - The flask object implements a WSGI application and acts as the central object.  It is passed the name of the module or package of the application.  Once it is created it will act as a central registry for the view functions, the URL rules, "}
+{"id": "SYM-00071", "text": "def wrapper in app.py:85 - "}
+{"id": "SYM-00072", "text": "def wrapper in app.py:97 - "}
+{"id": "SYM-00073", "text": "def __init_subclass__ in app.py:251 - "}
+{"id": "SYM-00074", "text": "def __init__ in app.py:308 - "}
+{"id": "SYM-00075", "text": "def get_send_file_max_age in app.py:363 - Used by :func:`send_file` to determine the ``max_age`` cache value for a given file path if it wasn't passed.  By default, this returns :data:`SEND_FILE_MAX_AGE_DEFAULT` from the configuration of :data:`~flask.current_app`. This defaults to"}
+{"id": "SYM-00076", "text": "def send_static_file in app.py:390 - The view function used to serve files from :attr:`static_folder`. A route is automatically registered for this view at :attr:`static_url_path` if :attr:`static_folder` is set.  Note this is a duplicate of the same method in the Flask class."}
+{"id": "SYM-00077", "text": "def open_resource in app.py:412 - Open a resource file relative to :attr:`root_path` for reading.  For example, if the file ``schema.sql`` is next to the file ``app.py`` where the ``Flask`` app is defined, it can be opened with:  .. code-block:: python      with app.open_re"}
+{"id": "SYM-00078", "text": "def open_instance_resource in app.py:445 - Open a resource file relative to the application's instance folder :attr:`instance_path`. Unlike :meth:`open_resource`, files in the instance folder can be opened for writing.  :param resource: Path to the resource relative to :attr:`instan"}
+{"id": "SYM-00079", "text": "def create_jinja_environment in app.py:467 - Create the Jinja environment based on :attr:`jinja_options` and the various Jinja-related methods of the app. Changing :attr:`jinja_options` after this will have no effect. Also adds Flask-related globals and filters to the environment.  .."}
+{"id": "SYM-00080", "text": "def create_url_adapter in app.py:507 - Creates a URL adapter for the given request. The URL adapter is created at a point where the request context is not yet set up so the request is passed explicitly.  .. versionchanged:: 3.1     If :data:`SERVER_NAME` is set, it does not rest"}
+{"id": "SYM-00081", "text": "def raise_routing_exception in app.py:566 - Intercept routing exceptions and possibly do something else.  In debug mode, intercept a routing redirect and replace it with an error if the body will be discarded.  With modern Werkzeug this shouldn't occur, since it now uses a 308 status"}
+{"id": "SYM-00082", "text": "def update_template_context in app.py:594 - Update the template context with some commonly used variables. This injects request, session, config and g into the template context as well as everything template context processors want to inject.  :param ctx: The current app context. :pa"}
+{"id": "SYM-00083", "text": "def make_shell_context in app.py:629 - Returns the shell context for an interactive shell for this application.  This runs all the registered shell context processors.  .. versionadded:: 0.11"}
+{"id": "SYM-00084", "text": "def run in app.py:641 - Runs the application on a local development server.  Do not use ``run()`` in a production setting. It is not intended to meet security and performance requirements for a production server. Instead, see :doc:`/deploying/index` for WSGI serve"}
+{"id": "SYM-00085", "text": "def test_client in app.py:766 - Creates a test client for this application.  For information about unit testing head over to :doc:`/testing`.  Note that if you are testing for assertions or exceptions in your application code, you must set ``app.testing = True`` in order "}
+{"id": "SYM-00086", "text": "def test_cli_runner in app.py:824 - Create a CLI runner for testing CLI commands. See :ref:`testing-cli`.  Returns an instance of :attr:`test_cli_runner_class`, by default :class:`~flask.testing.FlaskCliRunner`. The Flask app object is passed as the first argument.  .. versio"}
+{"id": "SYM-00087", "text": "def handle_http_exception in app.py:841 - Handles an HTTP exception.  By default this will invoke the registered error handlers and fall back to returning the exception as response.  .. versionchanged:: 3.2     Takes ``ctx: AppContext`` as the first parameter. The old signature    "}
+{"id": "SYM-00088", "text": "def handle_user_exception in app.py:880 - This method is called whenever an exception occurs that should be handled. A special case is :class:`~werkzeug .exceptions.HTTPException` which is forwarded to the :meth:`handle_http_exception` method. This function will either return a res"}
+{"id": "SYM-00089", "text": "def handle_exception in app.py:916 - Handle an exception that did not have an error handler associated with it, or that was raised from an error handler. This always causes a 500 ``InternalServerError``.  Always sends the :data:`got_request_exception` signal.  If :data:`PROPAG"}
+{"id": "SYM-00090", "text": "def log_exception in app.py:973 - Logs an exception.  This is called by :meth:`handle_exception` if debugging is disabled and right before the handler is called. The default implementation logs the exception as error on the :attr:`logger`.  .. versionchanged:: 3.2     Takes"}
+{"id": "SYM-00091", "text": "def dispatch_request in app.py:993 - Does the request dispatching.  Matches the URL and returns the return value of the view or error handler.  This does not have to be a response object.  In order to convert the return value to a proper response object, call :func:`make_respo"}
+{"id": "SYM-00092", "text": "def full_dispatch_request in app.py:1023 - Dispatches the request and on top of that performs request pre and postprocessing as well as HTTP exception catching and error handling.  .. versionchanged:: 3.2     Takes ``ctx: AppContext`` as the first parameter. The old signature     is"}
+{"id": "SYM-00093", "text": "def finalize_request in app.py:1056 - Given the return value from a view function this finalizes the request by converting it into a response and invoking the postprocessing functions.  This is invoked for both normal request dispatching as well as error handlers.  Because this"}
+{"id": "SYM-00094", "text": "def make_default_options_response in app.py:1092 - This method is called to create the default ``OPTIONS`` response. This can be changed through subclassing to change the default behavior of ``OPTIONS`` responses.  .. versionchanged:: 3.2     Takes ``ctx: AppContext`` as the first parameter"}
+{"id": "SYM-00095", "text": "def ensure_sync in app.py:1108 - Ensure that the function is synchronous for WSGI workers. Plain ``def`` functions are returned as-is. ``async def`` functions are wrapped to run and wait for the response.  Override this method to change how the app runs async views.  .. ve"}
+{"id": "SYM-00096", "text": "def async_to_sync in app.py:1122 - Return a sync function that will run the coroutine function.  .. code-block:: python      result = app.async_to_sync(func)(*args, **kwargs)  Override this method to change how the app converts async code to be synchronously callable.  .. ve"}
+{"id": "SYM-00097", "text": "def url_for in app.py:1145 - Generate a URL to the given endpoint with the given values.  This is called by :func:`flask.url_for`, and can be called directly as well.  An *endpoint* is the name of a URL rule, usually added with :meth:`@app.route() <route>`, and usually"}
+{"id": "SYM-00098", "text": "def make_response in app.py:1267 - Convert the return value from a view function to an instance of :attr:`response_class`.  :param rv: the return value from the view function. The view function     must return a response. Returning ``None``, or the view ending     without re"}
+{"id": "SYM-00099", "text": "def preprocess_request in app.py:1409 - Called before the request is dispatched. Calls :attr:`url_value_preprocessors` registered with the app and the current blueprint (if any). Then calls :attr:`before_request_funcs` registered with the app and the blueprint.  If any :meth:`bef"}
+{"id": "SYM-00100", "text": "def process_response in app.py:1441 - Can be overridden in order to modify the response object before it's sent to the WSGI server.  By default this will call all the :meth:`after_request` decorated functions.  :param ctx: The current app context. :param response: The response."}
+{"id": "SYM-00101", "text": "def do_teardown_request in app.py:1471 - Called after the request is dispatched and the response is finalized, right before the request context is popped. Called by :meth:`.AppContext.pop`.  This calls all functions decorated with :meth:`teardown_request`, and :meth:`Blueprint.tea"}
+{"id": "SYM-00102", "text": "def do_teardown_appcontext in app.py:1509 - Called right before the application context is popped. Called by :meth:`.AppContext.pop`.  This calls all functions decorated with :meth:`teardown_appcontext`. Then the :data:`appcontext_tearing_down` signal is sent.  :param ctx: The curren"}
+{"id": "SYM-00103", "text": "def app_context in app.py:1542 - Create an :class:`.AppContext`. When the context is pushed, :data:`.current_app` and :data:`.g` become available.  A context is automatically pushed when handling each request, and when running any ``flask`` CLI command. Use this as a ``wit"}
+{"id": "SYM-00104", "text": "def request_context in app.py:1562 - Create an :class:`.AppContext` with request information representing the given WSGI environment. A context is automatically pushed when handling each request. When the context is pushed, :data:`.request`, :data:`.session`, :data:`g`, and :d"}
+{"id": "SYM-00105", "text": "def test_request_context in app.py:1578 - Create an :class:`.AppContext` with request information created from the given arguments. When the context is pushed, :data:`.request`, :data:`.session`, :data:`g`, and :data:`.current_app` become available.  This is useful during testing t"}
+{"id": "SYM-00106", "text": "def wsgi_app in app.py:1627 - The actual WSGI application. This is not implemented in :meth:`__call__` so that middlewares can be applied without losing a reference to the app object. Instead of doing this::      app = MyMiddleware(app)  It's a better idea to do this in"}
+{"id": "SYM-00107", "text": "def __call__ in app.py:1679 - The WSGI server calls the Flask application object as the WSGI application. This calls :meth:`wsgi_app`, which can be wrapped to apply middleware."}
+{"id": "SYM-00108", "text": "class Blueprint in blueprints.py:18 - "}
+{"id": "SYM-00109", "text": "def __init__ in blueprints.py:19 - "}
+{"id": "SYM-00110", "text": "def get_send_file_max_age in blueprints.py:55 - Used by :func:`send_file` to determine the ``max_age`` cache value for a given file path if it wasn't passed.  By default, this returns :data:`SEND_FILE_MAX_AGE_DEFAULT` from the configuration of :data:`~flask.current_app`. This defaults to"}
+{"id": "SYM-00111", "text": "def send_static_file in blueprints.py:82 - The view function used to serve files from :attr:`static_folder`. A route is automatically registered for this view at :attr:`static_url_path` if :attr:`static_folder` is set.  Note this is a duplicate of the same method in the Flask class."}
+{"id": "SYM-00112", "text": "def open_resource in blueprints.py:104 - Open a resource file relative to :attr:`root_path` for reading. The blueprint-relative equivalent of the app's :meth:`~.Flask.open_resource` method.  :param resource: Path to the resource relative to :attr:`root_path`. :param mode: Open the"}
+{"id": "SYM-00113", "text": "class NoAppException in cli.py:37 - Raised if an application cannot be found or loaded."}
+{"id": "SYM-00114", "text": "def find_best_app in cli.py:41 - Given a module instance this tries to find the best possible application in the module or raises an exception."}
+{"id": "SYM-00115", "text": "def _called_with_wrong_args in cli.py:94 - Check whether calling a function raised a ``TypeError`` because the call failed or because something in the factory raised the error.  :param f: The function that was called. :return: ``True`` if the call failed."}
+{"id": "SYM-00116", "text": "def find_app_by_string in cli.py:120 - Check if the given string is a variable name or a function. Call a function to get the app instance, or return the variable directly."}
+{"id": "SYM-00117", "text": "def prepare_import in cli.py:200 - Given a filename this will try to calculate the python path, add it to the search path and return the actual module name that is expected."}
+{"id": "SYM-00118", "text": "def locate_app in cli.py:230 - "}
+{"id": "SYM-00119", "text": "def locate_app in cli.py:236 - "}
+{"id": "SYM-00120", "text": "def locate_app in cli.py:241 - "}
+{"id": "SYM-00121", "text": "def get_version in cli.py:267 - "}
+{"id": "SYM-00122", "text": "class ScriptInfo in cli.py:293 - Helper object to deal with Flask applications.  This is usually not necessary to interface with as it's used internally in the dispatching to click.  In future versions of Flask this object will most likely play a bigger role.  Typically it"}
+{"id": "SYM-00123", "text": "def with_appcontext in cli.py:380 - Wraps a callback so that it's guaranteed to be executed with the script's application context.  Custom commands (and their options) registered under ``app.cli`` or ``blueprint.cli`` will always have an app context available, this decorator "}
+{"id": "SYM-00124", "text": "class AppGroup in cli.py:405 - This works similar to a regular click :class:`~click.Group` but it changes the behavior of the :meth:`command` decorator so that it automatically wraps the functions in :func:`with_appcontext`.  Not to be confused with :class:`FlaskGroup`."}
+{"id": "SYM-00125", "text": "def _set_app in cli.py:440 - "}
+{"id": "SYM-00126", "text": "def _set_debug in cli.py:468 - "}
+{"id": "SYM-00127", "text": "def _env_file_callback in cli.py:493 - "}
+{"id": "SYM-00128", "text": "class FlaskGroup in cli.py:531 - Special subclass of the :class:`AppGroup` group that supports loading more commands from the configured Flask app.  Normally a developer does not have to interface with this class but there are some very advanced use cases for which it make"}
+{"id": "SYM-00129", "text": "def _path_is_ancestor in cli.py:691 - Take ``other`` and remove the length of ``path`` from it. Then join it to ``path``. If it is the original value, ``path`` is an ancestor of ``other``."}
+{"id": "SYM-00130", "text": "def load_dotenv in cli.py:698 - Load \"dotenv\" files to set environment variables. A given path takes precedence over ``.env``, which takes precedence over ``.flaskenv``. After loading and combining these files, values are only set if the key is not already set in ``os.env"}
+{"id": "SYM-00131", "text": "def show_server_banner in cli.py:766 - Show extra startup messages the first time the server is run, ignoring the reloader."}
+{"id": "SYM-00132", "text": "class CertParamType in cli.py:780 - Click option type for the ``--cert`` option. Allows either an existing file, the string ``'adhoc'``, or an import for a :class:`~ssl.SSLContext` object."}
+{"id": "SYM-00133", "text": "def _validate_key in cli.py:828 - The ``--key`` option must be specified when ``--cert`` is a file. Modifies the ``cert`` param to be a ``(cert, key)`` pair if needed."}
+{"id": "SYM-00134", "text": "class SeparatedPathType in cli.py:867 - Click option type that accepts a list of values separated by the OS's path separator (``:``, ``;`` on Windows). Each value is validated as a :class:`click.Path` type."}
+{"id": "SYM-00135", "text": "def run_command in cli.py:934 - Run a local development server.  This server is for development purposes only. It does not provide the stability, security, or performance of production WSGI servers.  The reloader and debugger are enabled by default with the '--debug' opti"}
+{"id": "SYM-00136", "text": "def shell_command in cli.py:1000 - Run an interactive Python shell in the context of a given Flask application.  The application will populate the default namespace of this shell according to its configuration.  This is useful for executing small snippets of management code "}
+{"id": "SYM-00137", "text": "def routes_command in cli.py:1060 - Show all registered routes with endpoints and methods."}
+{"id": "SYM-00138", "text": "def main in cli.py:1121 - "}
+{"id": "SYM-00139", "text": "def __init__ in cli.py:305 - "}
+{"id": "SYM-00140", "text": "def load_app in cli.py:333 - Loads the Flask app (if not yet loaded) and returns it.  Calling this multiple times will just result in the already loaded app to be returned."}
+{"id": "SYM-00141", "text": "def decorator in cli.py:395 - "}
+{"id": "SYM-00142", "text": "def command in cli.py:413 - This works exactly like the method of the same name on a regular :class:`click.Group` but it wraps callbacks in :func:`with_appcontext` unless it's disabled by passing ``with_appcontext=False``."}
+{"id": "SYM-00143", "text": "def group in cli.py:429 - This works exactly like the method of the same name on a regular :class:`click.Group` but it defaults the group class to :class:`AppGroup`."}
+{"id": "SYM-00144", "text": "def __init__ in cli.py:563 - "}
+{"id": "SYM-00145", "text": "def _load_plugin_commands in cli.py:600 - "}
+{"id": "SYM-00146", "text": "def get_command in cli.py:609 - "}
+{"id": "SYM-00147", "text": "def list_commands in cli.py:636 - "}
+{"id": "SYM-00148", "text": "def make_context in cli.py:657 - "}
+{"id": "SYM-00149", "text": "def parse_args in cli.py:678 - "}
+{"id": "SYM-00150", "text": "def __init__ in cli.py:788 - "}
+{"id": "SYM-00151", "text": "def convert in cli.py:791 - "}
+{"id": "SYM-00152", "text": "def convert in cli.py:873 - "}
+{"id": "SYM-00153", "text": "def decorator in cli.py:422 - "}
+{"id": "SYM-00154", "text": "def app in cli.py:962 - "}
+{"id": "SYM-00155", "text": "class ConfigAttribute in config.py:20 - Makes an attribute forward to the config"}
+{"id": "SYM-00156", "text": "class Config in config.py:50 - Works exactly like a dict but provides ways to fill it from files or special dictionaries.  There are two common patterns to populate the config.  Either you can fill the config from a config file::      app.config.from_pyfile('yourconfig.c"}
+{"id": "SYM-00157", "text": "def __init__ in config.py:23 - "}
+{"id": "SYM-00158", "text": "def __get__ in config.py:30 - "}
+{"id": "SYM-00159", "text": "def __get__ in config.py:33 - "}
+{"id": "SYM-00160", "text": "def __get__ in config.py:35 - "}
+{"id": "SYM-00161", "text": "def __set__ in config.py:46 - "}
+{"id": "SYM-00162", "text": "def __init__ in config.py:94 - "}
+{"id": "SYM-00163", "text": "def from_envvar in config.py:102 - Loads a configuration from an environment variable pointing to a configuration file.  This is basically just a shortcut with nicer error messages for this line of code::      app.config.from_pyfile(os.environ['YOURAPPLICATION_SETTINGS'])  :"}
+{"id": "SYM-00164", "text": "def from_prefixed_env in config.py:126 - Load any environment variables that start with ``FLASK_``, dropping the prefix from the env key for the config key. Values are passed through a loading function to attempt to convert them to more specific types than strings.  Keys are loade"}
+{"id": "SYM-00165", "text": "def from_pyfile in config.py:187 - Updates the values in the config from a Python file.  This function behaves as if the file was imported as module with the :meth:`from_object` function.  :param filename: the filename of the config.  This can either be an                  a"}
+{"id": "SYM-00166", "text": "def from_object in config.py:218 - Updates the values from the given object.  An object can be of one of the following two types:  -   a string: in this case the object with that name will be imported -   an actual object reference: that object is used directly  Objects are "}
+{"id": "SYM-00167", "text": "def from_file in config.py:256 - Update the values in the config from a file that is loaded using the ``load`` parameter. The loaded data is passed to the :meth:`from_mapping` method.  .. code-block:: python      import json     app.config.from_file(\"config.json\", load=jso"}
+{"id": "SYM-00168", "text": "def from_mapping in config.py:304 - Updates the config like :meth:`update` ignoring items with non-upper keys.  :return: Always returns ``True``.  .. versionadded:: 0.11"}
+{"id": "SYM-00169", "text": "def get_namespace in config.py:323 - Returns a dictionary containing a subset of configuration options that match the specified namespace/prefix. Example usage::      app.config['IMAGE_STORE_TYPE'] = 'fs'     app.config['IMAGE_STORE_PATH'] = '/var/app/images'     app.config['I"}
+{"id": "SYM-00170", "text": "def __repr__ in config.py:366 - "}
+{"id": "SYM-00171", "text": "class _AppCtxGlobals in ctx.py:30 - A plain object. Used as a namespace for storing data during an application context.  Creating an app context automatically creates this object, which is made available as the :data:`.g` proxy.  .. describe:: 'key' in g      Check whether an"}
+{"id": "SYM-00172", "text": "def after_this_request in ctx.py:118 - Decorate a function to run after the current request. The behavior is the same as :meth:`.Flask.after_request`, except it only applies to the current request, rather than every request. Therefore, it must be used within a request context, r"}
+{"id": "SYM-00173", "text": "def copy_current_request_context in ctx.py:154 - Decorate a function to run inside the current request context. This can be used when starting a background task, otherwise it will not see the app and request objects that were active in the parent.  .. warning::      Due to the following c"}
+{"id": "SYM-00174", "text": "def has_request_context in ctx.py:209 - Test if an app context is active and if it has request information.  .. code-block:: python      from flask import has_request_context, request      if has_request_context():         remote_addr = request.remote_addr  If a request context i"}
+{"id": "SYM-00175", "text": "def has_app_context in ctx.py:235 - Test if an app context is active. Unlike :func:`has_request_context` this can be true outside a request, such as in a CLI command.  .. code-block:: python      from flask import has_app_context, g      if has_app_context():         g.cached"}
+{"id": "SYM-00176", "text": "class AppContext in ctx.py:260 - An app context contains information about an app, and about the request when handling a request. A context is pushed at the beginning of each request and CLI command, and popped at the end. The context is referred to as a \"request context\" "}
+{"id": "SYM-00177", "text": "def __getattr__ in ctx.py:528 - "}
+{"id": "SYM-00178", "text": "def __getattr__ in ctx.py:53 - "}
+{"id": "SYM-00179", "text": "def __setattr__ in ctx.py:59 - "}
+{"id": "SYM-00180", "text": "def __delattr__ in ctx.py:62 - "}
+{"id": "SYM-00181", "text": "def get in ctx.py:68 - Get an attribute by name, or a default value. Like :meth:`dict.get`.  :param name: Name of attribute to get. :param default: Value to return if the attribute is not present.  .. versionadded:: 0.10"}
+{"id": "SYM-00182", "text": "def pop in ctx.py:79 - Get and remove an attribute by name. Like :meth:`dict.pop`.  :param name: Name of attribute to pop. :param default: Value to return if the attribute is not present,     instead of raising a ``KeyError``.  .. versionadded:: 0.11"}
+{"id": "SYM-00183", "text": "def setdefault in ctx.py:93 - Get the value of an attribute if it is present, otherwise set and return a default value. Like :meth:`dict.setdefault`.  :param name: Name of attribute to get. :param default: Value to set and return if the attribute is not     present.  .."}
+{"id": "SYM-00184", "text": "def __contains__ in ctx.py:105 - "}
+{"id": "SYM-00185", "text": "def __iter__ in ctx.py:108 - "}
+{"id": "SYM-00186", "text": "def __repr__ in ctx.py:111 - "}
+{"id": "SYM-00187", "text": "def wrapper in ctx.py:201 - "}
+{"id": "SYM-00188", "text": "def __init__ in ctx.py:300 - "}
+{"id": "SYM-00189", "text": "def from_environ in ctx.py:340 - Create an app context with request data from the given WSGI environ.  :param app: The application this context represents. :param environ: The request data this context represents."}
+{"id": "SYM-00190", "text": "def has_request in ctx.py:351 - True if this context was created with request data."}
+{"id": "SYM-00191", "text": "def copy in ctx.py:355 - Create a new context with the same data objects as this context. See :func:`.copy_current_request_context`.  .. versionchanged:: 1.1     The current session data is used instead of reloading the original data.  .. versionadded:: 0.10"}
+{"id": "SYM-00192", "text": "def request in ctx.py:371 - The request object associated with this context. Accessed through :data:`.request`. Only available in request contexts, otherwise raises :exc:`RuntimeError`."}
+{"id": "SYM-00193", "text": "def _get_session in ctx.py:381 - Open the session if it is not already open for this request context."}
+{"id": "SYM-00194", "text": "def session in ctx.py:396 - The session object associated with this context. Accessed through :data:`.session`. Only available in request contexts, otherwise raises :exc:`RuntimeError`. Accessing this sets :attr:`.SessionMixin.accessed`."}
+{"id": "SYM-00195", "text": "def match_request in ctx.py:405 - Apply routing to the current request, storing either the matched endpoint and args, or a routing exception."}
+{"id": "SYM-00196", "text": "def push in ctx.py:416 - Push this context so that it is the active context. If this is a request context, calls :meth:`match_request` to perform routing with the context active.  Typically, this is not used directly. Instead, use a ``with`` block to manage the con"}
+{"id": "SYM-00197", "text": "def pop in ctx.py:446 - Pop this context so that it is no longer the active context. Then call teardown functions and signals.  Typically, this is not used directly. Instead, use a ``with`` block to manage the context.  This context must currently be the active co"}
+{"id": "SYM-00198", "text": "def __enter__ in ctx.py:506 - "}
+{"id": "SYM-00199", "text": "def __exit__ in ctx.py:510 - "}
+{"id": "SYM-00200", "text": "def __repr__ in ctx.py:518 - "}
+{"id": "SYM-00201", "text": "class UnexpectedUnicodeError in debughelpers.py:17 - Raised in places where we want some better error reporting for unexpected unicode or binary data."}
+{"id": "SYM-00202", "text": "class DebugFilesKeyError in debughelpers.py:23 - Raised from request.files during debugging.  The idea is that it can provide a better error message than just a generic KeyError/BadRequest."}
+{"id": "SYM-00203", "text": "class FormDataRoutingRedirect in debughelpers.py:50 - This exception is raised in debug mode if a routing redirect would cause the browser to drop the method or body. This happens when method is not GET, HEAD or OPTIONS and the status code is not 307 or 308."}
+{"id": "SYM-00204", "text": "def attach_enctype_error_multidict in debughelpers.py:81 - Patch ``request.files.__getitem__`` to raise a descriptive error about ``enctype=multipart/form-data``.  :param request: The request to patch. :meta private:"}
+{"id": "SYM-00205", "text": "def _dump_loader_info in debughelpers.py:107 - "}
+{"id": "SYM-00206", "text": "def explain_template_loading_attempts in debughelpers.py:124 - This should help developers understand what failed"}
+{"id": "SYM-00207", "text": "def __init__ in debughelpers.py:28 - "}
+{"id": "SYM-00208", "text": "def __str__ in debughelpers.py:46 - "}
+{"id": "SYM-00209", "text": "def __init__ in debughelpers.py:57 - "}
+{"id": "SYM-00210", "text": "class newcls in debughelpers.py:90 - "}
+{"id": "SYM-00211", "text": "def __getitem__ in debughelpers.py:91 - "}
+{"id": "SYM-00212", "text": "def __getattr__ in globals.py:65 - "}
+{"id": "SYM-00213", "text": "class ProxyMixin in globals.py:17 - "}
+{"id": "SYM-00214", "text": "class FlaskProxy in globals.py:22 - "}
+{"id": "SYM-00215", "text": "class AppContextProxy in globals.py:24 - "}
+{"id": "SYM-00216", "text": "class _AppCtxGlobalsProxy in globals.py:26 - "}
+{"id": "SYM-00217", "text": "class RequestProxy in globals.py:28 - "}
+{"id": "SYM-00218", "text": "class SessionMixinProxy in globals.py:30 - "}
+{"id": "SYM-00219", "text": "def _get_current_object in globals.py:18 - "}
+{"id": "SYM-00220", "text": "def get_debug_flag in helpers.py:28 - Get whether debug mode should be enabled for the app, indicated by the :envvar:`FLASK_DEBUG` environment variable. The default is ``False``."}
+{"id": "SYM-00221", "text": "def get_load_dotenv in helpers.py:36 - Get whether the user has disabled loading default dotenv files by setting :envvar:`FLASK_SKIP_DOTENV`. The default is ``True``, load the files.  :param default: What to return if the env var isn't set."}
+{"id": "SYM-00222", "text": "def stream_with_context in helpers.py:52 - "}
+{"id": "SYM-00223", "text": "def stream_with_context in helpers.py:58 - "}
+{"id": "SYM-00224", "text": "def stream_with_context in helpers.py:63 - Wrap a response generator function so that it runs inside the current request context. This keeps :data:`.request`, :data:`.session`, and :data:`.g` available, even though at the point the generator runs the request context will typically h"}
+{"id": "SYM-00225", "text": "def make_response in helpers.py:151 - Sometimes it is necessary to set additional headers in a view.  Because views do not have to return response objects but can return a value that is converted into a response object by Flask itself, it becomes tricky to add headers to it.  T"}
+{"id": "SYM-00226", "text": "def url_for in helpers.py:200 - Generate a URL to the given endpoint with the given values.  This requires an active request or application context, and calls :meth:`current_app.url_for() <flask.Flask.url_for>`. See that method for full documentation.  :param endpoint: Th"}
+{"id": "SYM-00227", "text": "def redirect in helpers.py:254 - Create a redirect response object.  If :data:`~flask.current_app` is available, it will use its :meth:`~flask.Flask.redirect` method, otherwise it will use :func:`werkzeug.utils.redirect`.  :param location: The URL to redirect to. :param co"}
+{"id": "SYM-00228", "text": "def abort in helpers.py:281 - Raise an :exc:`~werkzeug.exceptions.HTTPException` for the given status code.  If :data:`~flask.current_app` is available, it will call its :attr:`~flask.Flask.aborter` object, otherwise it will use :func:`werkzeug.exceptions.abort`.  :para"}
+{"id": "SYM-00229", "text": "def get_template_attribute in helpers.py:304 - Loads a macro (or variable) a template exports.  This can be used to invoke a macro from within Python code.  If you for example have a template named :file:`_cider.html` with the following contents:  .. sourcecode:: html+jinja     {% macro"}
+{"id": "SYM-00230", "text": "def flash in helpers.py:326 - Flashes a message to the next request.  In order to remove the flashed message from the session and to display it to the user, the template has to call :func:`get_flashed_messages`.  .. versionchanged:: 0.3    `category` parameter added.  :"}
+{"id": "SYM-00231", "text": "def get_flashed_messages in helpers.py:360 - Pulls all flashed messages from the session and returns them. Further calls in the same request to the function will return the same messages.  By default just the messages are returned, but when `with_categories` is set to ``True``, the re"}
+{"id": "SYM-00232", "text": "def _prepare_send_file_kwargs in helpers.py:402 - "}
+{"id": "SYM-00233", "text": "def send_file in helpers.py:417 - Send the contents of a file to the client.  The first argument can be a file path or a file-like object. Paths are preferred in most cases because Werkzeug can manage the file and get extra information from the path. Passing a file-like obj"}
+{"id": "SYM-00234", "text": "def send_from_directory in helpers.py:543 - Send a file from within a directory using :func:`send_file`.  .. code-block:: python      @app.route(\"/uploads/<path:name>\")     def download_file(name):         return send_from_directory(             app.config['UPLOAD_FOLDER'], name, as_"}
+{"id": "SYM-00235", "text": "def get_root_path in helpers.py:587 - Find the root path of a package, or the path that contains a module. If it cannot be found, returns the current working directory.  Not to be confused with the value returned by :func:`find_package`.  :meta private:"}
+{"id": "SYM-00236", "text": "def _split_blueprint_path in helpers.py:645 - "}
+{"id": "SYM-00237", "text": "class _CollectErrors in helpers.py:654 - A context manager that records and silences an error raised within it. Used to run all teardown functions, then raise any errors afterward."}
+{"id": "SYM-00238", "text": "def generator in helpers.py:126 - "}
+{"id": "SYM-00239", "text": "def __init__ in helpers.py:659 - "}
+{"id": "SYM-00240", "text": "def __enter__ in helpers.py:662 - "}
+{"id": "SYM-00241", "text": "def __exit__ in helpers.py:665 - "}
+{"id": "SYM-00242", "text": "def raise_any in helpers.py:676 - Raise if any errors were collected."}
+{"id": "SYM-00243", "text": "def decorator in helpers.py:120 - "}
+{"id": "SYM-00244", "text": "def dumps in __init__.py:13 - Serialize data as JSON.  If :data:`~flask.current_app` is available, it will use its :meth:`app.json.dumps() <flask.json.provider.JSONProvider.dumps>` method, otherwise it will use :func:`json.dumps`.  :param obj: The data to serialize. :pa"}
+{"id": "SYM-00245", "text": "def dump in __init__.py:47 - Serialize data as JSON and write to a file.  If :data:`~flask.current_app` is available, it will use its :meth:`app.json.dump() <flask.json.provider.JSONProvider.dump>` method, otherwise it will use :func:`json.dump`.  :param obj: The data "}
+{"id": "SYM-00246", "text": "def loads in __init__.py:77 - Deserialize data as JSON.  If :data:`~flask.current_app` is available, it will use its :meth:`app.json.loads() <flask.json.provider.JSONProvider.loads>` method, otherwise it will use :func:`json.loads`.  :param s: Text or UTF-8 bytes. :para"}
+{"id": "SYM-00247", "text": "def load in __init__.py:108 - Deserialize data as JSON read from a file.  If :data:`~flask.current_app` is available, it will use its :meth:`app.json.load() <flask.json.provider.JSONProvider.load>` method, otherwise it will use :func:`json.load`.  :param fp: A file open"}
+{"id": "SYM-00248", "text": "def jsonify in __init__.py:138 - Serialize the given arguments as JSON, and return a :class:`~flask.Response` object with the ``application/json`` mimetype. A dict or list returned from a view will be converted to a JSON response automatically without needing to call this."}
+{"id": "SYM-00249", "text": "class JSONProvider in provider.py:19 - A standard set of JSON operations for an application. Subclasses of this can be used to customize JSON behavior or use different JSON libraries.  To implement a provider for a specific library, subclass this base class and implement at leas"}
+{"id": "SYM-00250", "text": "def _default in provider.py:108 - "}
+{"id": "SYM-00251", "text": "class DefaultJSONProvider in provider.py:124 - Provide JSON operations using Python's built-in :mod:`json` library. Serializes the following additional data types:  -   :class:`datetime.datetime` and :class:`datetime.date` are     serialized to :rfc:`822` strings. This is the same as th"}
+{"id": "SYM-00252", "text": "def __init__ in provider.py:38 - "}
+{"id": "SYM-00253", "text": "def dumps in provider.py:41 - Serialize data as JSON.  :param obj: The data to serialize. :param kwargs: May be passed to the underlying JSON library."}
+{"id": "SYM-00254", "text": "def dump in provider.py:49 - Serialize data as JSON and write to a file.  :param obj: The data to serialize. :param fp: A file opened for writing text. Should use the UTF-8     encoding to be valid JSON. :param kwargs: May be passed to the underlying JSON library."}
+{"id": "SYM-00255", "text": "def loads in provider.py:59 - Deserialize data as JSON.  :param s: Text or UTF-8 bytes. :param kwargs: May be passed to the underlying JSON library."}
+{"id": "SYM-00256", "text": "def load in provider.py:67 - Deserialize data as JSON read from a file.  :param fp: A file opened for reading text or UTF-8 bytes. :param kwargs: May be passed to the underlying JSON library."}
+{"id": "SYM-00257", "text": "def _prepare_response_obj in provider.py:75 - "}
+{"id": "SYM-00258", "text": "def response in provider.py:89 - Serialize the given arguments as JSON, and return a :class:`~flask.Response` object with the ``application/json`` mimetype.  The :func:`~flask.json.jsonify` function calls this method for the current application.  Either positional or keywo"}
+{"id": "SYM-00259", "text": "def dumps in provider.py:166 - Serialize data as JSON to a string.  Keyword arguments are passed to :func:`json.dumps`. Sets some parameter defaults from the :attr:`default`, :attr:`ensure_ascii`, and :attr:`sort_keys` attributes.  :param obj: The data to serialize. :par"}
+{"id": "SYM-00260", "text": "def loads in provider.py:181 - Deserialize data as JSON from a string or bytes.  :param s: Text or UTF-8 bytes. :param kwargs: Passed to :func:`json.loads`."}
+{"id": "SYM-00261", "text": "def response in provider.py:189 - Serialize the given arguments as JSON, and return a :class:`~flask.Response` object with it. The response mimetype will be \"application/json\" and can be changed with :attr:`mimetype`.  If :attr:`compact` is ``False`` or debug mode is enable"}
+{"id": "SYM-00262", "text": "class JSONTag in tag.py:60 - Base class for defining type tags for :class:`TaggedJSONSerializer`."}
+{"id": "SYM-00263", "text": "class TagDict in tag.py:93 - Tag for 1-item dicts whose only key matches a registered tag.  Internally, the dict key is suffixed with `__`, and the suffix is removed when deserializing."}
+{"id": "SYM-00264", "text": "class PassDict in tag.py:119 - "}
+{"id": "SYM-00265", "text": "class TagTuple in tag.py:133 - "}
+{"id": "SYM-00266", "text": "class PassList in tag.py:147 - "}
+{"id": "SYM-00267", "text": "class TagBytes in tag.py:159 - "}
+{"id": "SYM-00268", "text": "class TagMarkup in tag.py:173 - Serialize anything matching the :class:`~markupsafe.Markup` API by having a ``__html__`` method to the result of that method. Always deserializes to an instance of :class:`~markupsafe.Markup`."}
+{"id": "SYM-00269", "text": "class TagUUID in tag.py:191 - "}
+{"id": "SYM-00270", "text": "class TagDateTime in tag.py:205 - "}
+{"id": "SYM-00271", "text": "class TaggedJSONSerializer in tag.py:219 - Serializer that uses a tag system to compactly represent objects that are not JSON types. Passed as the intermediate serializer to :class:`itsdangerous.Serializer`.  The following extra types are supported:  * :class:`dict` * :class:`tuple`"}
+{"id": "SYM-00272", "text": "def __init__ in tag.py:69 - Create a tagger for the given serializer."}
+{"id": "SYM-00273", "text": "def check in tag.py:73 - Check if the given value should be tagged by this tag."}
+{"id": "SYM-00274", "text": "def to_json in tag.py:77 - Convert the Python object to an object that is a valid JSON type. The tag will be added later."}
+{"id": "SYM-00275", "text": "def to_python in tag.py:82 - Convert the JSON representation back to the correct type. The tag will already be removed."}
+{"id": "SYM-00276", "text": "def tag in tag.py:87 - Convert the value to a valid JSON type and add the tag structure around it."}
+{"id": "SYM-00277", "text": "def check in tag.py:103 - "}
+{"id": "SYM-00278", "text": "def to_json in tag.py:110 - "}
+{"id": "SYM-00279", "text": "def to_python in tag.py:114 - "}
+{"id": "SYM-00280", "text": "def check in tag.py:122 - "}
+{"id": "SYM-00281", "text": "def to_json in tag.py:125 - "}
+{"id": "SYM-00282", "text": "def check in tag.py:137 - "}
+{"id": "SYM-00283", "text": "def to_json in tag.py:140 - "}
+{"id": "SYM-00284", "text": "def to_python in tag.py:143 - "}
+{"id": "SYM-00285", "text": "def check in tag.py:150 - "}
+{"id": "SYM-00286", "text": "def to_json in tag.py:153 - "}
+{"id": "SYM-00287", "text": "def check in tag.py:163 - "}
+{"id": "SYM-00288", "text": "def to_json in tag.py:166 - "}
+{"id": "SYM-00289", "text": "def to_python in tag.py:169 - "}
+{"id": "SYM-00290", "text": "def check in tag.py:181 - "}
+{"id": "SYM-00291", "text": "def to_json in tag.py:184 - "}
+{"id": "SYM-00292", "text": "def to_python in tag.py:187 - "}
+{"id": "SYM-00293", "text": "def check in tag.py:195 - "}
+{"id": "SYM-00294", "text": "def to_json in tag.py:198 - "}
+{"id": "SYM-00295", "text": "def to_python in tag.py:201 - "}
+{"id": "SYM-00296", "text": "def check in tag.py:209 - "}
+{"id": "SYM-00297", "text": "def to_json in tag.py:212 - "}
+{"id": "SYM-00298", "text": "def to_python in tag.py:215 - "}
+{"id": "SYM-00299", "text": "def __init__ in tag.py:249 - "}
+{"id": "SYM-00300", "text": "def register in tag.py:256 - Register a new tag with this serializer.  :param tag_class: tag class to register. Will be instantiated with this     serializer instance. :param force: overwrite an existing tag. If false (default), a     :exc:`KeyError` is raised. :param "}
+{"id": "SYM-00301", "text": "def tag in tag.py:289 - Convert a value to a tagged representation if necessary."}
+{"id": "SYM-00302", "text": "def untag in tag.py:297 - Convert a tagged representation back to the original type."}
+{"id": "SYM-00303", "text": "def _untag_scan in tag.py:309 - "}
+{"id": "SYM-00304", "text": "def dumps in tag.py:321 - Tag the value and dump it to a compact JSON string."}
+{"id": "SYM-00305", "text": "def loads in tag.py:325 - Load data from a JSON string and deserialized any tagged objects."}
+{"id": "SYM-00306", "text": "def wsgi_errors_stream in logging.py:16 - Find the most appropriate error stream for the application. If a request is active, log to ``wsgi.errors``, otherwise use ``sys.stderr``.  If you configure your own :class:`logging.StreamHandler`, you may want to use this for the stream. If"}
+{"id": "SYM-00307", "text": "def has_level_handler in logging.py:31 - Check if there is a handler in the logging chain that will handle the given logger's :meth:`effective level <~logging.Logger.getEffectiveLevel>`."}
+{"id": "SYM-00308", "text": "def create_logger in logging.py:58 - Get the Flask app's logger and configure it if needed.  The logger name will be the same as :attr:`app.import_name <flask.Flask.name>`.  When :attr:`~flask.Flask.debug` is enabled, set the logger level to :data:`logging.DEBUG` if it is not "}
+{"id": "SYM-00309", "text": "def _make_timedelta in app.py:53 - "}
+{"id": "SYM-00310", "text": "class App in app.py:60 - The flask object implements a WSGI application and acts as the central object.  It is passed the name of the module or package of the application.  Once it is created it will act as a central registry for the view functions, the URL rules, "}
+{"id": "SYM-00311", "text": "def __init__ in app.py:280 - "}
+{"id": "SYM-00312", "text": "def _check_setup_finished in app.py:411 - "}
+{"id": "SYM-00313", "text": "def name in app.py:424 - The name of the application.  This is usually the import name with the difference that it's guessed from the run file if the import name is main.  This name is used as a display name when Flask needs the name of the application.  It can be "}
+{"id": "SYM-00314", "text": "def logger in app.py:441 - A standard Python :class:`~logging.Logger` for the app, with the same name as :attr:`name`.  In debug mode, the logger's :attr:`~logging.Logger.level` will be set to :data:`~logging.DEBUG`.  If there are no handlers configured, a default ha"}
+{"id": "SYM-00315", "text": "def jinja_env in app.py:468 - The Jinja environment used to load templates.  The environment is created the first time this property is accessed. Changing :attr:`jinja_options` after that will have no effect."}
+{"id": "SYM-00316", "text": "def create_jinja_environment in app.py:477 - "}
+{"id": "SYM-00317", "text": "def make_config in app.py:480 - Used to create the config attribute by the Flask constructor. The `instance_relative` parameter is passed in from the constructor of Flask (there named `instance_relative_config`) and indicates if the config should be relative to the instan"}
+{"id": "SYM-00318", "text": "def make_aborter in app.py:496 - Create the object to assign to :attr:`aborter`. That object is called by :func:`flask.abort` to raise HTTP errors, and can be called directly as well.  By default, this creates an instance of :attr:`aborter_class`, which defaults to :class:"}
+{"id": "SYM-00319", "text": "def auto_find_instance_path in app.py:508 - Tries to locate the instance path if it was not provided to the constructor of the application class.  It will basically calculate the path to a folder named ``instance`` next to your main file or the package.  .. versionadded:: 0.8"}
+{"id": "SYM-00320", "text": "def create_global_jinja_loader in app.py:521 - Creates the loader for the Jinja environment.  Can be used to override just the loader and keeping the rest unchanged.  It's discouraged to override this function.  Instead one should override the :meth:`jinja_loader` function instead.  The"}
+{"id": "SYM-00321", "text": "def select_jinja_autoescape in app.py:534 - Returns ``True`` if autoescaping should be active for the given template name. If no template name is given, returns `True`.  .. versionchanged:: 3.2     Use case-insensitive comparison instead of only lower case.  .. versionchanged:: 2.2  "}
+{"id": "SYM-00322", "text": "def debug in app.py:551 - Whether debug mode is enabled. When using ``flask run`` to start the development server, an interactive debugger will be shown for unhandled exceptions, and the server will be reloaded when code changes. This maps to the :data:`DEBUG` confi"}
+{"id": "SYM-00323", "text": "def debug in app.py:564 - "}
+{"id": "SYM-00324", "text": "def register_blueprint in app.py:571 - Register a :class:`~flask.Blueprint` on the application. Keyword arguments passed to this method will override the defaults set on the blueprint.  Calls the blueprint's :meth:`~flask.Blueprint.register` method after recording the blueprint "}
+{"id": "SYM-00325", "text": "def iter_blueprints in app.py:598 - Iterates over all blueprints by the order they were registered.  .. versionadded:: 0.11"}
+{"id": "SYM-00326", "text": "def add_url_rule in app.py:606 - "}
+{"id": "SYM-00327", "text": "def template_filter in app.py:665 - "}
+{"id": "SYM-00328", "text": "def template_filter in app.py:667 - "}
+{"id": "SYM-00329", "text": "def template_filter in app.py:671 - Decorate a function to register it as a custom Jinja filter. The name is optional. The decorator may be used without parentheses.  .. code-block:: python      @app.template_filter(\"reverse\")     def reverse_filter(s):         return reverse"}
+{"id": "SYM-00330", "text": "def add_template_filter in app.py:700 - Register a function to use as a custom Jinja filter.  The :meth:`template_filter` decorator can be used to register a function by decorating instead.  :param f: The function to register. :param name: The name to register the filter as. If n"}
+{"id": "SYM-00331", "text": "def template_test in app.py:715 - "}
+{"id": "SYM-00332", "text": "def template_test in app.py:717 - "}
+{"id": "SYM-00333", "text": "def template_test in app.py:721 - Decorate a function to register it as a custom Jinja test. The name is optional. The decorator may be used without parentheses.  .. code-block:: python      @app.template_test(\"prime\")     def is_prime_test(n):         if n == 2:           "}
+{"id": "SYM-00334", "text": "def add_template_test in app.py:757 - Register a function to use as a custom Jinja test.  The :meth:`template_test` decorator can be used to register a function by decorating instead.  :param f: The function to register. :param name: The name to register the test as. If not giv"}
+{"id": "SYM-00335", "text": "def template_global in app.py:774 - "}
+{"id": "SYM-00336", "text": "def template_global in app.py:776 - "}
+{"id": "SYM-00337", "text": "def template_global in app.py:780 - Decorate a function to register it as a custom Jinja global. The name is optional. The decorator may be used without parentheses.  .. code-block:: python      @app.template_global     def double(n):         return 2 * n  The :meth:`add_temp"}
+{"id": "SYM-00338", "text": "def add_template_global in app.py:811 - Register a function to use as a custom Jinja global.  The :meth:`template_global` decorator can be used to register a function by decorating instead.  :param f: The function to register. :param name: The name to register the global as. If n"}
+{"id": "SYM-00339", "text": "def teardown_appcontext in app.py:828 - Registers a function to be called when the app context is popped. The context is popped at the end of a request, CLI command, or manual ``with`` block.  .. code-block:: python      with app.app_context():         ...  When the ``with`` bloc"}
+{"id": "SYM-00340", "text": "def shell_context_processor in app.py:859 - Registers a shell context processor function.  .. versionadded:: 0.11"}
+{"id": "SYM-00341", "text": "def _find_error_handler in app.py:869 - Return a registered error handler for an exception in this order: blueprint handler for a specific code, app handler for a specific code, blueprint handler for an exception class, app handler for an exception class, or ``None`` if a suitabl"}
+{"id": "SYM-00342", "text": "def trap_http_exception in app.py:894 - Checks if an HTTP exception should be trapped or not.  By default this will return ``False`` for all exceptions except for a bad request key error if ``TRAP_BAD_REQUEST_ERRORS`` is set to ``True``.  It also returns ``True`` if ``TRAP_HTTP_E"}
+{"id": "SYM-00343", "text": "def redirect in app.py:940 - Create a redirect response object.  This is called by :func:`flask.redirect`, and can be called directly as well.  :param location: The URL to redirect to. :param code: The status code for the redirect.  .. versionchanged:: 3.2     ``code``"}
+{"id": "SYM-00344", "text": "def inject_url_defaults in app.py:961 - Injects the URL defaults for the given endpoint directly into the values dictionary passed.  This is used internally and automatically called on URL building.  .. versionadded:: 0.7"}
+{"id": "SYM-00345", "text": "def handle_url_build_error in app.py:982 - Called by :meth:`.url_for` if a :exc:`~werkzeug.routing.BuildError` was raised. If this returns a value, it will be returned by ``url_for``, otherwise the error will be re-raised.  Each function in :attr:`url_build_error_handlers` is called"}
+{"id": "SYM-00346", "text": "def decorator in app.py:693 - "}
+{"id": "SYM-00347", "text": "def decorator in app.py:750 - "}
+{"id": "SYM-00348", "text": "def decorator in app.py:804 - "}
+{"id": "SYM-00349", "text": "class BlueprintSetupState in blueprints.py:34 - Temporary holder object for registering a blueprint with the application.  An instance of this class is created by the :meth:`~flask.Blueprint.make_setup_state` method and later passed to all register callback functions."}
+{"id": "SYM-00350", "text": "class Blueprint in blueprints.py:119 - Represents a blueprint, a collection of routes and other app-related functions that can be registered on a real application later.  A blueprint is an object that allows defining application functions without requiring an application object "}
+{"id": "SYM-00351", "text": "def __init__ in blueprints.py:41 - "}
+{"id": "SYM-00352", "text": "def add_url_rule in blueprints.py:87 - A helper method to register a rule (and optionally a view function) to the application.  The endpoint is automatically prefixed with the blueprint's name."}
+{"id": "SYM-00353", "text": "def __init__ in blueprints.py:174 - "}
+{"id": "SYM-00354", "text": "def _check_setup_finished in blueprints.py:213 - "}
+{"id": "SYM-00355", "text": "def record in blueprints.py:224 - Registers a function that is called when the blueprint is registered on the application.  This function is called with the state as argument as returned by the :meth:`make_setup_state` method."}
+{"id": "SYM-00356", "text": "def record_once in blueprints.py:233 - Works like :meth:`record` but wraps the function in another function that will ensure the function is only called once.  If the blueprint is registered a second time on the application, the function passed is not called."}
+{"id": "SYM-00357", "text": "def make_setup_state in blueprints.py:246 - Creates an instance of :meth:`~flask.blueprints.BlueprintSetupState` object that is later passed to the register callback functions. Subclasses can override this to return a subclass of the setup state."}
+{"id": "SYM-00358", "text": "def register_blueprint in blueprints.py:256 - Register a :class:`~flask.Blueprint` on this blueprint. Keyword arguments passed to this method will override the defaults set on the blueprint.  .. versionchanged:: 2.0.1     The ``name`` option can be used to change the (pre-dotted)     n"}
+{"id": "SYM-00359", "text": "def register in blueprints.py:273 - Called by :meth:`Flask.register_blueprint` to register all views and callbacks registered on the blueprint with the application. Creates a :class:`.BlueprintSetupState` and calls each :meth:`record` callback with it.  :param app: The applic"}
+{"id": "SYM-00360", "text": "def _merge_blueprint_funcs in blueprints.py:379 - "}
+{"id": "SYM-00361", "text": "def add_url_rule in blueprints.py:413 - Register a URL rule with the blueprint. See :meth:`.Flask.add_url_rule` for full documentation.  The URL rule is prefixed with the blueprint's URL prefix. The endpoint name, used with :func:`url_for`, is prefixed with the blueprint's name."}
+{"id": "SYM-00362", "text": "def app_template_filter in blueprints.py:444 - "}
+{"id": "SYM-00363", "text": "def app_template_filter in blueprints.py:446 - "}
+{"id": "SYM-00364", "text": "def app_template_filter in blueprints.py:450 - Decorate a function to register it as a custom Jinja filter. The name is optional. The decorator may be used without parentheses.  The :meth:`add_app_template_filter` method may be used to register a function later rather than decorating.  "}
+{"id": "SYM-00365", "text": "def add_app_template_filter in blueprints.py:476 - Register a function to use as a custom Jinja filter.  The :meth:`app_template_filter` decorator can be used to register a function by decorating instead.  The filter is available in all templates, not only those under this blueprint. Equiva"}
+{"id": "SYM-00366", "text": "def app_template_test in blueprints.py:498 - "}
+{"id": "SYM-00367", "text": "def app_template_test in blueprints.py:500 - "}
+{"id": "SYM-00368", "text": "def app_template_test in blueprints.py:504 - Decorate a function to register it as a custom Jinja test. The name is optional. The decorator may be used without parentheses.  The :meth:`add_app_template_test` method may be used to register a function later rather than decorating.  The "}
+{"id": "SYM-00369", "text": "def add_app_template_test in blueprints.py:532 - Register a function to use as a custom Jinja test.  The :meth:`app_template_test` decorator can be used to register a function by decorating instead.  The test is available in all templates, not only those under this blueprint. Equivalent t"}
+{"id": "SYM-00370", "text": "def app_template_global in blueprints.py:556 - "}
+{"id": "SYM-00371", "text": "def app_template_global in blueprints.py:558 - "}
+{"id": "SYM-00372", "text": "def app_template_global in blueprints.py:562 - Decorate a function to register it as a custom Jinja global. The name is optional. The decorator may be used without parentheses.  The :meth:`add_app_template_global` method may be used to register a function later rather than decorating.  "}
+{"id": "SYM-00373", "text": "def add_app_template_global in blueprints.py:590 - Register a function to use as a custom Jinja global.  The :meth:`app_template_global` decorator can be used to register a function by decorating instead.  The global is available in all templates, not only those under this blueprint. Equiva"}
+{"id": "SYM-00374", "text": "def before_app_request in blueprints.py:614 - Like :meth:`before_request`, but before every request, not only those handled by the blueprint. Equivalent to :meth:`.Flask.before_request`."}
+{"id": "SYM-00375", "text": "def after_app_request in blueprints.py:624 - Like :meth:`after_request`, but after every request, not only those handled by the blueprint. Equivalent to :meth:`.Flask.after_request`."}
+{"id": "SYM-00376", "text": "def teardown_app_request in blueprints.py:634 - Like :meth:`teardown_request`, but after every request, not only those handled by the blueprint. Equivalent to :meth:`.Flask.teardown_request`."}
+{"id": "SYM-00377", "text": "def app_context_processor in blueprints.py:644 - Like :meth:`context_processor`, but for templates rendered by every view, not only by the blueprint. Equivalent to :meth:`.Flask.context_processor`."}
+{"id": "SYM-00378", "text": "def app_errorhandler in blueprints.py:656 - Like :meth:`errorhandler`, but for every request, not only those handled by the blueprint. Equivalent to :meth:`.Flask.errorhandler`."}
+{"id": "SYM-00379", "text": "def app_url_value_preprocessor in blueprints.py:673 - Like :meth:`url_value_preprocessor`, but for every request, not only those handled by the blueprint. Equivalent to :meth:`.Flask.url_value_preprocessor`."}
+{"id": "SYM-00380", "text": "def app_url_defaults in blueprints.py:685 - Like :meth:`url_defaults`, but for every request, not only those handled by the blueprint. Equivalent to :meth:`.Flask.url_defaults`."}
+{"id": "SYM-00381", "text": "def wrapper in blueprints.py:240 - "}
+{"id": "SYM-00382", "text": "def extend in blueprints.py:380 - "}
+{"id": "SYM-00383", "text": "def decorator in blueprints.py:469 - "}
+{"id": "SYM-00384", "text": "def register_template_filter in blueprints.py:492 - "}
+{"id": "SYM-00385", "text": "def decorator in blueprints.py:525 - "}
+{"id": "SYM-00386", "text": "def register_template_test in blueprints.py:550 - "}
+{"id": "SYM-00387", "text": "def decorator in blueprints.py:583 - "}
+{"id": "SYM-00388", "text": "def register_template_global in blueprints.py:608 - "}
+{"id": "SYM-00389", "text": "def decorator in blueprints.py:663 - "}
+{"id": "SYM-00390", "text": "def from_blueprint in blueprints.py:664 - "}
+{"id": "SYM-00391", "text": "def setupmethod in scaffold.py:42 - "}
+{"id": "SYM-00392", "text": "class Scaffold in scaffold.py:52 - Common behavior shared between :class:`~flask.Flask` and :class:`~flask.blueprints.Blueprint`.  :param import_name: The import name of the module where this object     is defined. Usually :attr:`__name__` should be used. :param static_folde"}
+{"id": "SYM-00393", "text": "def _endpoint_from_view_func in scaffold.py:709 - Internal helper that returns the default endpoint for a given function.  This always is the function name."}
+{"id": "SYM-00394", "text": "def _find_package_path in scaffold.py:717 - Find the path that contains the package or module."}
+{"id": "SYM-00395", "text": "def find_package in scaffold.py:762 - Find the prefix that a package is installed under, and the path that it would be imported from.  The prefix is the directory containing the standard directory hierarchy (lib, bin, etc.). If the package is not installed to the system (:attr:"}
+{"id": "SYM-00396", "text": "def wrapper_func in scaffold.py:45 - "}
+{"id": "SYM-00397", "text": "def __init__ in scaffold.py:75 - "}
+{"id": "SYM-00398", "text": "def __repr__ in scaffold.py:217 - "}
+{"id": "SYM-00399", "text": "def _check_setup_finished in scaffold.py:220 - "}
+{"id": "SYM-00400", "text": "def static_folder in scaffold.py:224 - The absolute path to the configured static folder. ``None`` if no static folder is set."}
+{"id": "SYM-00401", "text": "def static_folder in scaffold.py:234 - "}
+{"id": "SYM-00402", "text": "def has_static_folder in scaffold.py:241 - ``True`` if :attr:`static_folder` is set.  .. versionadded:: 0.5"}
+{"id": "SYM-00403", "text": "def static_url_path in scaffold.py:249 - The URL prefix that the static route will be accessible from.  If it was not configured during init, it is derived from :attr:`static_folder`."}
+{"id": "SYM-00404", "text": "def static_url_path in scaffold.py:265 - "}
+{"id": "SYM-00405", "text": "def jinja_loader in scaffold.py:272 - The Jinja loader for this object's templates. By default this is a class :class:`jinja2.loaders.FileSystemLoader` to :attr:`template_folder` if it is set.  .. versionadded:: 0.5"}
+{"id": "SYM-00406", "text": "def _method_route in scaffold.py:284 - "}
+{"id": "SYM-00407", "text": "def get in scaffold.py:296 - Shortcut for :meth:`route` with ``methods=[\"GET\"]``.  .. versionadded:: 2.0"}
+{"id": "SYM-00408", "text": "def query in scaffold.py:304 - Shortcut for :meth:`route` with ``methods=[\"QUERY\"]``.  .. versionadded:: 3.2"}
+{"id": "SYM-00409", "text": "def post in scaffold.py:312 - Shortcut for :meth:`route` with ``methods=[\"POST\"]``.  .. versionadded:: 2.0"}
+{"id": "SYM-00410", "text": "def put in scaffold.py:320 - Shortcut for :meth:`route` with ``methods=[\"PUT\"]``.  .. versionadded:: 2.0"}
+{"id": "SYM-00411", "text": "def delete in scaffold.py:328 - Shortcut for :meth:`route` with ``methods=[\"DELETE\"]``.  .. versionadded:: 2.0"}
+{"id": "SYM-00412", "text": "def patch in scaffold.py:336 - Shortcut for :meth:`route` with ``methods=[\"PATCH\"]``.  .. versionadded:: 2.0"}
+{"id": "SYM-00413", "text": "def route in scaffold.py:344 - Decorate a view function to register it with the given URL rule and options. Calls :meth:`add_url_rule`, which has more details about the implementation.  .. code-block:: python      @app.route(\"/\")     def index():         return \"Hello, W"}
+{"id": "SYM-00414", "text": "def add_url_rule in scaffold.py:376 - Register a rule for routing incoming requests and building URLs. The :meth:`route` decorator is a shortcut to call this with the ``view_func`` argument. These are equivalent:  .. code-block:: python      @app.route(\"/\")     def index():    "}
+{"id": "SYM-00415", "text": "def endpoint in scaffold.py:444 - Decorate a view function to register it for the given endpoint. Used if a rule is added without a ``view_func`` with :meth:`add_url_rule`.  .. code-block:: python      app.add_url_rule(\"/ex\", endpoint=\"example\")      @app.endpoint(\"example\""}
+{"id": "SYM-00416", "text": "def before_request in scaffold.py:468 - Register a function to run before each request.  For example, this can be used to open a database connection, or to load the logged in user from the session.  .. code-block:: python      @app.before_request     def load_user():         if \""}
+{"id": "SYM-00417", "text": "def after_request in scaffold.py:495 - Register a function to run after each request to this object.  The function is called with the response object, and must return a response object. This allows the functions to modify or replace the response before it is sent.  If a function"}
+{"id": "SYM-00418", "text": "def teardown_request in scaffold.py:516 - Register a function to be called when the request context is popped. Typically, this happens at the end of each request, but contexts may be pushed manually during testing.  .. code-block:: python      with app.test_request_context():      "}
+{"id": "SYM-00419", "text": "def context_processor in scaffold.py:550 - Registers a template context processor function. These functions run before rendering a template. The keys of the returned dict are added as variables available in the template.  This is available on both app and blueprint objects. When use"}
+{"id": "SYM-00420", "text": "def url_value_preprocessor in scaffold.py:567 - Register a URL value preprocessor function for all view functions in the application. These functions will be called before the :meth:`before_request` functions.  The function can modify the values captured from the matched url before they "}
+{"id": "SYM-00421", "text": "def url_defaults in scaffold.py:592 - Callback function for URL defaults for all view functions of the application.  It's called with the endpoint and values and should update the values passed in place.  This is available on both app and blueprint objects. When used on an app,"}
+{"id": "SYM-00422", "text": "def errorhandler in scaffold.py:606 - Register a function to handle errors by code or exception class.  A decorator that is used to register a function given an error code.  Example::      @app.errorhandler(404)     def page_not_found(error):         return 'This page does not "}
+{"id": "SYM-00423", "text": "def register_error_handler in scaffold.py:650 - Alternative error attach function to the :meth:`errorhandler` decorator that is more straightforward to use for non decorator usage.  .. versionadded:: 0.7"}
+{"id": "SYM-00424", "text": "def _get_exc_class_and_code in scaffold.py:665 - Get the exception class being handled. For HTTP status codes or ``HTTPException`` subclasses, return both the exception and status code.  :param exc_class_or_code: Any exception class, or an HTTP status     code as an integer."}
+{"id": "SYM-00425", "text": "def decorator in scaffold.py:368 - "}
+{"id": "SYM-00426", "text": "def decorator in scaffold.py:461 - "}
+{"id": "SYM-00427", "text": "def decorator in scaffold.py:643 - "}
+{"id": "SYM-00428", "text": "class SessionMixin in sessions.py:24 - Expands a basic dictionary with session attributes."}
+{"id": "SYM-00429", "text": "class SecureCookieSession in sessions.py:57 - Base class for sessions based on signed cookies.  This session backend will set the :attr:`modified` and :attr:`accessed` attributes. It cannot reliably track whether a session is new (vs. empty), so :attr:`new` remains hard coded to ``Fals"}
+{"id": "SYM-00430", "text": "class NullSession in sessions.py:83 - Class used to generate nicer error messages if sessions are not available.  Will still allow read-only access to the empty session but fail on setting."}
+{"id": "SYM-00431", "text": "class SessionInterface in sessions.py:100 - The basic interface you have to implement in order to replace the default session interface which uses werkzeug's securecookie implementation.  The only methods you have to implement are :meth:`open_session` and :meth:`save_session`, the ot"}
+{"id": "SYM-00432", "text": "def _lazy_sha1 in sessions.py:276 - Don't access ``hashlib.sha1`` until runtime. FIPS builds may not include SHA-1, in which case the import and use as a default would fail before the developer can configure something else."}
+{"id": "SYM-00433", "text": "class SecureCookieSessionInterface in sessions.py:284 - The default session interface that stores sessions in signed cookies through the :mod:`itsdangerous` module."}
+{"id": "SYM-00434", "text": "def permanent in sessions.py:28 - This reflects the ``'_permanent'`` key in the dict."}
+{"id": "SYM-00435", "text": "def permanent in sessions.py:33 - "}
+{"id": "SYM-00436", "text": "def __init__ in sessions.py:73 - "}
+{"id": "SYM-00437", "text": "def _fail in sessions.py:89 - "}
+{"id": "SYM-00438", "text": "def make_null_session in sessions.py:150 - Creates a null session which acts as a replacement object if the real session support could not be loaded due to a configuration error.  This mainly aids the user experience because the job of the null session is to still support lookup wit"}
+{"id": "SYM-00439", "text": "def is_null_session in sessions.py:162 - Checks if a given object is a null session.  Null sessions are not asked to be saved.  This checks if the object is an instance of :attr:`null_session_class` by default."}
+{"id": "SYM-00440", "text": "def get_cookie_name in sessions.py:171 - The name of the session cookie. Uses``app.config[\"SESSION_COOKIE_NAME\"]``."}
+{"id": "SYM-00441", "text": "def get_cookie_domain in sessions.py:175 - The value of the ``Domain`` parameter on the session cookie. If not set, browsers will only send the cookie to the exact domain it was set from. Otherwise, they will send it to any subdomain of the given value as well.  Uses the :data:`SESS"}
+{"id": "SYM-00442", "text": "def get_cookie_path in sessions.py:187 - Returns the path for which the cookie should be valid.  The default implementation uses the value from the ``SESSION_COOKIE_PATH`` config var if it's set, and falls back to ``APPLICATION_ROOT`` or uses ``/`` if it's ``None``."}
+{"id": "SYM-00443", "text": "def get_cookie_httponly in sessions.py:195 - Returns True if the session cookie should be httponly.  This currently just returns the value of the ``SESSION_COOKIE_HTTPONLY`` config var."}
+{"id": "SYM-00444", "text": "def get_cookie_secure in sessions.py:202 - Returns True if the cookie should be secure.  This currently just returns the value of the ``SESSION_COOKIE_SECURE`` setting."}
+{"id": "SYM-00445", "text": "def get_cookie_samesite in sessions.py:208 - Return ``'Strict'`` or ``'Lax'`` if the cookie should use the ``SameSite`` attribute. This currently just returns the value of the :data:`SESSION_COOKIE_SAMESITE` setting."}
+{"id": "SYM-00446", "text": "def get_cookie_partitioned in sessions.py:215 - Returns True if the cookie should be partitioned. By default, uses the value of :data:`SESSION_COOKIE_PARTITIONED`.  .. versionadded:: 3.1"}
+{"id": "SYM-00447", "text": "def get_expiration_time in sessions.py:223 - A helper method that returns an expiration date for the session or ``None`` if the session is linked to the browser session.  The default implementation returns now + the permanent session lifetime configured on the application."}
+{"id": "SYM-00448", "text": "def should_set_cookie in sessions.py:233 - Used by session backends to determine if a ``Set-Cookie`` header should be set for this session cookie for this response. If the session has been modified, the cookie is set. If the session is permanent and the ``SESSION_REFRESH_EACH_REQUES"}
+{"id": "SYM-00449", "text": "def open_session in sessions.py:249 - This is called at the beginning of each request, after pushing the request context, before matching the URL.  This must return an object which implements a dictionary-like interface as well as the :class:`SessionMixin` interface.  This will"}
+{"id": "SYM-00450", "text": "def save_session in sessions.py:263 - This is called at the end of each request, after generating a response, before removing the request context. It is skipped if :meth:`is_null_session` returns ``True``."}
+{"id": "SYM-00451", "text": "def get_signing_serializer in sessions.py:303 - "}
+{"id": "SYM-00452", "text": "def open_session in sessions.py:323 - "}
+{"id": "SYM-00453", "text": "def save_session in sessions.py:337 - "}
+{"id": "SYM-00454", "text": "def on_update in sessions.py:77 - "}
+{"id": "SYM-00455", "text": "def _default_template_ctx_processor in templating.py:21 - Default template context processor.  Replaces the ``request`` and ``g`` proxies with their concrete objects for faster access."}
+{"id": "SYM-00456", "text": "class Environment in templating.py:36 - Works like a regular Jinja environment but has some additional knowledge of how Flask's blueprint works so that it can prepend the name of the blueprint to referenced templates if necessary."}
+{"id": "SYM-00457", "text": "class DispatchingJinjaLoader in templating.py:49 - A loader that looks for templates in the application and all the blueprint folders."}
+{"id": "SYM-00458", "text": "def _render in templating.py:123 - "}
+{"id": "SYM-00459", "text": "def render_template in templating.py:136 - Render a template by name with the given context.  :param template_name_or_list: The name of the template to render. If     a list is given, the first name to exist will be rendered. :param context: The variables to make available in the te"}
+{"id": "SYM-00460", "text": "def render_template_string in templating.py:151 - Render a template from the given source string with the given context.  :param source: The source code of the template to render. :param context: The variables to make available in the template."}
+{"id": "SYM-00461", "text": "def _stream in templating.py:163 - "}
+{"id": "SYM-00462", "text": "def stream_template in templating.py:181 - Render a template by name with the given context as a stream. This returns an iterator of strings, which can be used as a streaming response from a view.  :param template_name_or_list: The name of the template to render. If     a list is gi"}
+{"id": "SYM-00463", "text": "def stream_template_string in templating.py:200 - Render a template from the given source string with the given context as a stream. This returns an iterator of strings, which can be used as a streaming response from a view.  :param source: The source code of the template to render. :param"}
+{"id": "SYM-00464", "text": "def __init__ in templating.py:42 - "}
+{"id": "SYM-00465", "text": "def __init__ in templating.py:54 - "}
+{"id": "SYM-00466", "text": "def get_source in templating.py:57 - "}
+{"id": "SYM-00467", "text": "def _get_source_explained in templating.py:64 - "}
+{"id": "SYM-00468", "text": "def _get_source_fast in templating.py:88 - "}
+{"id": "SYM-00469", "text": "def _iter_loaders in templating.py:98 - "}
+{"id": "SYM-00470", "text": "def list_templates in templating.py:108 - "}
+{"id": "SYM-00471", "text": "def generate in templating.py:172 - "}
+{"id": "SYM-00472", "text": "class EnvironBuilder in testing.py:27 - An :class:`~werkzeug.test.EnvironBuilder`, that takes defaults from the application.  :param app: The Flask application to configure the environment from. :param path: URL path being requested. :param base_url: Base URL where the app is bei"}
+{"id": "SYM-00473", "text": "def _get_werkzeug_version in testing.py:100 - "}
+{"id": "SYM-00474", "text": "class FlaskClient in testing.py:109 - Works like a regular Werkzeug test client, with additional behavior for Flask. Can defer the cleanup of the request context until the end of a ``with`` block. For general information about how to use this class refer to :class:`werkzeug.tes"}
+{"id": "SYM-00475", "text": "class FlaskCliRunner in testing.py:265 - A :class:`~click.testing.CliRunner` for testing a Flask app's CLI commands. Typically created using :meth:`~flask.Flask.test_cli_runner`. See :ref:`testing-cli`."}
+{"id": "SYM-00476", "text": "def __init__ in testing.py:49 - "}
+{"id": "SYM-00477", "text": "def json_dumps in testing.py:88 - Serialize ``obj`` to a JSON-formatted string.  The serialization will be configured according to the config associated with this EnvironBuilder's ``app``."}
+{"id": "SYM-00478", "text": "def __init__ in testing.py:125 - "}
+{"id": "SYM-00479", "text": "def session_transaction in testing.py:136 - When used in combination with a ``with`` statement this opens a session transaction.  This can be used to modify the session that the test client uses.  Once the ``with`` block is left the session is stored back.  ::      with client.sessio"}
+{"id": "SYM-00480", "text": "def _copy_environ in testing.py:185 - "}
+{"id": "SYM-00481", "text": "def _request_from_builder_args in testing.py:193 - "}
+{"id": "SYM-00482", "text": "def open in testing.py:204 - "}
+{"id": "SYM-00483", "text": "def __enter__ in testing.py:249 - "}
+{"id": "SYM-00484", "text": "def __exit__ in testing.py:255 - "}
+{"id": "SYM-00485", "text": "def __init__ in testing.py:271 - "}
+{"id": "SYM-00486", "text": "def invoke in testing.py:275 - Invokes a CLI command in an isolated environment. See :meth:`CliRunner.invoke <click.testing.CliRunner.invoke>` for full method documentation. See :ref:`testing-cli` for examples.  If the ``obj`` argument is not given, passes an instance of"}
+{"id": "SYM-00487", "text": "class View in views.py:16 - Subclass this class and override :meth:`dispatch_request` to create a generic class-based view. Call :meth:`as_view` to create a view function that creates an instance of the class with the given arguments and calls its ``dispatch_request``"}
+{"id": "SYM-00488", "text": "class MethodView in views.py:138 - Dispatches request methods to the corresponding instance methods. For example, if you implement a ``get`` method, it will be used to handle ``GET`` requests.  This can be useful for defining a REST API.  :attr:`methods` is automatically set"}
+{"id": "SYM-00489", "text": "def dispatch_request in views.py:78 - The actual view function behavior. Subclasses must override this and return a valid response. Any variables from the URL rule are passed as keyword arguments."}
+{"id": "SYM-00490", "text": "def as_view in views.py:86 - Convert the class into a view function that can be registered for a route.  By default, the generated view will create a new instance of the view class for every request and call its :meth:`dispatch_request` method. If the view class sets :"}
+{"id": "SYM-00491", "text": "def __init_subclass__ in views.py:165 - "}
+{"id": "SYM-00492", "text": "def dispatch_request in views.py:182 - "}
+{"id": "SYM-00493", "text": "def view in views.py:106 - "}
+{"id": "SYM-00494", "text": "def view in views.py:115 - "}
+{"id": "SYM-00495", "text": "class Request in wrappers.py:18 - The request object used by default in Flask.  Remembers the matched endpoint and view arguments.  It is what ends up as :class:`~flask.request`.  If you want to replace the request object used you can subclass this and set :attr:`~flask.Fla"}
+{"id": "SYM-00496", "text": "class Response in wrappers.py:222 - The response object that is used by default in Flask.  Works like the response object from Werkzeug but is set to have an HTML mimetype by default.  Quite often you don't have to create this object yourself because :meth:`~flask.Flask.make_"}
+{"id": "SYM-00497", "text": "def max_content_length in wrappers.py:60 - The maximum number of bytes that will be read during this request. If this limit is exceeded, a 413 :exc:`~werkzeug.exceptions.RequestEntityTooLarge` error is raised. If it is set to ``None``, no limit is enforced at the Flask application l"}
+{"id": "SYM-00498", "text": "def max_content_length in wrappers.py:89 - "}
+{"id": "SYM-00499", "text": "def max_form_memory_size in wrappers.py:93 - The maximum size in bytes any non-file form field may be in a ``multipart/form-data`` body. If this limit is exceeded, a 413 :exc:`~werkzeug.exceptions.RequestEntityTooLarge` error is raised. If it is set to ``None``, no limit is enforced a"}
+{"id": "SYM-00500", "text": "def max_form_memory_size in wrappers.py:116 - "}
+{"id": "SYM-00501", "text": "def max_form_parts in wrappers.py:120 - The maximum number of fields that may be present in a ``multipart/form-data`` body. If this limit is exceeded, a 413 :exc:`~werkzeug.exceptions.RequestEntityTooLarge` error is raised. If it is set to ``None``, no limit is enforced at the Fl"}
+{"id": "SYM-00502", "text": "def max_form_parts in wrappers.py:143 - "}
+{"id": "SYM-00503", "text": "def endpoint in wrappers.py:147 - The endpoint that matched the request URL.  This will be ``None`` if matching failed or has not been performed yet.  This in combination with :attr:`view_args` can be used to reconstruct the same URL or a modified URL."}
+{"id": "SYM-00504", "text": "def blueprint in wrappers.py:162 - The registered name of the current blueprint.  This will be ``None`` if the endpoint is not part of a blueprint, or if URL matching failed or has not been performed yet.  This does not necessarily match the name the blueprint was created wi"}
+{"id": "SYM-00505", "text": "def blueprints in wrappers.py:181 - The registered names of the current blueprint upwards through parent blueprints.  This will be an empty list if there is no current blueprint, or if URL matching failed.  .. versionadded:: 2.0.1"}
+{"id": "SYM-00506", "text": "def _load_form_data in wrappers.py:197 - "}
+{"id": "SYM-00507", "text": "def on_json_loading_failed in wrappers.py:212 - "}
+{"id": "SYM-00508", "text": "def max_cookie_size in wrappers.py:245 - Read-only view of the :data:`MAX_COOKIE_SIZE` config key.  See :attr:`~werkzeug.wrappers.Response.max_cookie_size` in Werkzeug's docs."}
+{"id": "SYM-00509", "text": "def _standard_os_environ in conftest.py:11 - Set up ``os.environ`` at the start of every test to have standard values."}
+{"id": "SYM-00510", "text": "def app in conftest.py:28 - "}
+{"id": "SYM-00511", "text": "def app_ctx in conftest.py:38 - "}
+{"id": "SYM-00512", "text": "def req_ctx in conftest.py:44 - "}
+{"id": "SYM-00513", "text": "def client in conftest.py:50 - "}
+{"id": "SYM-00514", "text": "def test_apps in conftest.py:55 - "}
+{"id": "SYM-00515", "text": "def leak_detector in conftest.py:68 - Fails if any app contexts are still pushed when a test ends. Pops all contexts so subsequent tests are not affected."}
+{"id": "SYM-00516", "text": "def modules_tmp_path in conftest.py:83 - A temporary directory added to sys.path."}
+{"id": "SYM-00517", "text": "def modules_tmp_path_prefix in conftest.py:92 - "}
+{"id": "SYM-00518", "text": "def site_packages in conftest.py:98 - Create a fake site-packages."}
+{"id": "SYM-00519", "text": "def purge_module in conftest.py:108 - "}
+{"id": "SYM-00520", "text": "def inner in conftest.py:109 - "}
+{"id": "SYM-00521", "text": "def test_basic_url_generation in test_appctx.py:8 - "}
+{"id": "SYM-00522", "text": "def test_url_generation_requires_server_name in test_appctx.py:21 - "}
+{"id": "SYM-00523", "text": "def test_url_generation_without_context_fails in test_appctx.py:27 - "}
+{"id": "SYM-00524", "text": "def test_request_context_means_app_context in test_appctx.py:32 - "}
+{"id": "SYM-00525", "text": "def test_app_context_provides_current_app in test_appctx.py:38 - "}
+{"id": "SYM-00526", "text": "def test_app_tearing_down in test_appctx.py:44 - "}
+{"id": "SYM-00527", "text": "def test_app_tearing_down_with_previous_exception in test_appctx.py:57 - "}
+{"id": "SYM-00528", "text": "def test_app_tearing_down_with_handled_exception_by_except_block in test_appctx.py:75 - "}
+{"id": "SYM-00529", "text": "def test_app_tearing_down_with_handled_exception_by_app_handler in test_appctx.py:91 - "}
+{"id": "SYM-00530", "text": "def test_app_tearing_down_with_unhandled_exception in test_appctx.py:114 - "}
+{"id": "SYM-00531", "text": "def test_app_ctx_globals_methods in test_appctx.py:137 - "}
+{"id": "SYM-00532", "text": "def test_custom_app_ctx_globals_class in test_appctx.py:160 - "}
+{"id": "SYM-00533", "text": "def test_context_refcounts in test_appctx.py:170 - "}
+{"id": "SYM-00534", "text": "def test_clean_pop in test_appctx.py:195 - "}
+{"id": "SYM-00535", "text": "def test_robust_teardown in test_appctx.py:214 - "}
+{"id": "SYM-00536", "text": "def index in test_appctx.py:13 - "}
+{"id": "SYM-00537", "text": "def cleanup in test_appctx.py:48 - "}
+{"id": "SYM-00538", "text": "def cleanup in test_appctx.py:61 - "}
+{"id": "SYM-00539", "text": "def cleanup in test_appctx.py:79 - "}
+{"id": "SYM-00540", "text": "def cleanup in test_appctx.py:96 - "}
+{"id": "SYM-00541", "text": "def index in test_appctx.py:100 - "}
+{"id": "SYM-00542", "text": "def handler in test_appctx.py:104 - "}
+{"id": "SYM-00543", "text": "def cleanup in test_appctx.py:119 - "}
+{"id": "SYM-00544", "text": "def index in test_appctx.py:123 - "}
+{"id": "SYM-00545", "text": "class CustomRequestGlobals in test_appctx.py:161 - "}
+{"id": "SYM-00546", "text": "def teardown_req in test_appctx.py:174 - "}
+{"id": "SYM-00547", "text": "def teardown_app in test_appctx.py:178 - "}
+{"id": "SYM-00548", "text": "def index in test_appctx.py:182 - "}
+{"id": "SYM-00549", "text": "def teardown_req in test_appctx.py:200 - "}
+{"id": "SYM-00550", "text": "def teardown_app in test_appctx.py:204 - "}
+{"id": "SYM-00551", "text": "def request_teardown in test_appctx.py:218 - "}
+{"id": "SYM-00552", "text": "def app_teardown in test_appctx.py:224 - "}
+{"id": "SYM-00553", "text": "def index in test_appctx.py:230 - "}
+{"id": "SYM-00554", "text": "def request_signal in test_appctx.py:233 - "}
+{"id": "SYM-00555", "text": "def app_signal in test_appctx.py:238 - "}
+{"id": "SYM-00556", "text": "def __init__ in test_appctx.py:162 - "}
+{"id": "SYM-00557", "text": "def index in __init__.py:14 - "}
+{"id": "SYM-00558", "text": "def index2 in __init__.py:19 - "}
+{"id": "SYM-00559", "text": "def index in __init__.py:8 - "}
+{"id": "SYM-00560", "text": "def missing_template in __init__.py:13 - "}
+{"id": "SYM-00561", "text": "def create_app in factory.py:4 - "}
+{"id": "SYM-00562", "text": "def create_app2 in factory.py:8 - "}
+{"id": "SYM-00563", "text": "def no_app in factory.py:12 - "}
+{"id": "SYM-00564", "text": "def hello in hello.py:7 - "}
+{"id": "SYM-00565", "text": "class AppError in test_async.py:14 - "}
+{"id": "SYM-00566", "text": "class BlueprintError in test_async.py:18 - "}
+{"id": "SYM-00567", "text": "class AsyncView in test_async.py:22 - "}
+{"id": "SYM-00568", "text": "class AsyncMethodView in test_async.py:30 - "}
+{"id": "SYM-00569", "text": "def _async_app in test_async.py:41 - "}
+{"id": "SYM-00570", "text": "def test_async_route in test_async.py:82 - "}
+{"id": "SYM-00571", "text": "def test_async_error_handler in test_async.py:91 - "}
+{"id": "SYM-00572", "text": "def test_async_before_after_request in test_async.py:97 - "}
+{"id": "SYM-00573", "text": "def dispatch_request in test_async.py:25 - "}
+{"id": "SYM-00574", "text": "def get in test_async.py:31 - "}
+{"id": "SYM-00575", "text": "def post in test_async.py:35 - "}
+{"id": "SYM-00576", "text": "def index in test_async.py:46 - "}
+{"id": "SYM-00577", "text": "def handle in test_async.py:51 - "}
+{"id": "SYM-00578", "text": "def error in test_async.py:55 - "}
+{"id": "SYM-00579", "text": "def bp_index in test_async.py:61 - "}
+{"id": "SYM-00580", "text": "def bp_handle in test_async.py:66 - "}
+{"id": "SYM-00581", "text": "def bp_error in test_async.py:70 - "}
+{"id": "SYM-00582", "text": "def index in test_async.py:106 - "}
+{"id": "SYM-00583", "text": "def before in test_async.py:110 - "}
+{"id": "SYM-00584", "text": "def after in test_async.py:115 - "}
+{"id": "SYM-00585", "text": "def bp_index in test_async.py:123 - "}
+{"id": "SYM-00586", "text": "def bp_before in test_async.py:127 - "}
+{"id": "SYM-00587", "text": "def bp_after in test_async.py:132 - "}
+{"id": "SYM-00588", "text": "def test_options_work in test_basic.py:34 - "}
+{"id": "SYM-00589", "text": "def test_options_on_multiple_rules in test_basic.py:44 - "}
+{"id": "SYM-00590", "text": "def test_method_route in test_basic.py:58 - "}
+{"id": "SYM-00591", "text": "def test_method_route_no_methods in test_basic.py:71 - "}
+{"id": "SYM-00592", "text": "def test_provide_automatic_options_attr_disable in test_basic.py:76 - Automatic options can be disabled by the view func attribute."}
+{"id": "SYM-00593", "text": "def test_provide_automatic_options_attr_enable in test_basic.py:90 - When default automatic options is disabled in config, it can still be enabled by the view function attribute."}
+{"id": "SYM-00594", "text": "def test_provide_automatic_options_arg_disable in test_basic.py:107 - Automatic options can be disabled by the route argument."}
+{"id": "SYM-00595", "text": "def test_provide_automatic_options_method_disable in test_basic.py:120 - Automatic options is ignored if the route handles options."}
+{"id": "SYM-00596", "text": "def test_request_dispatching in test_basic.py:133 - "}
+{"id": "SYM-00597", "text": "def test_disallow_string_for_allowed_methods in test_basic.py:156 - "}
+{"id": "SYM-00598", "text": "def test_url_mapping in test_basic.py:161 - "}
+{"id": "SYM-00599", "text": "def test_werkzeug_routing in test_basic.py:197 - "}
+{"id": "SYM-00600", "text": "def test_endpoint_decorator in test_basic.py:218 - "}
+{"id": "SYM-00601", "text": "def test_session_accessed in test_basic.py:238 - "}
+{"id": "SYM-00602", "text": "def test_session_path in test_basic.py:280 - "}
+{"id": "SYM-00603", "text": "def test_session_using_application_root in test_basic.py:292 - "}
+{"id": "SYM-00604", "text": "def test_session_using_session_settings in test_basic.py:314 - "}
+{"id": "SYM-00605", "text": "def test_session_using_samesite_attribute in test_basic.py:357 - "}
+{"id": "SYM-00606", "text": "def test_missing_session in test_basic.py:384 - "}
+{"id": "SYM-00607", "text": "def test_session_secret_key_fallbacks in test_basic.py:397 - "}
+{"id": "SYM-00608", "text": "def test_session_expiration in test_basic.py:425 - "}
+{"id": "SYM-00609", "text": "def test_session_stored_last in test_basic.py:457 - "}
+{"id": "SYM-00610", "text": "def test_session_special_types in test_basic.py:471 - "}
+{"id": "SYM-00611", "text": "def test_session_cookie_setting in test_basic.py:502 - "}
+{"id": "SYM-00612", "text": "def test_session_vary_cookie in test_basic.py:543 - "}
+{"id": "SYM-00613", "text": "def test_session_refresh_vary in test_basic.py:604 - "}
+{"id": "SYM-00614", "text": "def test_flashes in test_basic.py:621 - "}
+{"id": "SYM-00615", "text": "def test_extended_flashing in test_basic.py:630 - "}
+{"id": "SYM-00616", "text": "def test_request_processing in test_basic.py:711 - "}
+{"id": "SYM-00617", "text": "def test_request_preprocessing_early_return in test_basic.py:736 - "}
+{"id": "SYM-00618", "text": "def test_after_request_processing in test_basic.py:763 - "}
+{"id": "SYM-00619", "text": "def test_teardown_request_handler in test_basic.py:778 - "}
+{"id": "SYM-00620", "text": "def test_teardown_request_handler_debug_mode in test_basic.py:796 - "}
+{"id": "SYM-00621", "text": "def test_teardown_request_handler_error in test_basic.py:814 - "}
+{"id": "SYM-00622", "text": "def test_before_after_request_order in test_basic.py:852 - "}
+{"id": "SYM-00623", "text": "def test_error_handling in test_basic.py:890 - "}
+{"id": "SYM-00624", "text": "def test_error_handling_processing in test_basic.py:928 - "}
+{"id": "SYM-00625", "text": "def test_baseexception_error_handling in test_basic.py:949 - "}
+{"id": "SYM-00626", "text": "def test_before_request_and_routing_errors in test_basic.py:960 - "}
+{"id": "SYM-00627", "text": "def test_user_error_handling in test_basic.py:974 - "}
+{"id": "SYM-00628", "text": "def test_http_error_subclass_handling in test_basic.py:990 - "}
+{"id": "SYM-00629", "text": "def test_errorhandler_precedence in test_basic.py:1022 - "}
+{"id": "SYM-00630", "text": "def test_trap_bad_request_key_error in test_basic.py:1059 - "}
+{"id": "SYM-00631", "text": "def test_trapping_of_all_http_exceptions in test_basic.py:1089 - "}
+{"id": "SYM-00632", "text": "def test_error_handler_after_processor_error in test_basic.py:1100 - "}
+{"id": "SYM-00633", "text": "def test_enctype_debug_helper in test_basic.py:1129 - "}
+{"id": "SYM-00634", "text": "def test_response_types in test_basic.py:1144 - "}
+{"id": "SYM-00635", "text": "def test_response_type_errors in test_basic.py:1238 - "}
+{"id": "SYM-00636", "text": "def test_make_response in test_basic.py:1287 - "}
+{"id": "SYM-00637", "text": "def test_make_response_with_response_instance in test_basic.py:1309 - "}
+{"id": "SYM-00638", "text": "def test_jsonify_no_prettyprint in test_basic.py:1331 - "}
+{"id": "SYM-00639", "text": "def test_jsonify_mimetype in test_basic.py:1339 - "}
+{"id": "SYM-00640", "text": "def test_json_dump_dataclass in test_basic.py:1346 - "}
+{"id": "SYM-00641", "text": "def test_jsonify_args_and_kwargs_check in test_basic.py:1355 - "}
+{"id": "SYM-00642", "text": "def test_url_generation in test_basic.py:1361 - "}
+{"id": "SYM-00643", "text": "def test_build_error_handler in test_basic.py:1373 - "}
+{"id": "SYM-00644", "text": "def test_build_error_handler_reraise in test_basic.py:1399 - "}
+{"id": "SYM-00645", "text": "def test_url_for_passes_special_values_to_build_error_handler in test_basic.py:1410 - "}
+{"id": "SYM-00646", "text": "def test_static_files in test_basic.py:1425 - "}
+{"id": "SYM-00647", "text": "def test_static_url_path in test_basic.py:1435 - "}
+{"id": "SYM-00648", "text": "def test_static_url_path_with_ending_slash in test_basic.py:1446 - "}
+{"id": "SYM-00649", "text": "def test_static_url_empty_path in test_basic.py:1457 - "}
+{"id": "SYM-00650", "text": "def test_static_url_empty_path_default in test_basic.py:1464 - "}
+{"id": "SYM-00651", "text": "def test_static_folder_with_pathlib_path in test_basic.py:1471 - "}
+{"id": "SYM-00652", "text": "def test_static_folder_with_ending_slash in test_basic.py:1480 - "}
+{"id": "SYM-00653", "text": "def test_static_route_with_host_matching in test_basic.py:1491 - "}
+{"id": "SYM-00654", "text": "def test_request_locals in test_basic.py:1513 - "}
+{"id": "SYM-00655", "text": "def test_server_name_matching in test_basic.py:1529 - "}
+{"id": "SYM-00656", "text": "def test_server_name_subdomain in test_basic.py:1565 - "}
+{"id": "SYM-00657", "text": "def test_exception_propagation in test_basic.py:1611 - "}
+{"id": "SYM-00658", "text": "def test_werkzeug_passthrough_errors in test_basic.py:1631 - "}
+{"id": "SYM-00659", "text": "def test_url_processors in test_basic.py:1645 - "}
+{"id": "SYM-00660", "text": "def test_inject_blueprint_url_defaults in test_basic.py:1674 - "}
+{"id": "SYM-00661", "text": "def test_nonascii_pathinfo in test_basic.py:1698 - "}
+{"id": "SYM-00662", "text": "def test_no_setup_after_first_request in test_basic.py:1707 - "}
+{"id": "SYM-00663", "text": "def test_routing_redirect_debugging in test_basic.py:1722 - "}
+{"id": "SYM-00664", "text": "def test_route_decorator_custom_endpoint in test_basic.py:1742 - "}
+{"id": "SYM-00665", "text": "def test_get_method_on_g in test_basic.py:1767 - "}
+{"id": "SYM-00666", "text": "def test_g_iteration_protocol in test_basic.py:1775 - "}
+{"id": "SYM-00667", "text": "def test_subdomain_basic_support in test_basic.py:1783 - "}
+{"id": "SYM-00668", "text": "def test_subdomain_matching in test_basic.py:1803 - "}
+{"id": "SYM-00669", "text": "def test_subdomain_matching_with_ports in test_basic.py:1816 - "}
+{"id": "SYM-00670", "text": "def test_subdomain_matching_other_name in test_basic.py:1830 - "}
+{"id": "SYM-00671", "text": "def test_multi_route_rules in test_basic.py:1853 - "}
+{"id": "SYM-00672", "text": "def test_multi_route_class_views in test_basic.py:1865 - "}
+{"id": "SYM-00673", "text": "def test_run_defaults in test_basic.py:1881 - "}
+{"id": "SYM-00674", "text": "def test_run_server_port in test_basic.py:1893 - "}
+{"id": "SYM-00675", "text": "def test_run_from_config in test_basic.py:1919 - "}
+{"id": "SYM-00676", "text": "def test_max_cookie_size in test_basic.py:1931 - "}
+{"id": "SYM-00677", "text": "def test_app_freed_on_zero_refcount in test_basic.py:1962 - "}
+{"id": "SYM-00678", "text": "def index in test_basic.py:36 - "}
+{"id": "SYM-00679", "text": "def index in test_basic.py:46 - "}
+{"id": "SYM-00680", "text": "def index_put in test_basic.py:50 - "}
+{"id": "SYM-00681", "text": "def hello in test_basic.py:65 - "}
+{"id": "SYM-00682", "text": "def index in test_basic.py:81 - "}
+{"id": "SYM-00683", "text": "def index in test_basic.py:98 - "}
+{"id": "SYM-00684", "text": "def index in test_basic.py:113 - "}
+{"id": "SYM-00685", "text": "def index in test_basic.py:126 - "}
+{"id": "SYM-00686", "text": "def index in test_basic.py:135 - "}
+{"id": "SYM-00687", "text": "def more in test_basic.py:139 - "}
+{"id": "SYM-00688", "text": "def index in test_basic.py:164 - "}
+{"id": "SYM-00689", "text": "def more in test_basic.py:167 - "}
+{"id": "SYM-00690", "text": "def options in test_basic.py:170 - "}
+{"id": "SYM-00691", "text": "def bar in test_basic.py:205 - "}
+{"id": "SYM-00692", "text": "def index in test_basic.py:208 - "}
+{"id": "SYM-00693", "text": "def bar in test_basic.py:227 - "}
+{"id": "SYM-00694", "text": "def index in test_basic.py:231 - "}
+{"id": "SYM-00695", "text": "def do_set in test_basic.py:240 - "}
+{"id": "SYM-00696", "text": "def do_get in test_basic.py:245 - "}
+{"id": "SYM-00697", "text": "def do_nothing in test_basic.py:249 - "}
+{"id": "SYM-00698", "text": "def index in test_basic.py:284 - "}
+{"id": "SYM-00699", "text": "class PrefixPathMiddleware in test_basic.py:293 - "}
+{"id": "SYM-00700", "text": "def index in test_basic.py:306 - "}
+{"id": "SYM-00701", "text": "def index in test_basic.py:327 - "}
+{"id": "SYM-00702", "text": "def clear in test_basic.py:332 - "}
+{"id": "SYM-00703", "text": "def index in test_basic.py:359 - "}
+{"id": "SYM-00704", "text": "def expect_exception in test_basic.py:387 - "}
+{"id": "SYM-00705", "text": "def set_session in test_basic.py:399 - "}
+{"id": "SYM-00706", "text": "def get_session in test_basic.py:404 - "}
+{"id": "SYM-00707", "text": "def index in test_basic.py:429 - "}
+{"id": "SYM-00708", "text": "def test in test_basic.py:435 - "}
+{"id": "SYM-00709", "text": "def modify_session in test_basic.py:459 - "}
+{"id": "SYM-00710", "text": "def dump_session_contents in test_basic.py:464 - "}
+{"id": "SYM-00711", "text": "def dump_session_contents in test_basic.py:476 - "}
+{"id": "SYM-00712", "text": "def bump in test_basic.py:506 - "}
+{"id": "SYM-00713", "text": "def read in test_basic.py:512 - "}
+{"id": "SYM-00714", "text": "def run_test in test_basic.py:515 - "}
+{"id": "SYM-00715", "text": "def set_session in test_basic.py:545 - "}
+{"id": "SYM-00716", "text": "def get in test_basic.py:550 - "}
+{"id": "SYM-00717", "text": "def getitem in test_basic.py:554 - "}
+{"id": "SYM-00718", "text": "def setdefault in test_basic.py:558 - "}
+{"id": "SYM-00719", "text": "def clear in test_basic.py:562 - "}
+{"id": "SYM-00720", "text": "def vary_cookie_header_set in test_basic.py:567 - "}
+{"id": "SYM-00721", "text": "def vary_header_set in test_basic.py:574 - "}
+{"id": "SYM-00722", "text": "def no_vary_header in test_basic.py:581 - "}
+{"id": "SYM-00723", "text": "def expect in test_basic.py:584 - "}
+{"id": "SYM-00724", "text": "def login in test_basic.py:606 - "}
+{"id": "SYM-00725", "text": "def ignored in test_basic.py:612 - "}
+{"id": "SYM-00726", "text": "def index in test_basic.py:638 - "}
+{"id": "SYM-00727", "text": "def test in test_basic.py:645 - "}
+{"id": "SYM-00728", "text": "def test_with_categories in test_basic.py:655 - "}
+{"id": "SYM-00729", "text": "def test_filter in test_basic.py:666 - "}
+{"id": "SYM-00730", "text": "def test_filters in test_basic.py:674 - "}
+{"id": "SYM-00731", "text": "def test_filters2 in test_basic.py:685 - "}
+{"id": "SYM-00732", "text": "def before_request in test_basic.py:715 - "}
+{"id": "SYM-00733", "text": "def after_request in test_basic.py:719 - "}
+{"id": "SYM-00734", "text": "def index in test_basic.py:725 - "}
+{"id": "SYM-00735", "text": "def before_request1 in test_basic.py:740 - "}
+{"id": "SYM-00736", "text": "def before_request2 in test_basic.py:744 - "}
+{"id": "SYM-00737", "text": "def before_request3 in test_basic.py:749 - "}
+{"id": "SYM-00738", "text": "def index in test_basic.py:754 - "}
+{"id": "SYM-00739", "text": "def index in test_basic.py:765 - "}
+{"id": "SYM-00740", "text": "def teardown_request in test_basic.py:782 - "}
+{"id": "SYM-00741", "text": "def root in test_basic.py:787 - "}
+{"id": "SYM-00742", "text": "def teardown_request in test_basic.py:800 - "}
+{"id": "SYM-00743", "text": "def root in test_basic.py:805 - "}
+{"id": "SYM-00744", "text": "def teardown_request1 in test_basic.py:819 - "}
+{"id": "SYM-00745", "text": "def teardown_request2 in test_basic.py:831 - "}
+{"id": "SYM-00746", "text": "def fails in test_basic.py:843 - "}
+{"id": "SYM-00747", "text": "def before1 in test_basic.py:856 - "}
+{"id": "SYM-00748", "text": "def before2 in test_basic.py:860 - "}
+{"id": "SYM-00749", "text": "def after1 in test_basic.py:864 - "}
+{"id": "SYM-00750", "text": "def after2 in test_basic.py:869 - "}
+{"id": "SYM-00751", "text": "def finish1 in test_basic.py:874 - "}
+{"id": "SYM-00752", "text": "def finish2 in test_basic.py:878 - "}
+{"id": "SYM-00753", "text": "def index in test_basic.py:882 - "}
+{"id": "SYM-00754", "text": "def not_found in test_basic.py:894 - "}
+{"id": "SYM-00755", "text": "def internal_server_error in test_basic.py:898 - "}
+{"id": "SYM-00756", "text": "def forbidden in test_basic.py:902 - "}
+{"id": "SYM-00757", "text": "def index in test_basic.py:906 - "}
+{"id": "SYM-00758", "text": "def error in test_basic.py:910 - "}
+{"id": "SYM-00759", "text": "def error2 in test_basic.py:914 - "}
+{"id": "SYM-00760", "text": "def internal_server_error in test_basic.py:932 - "}
+{"id": "SYM-00761", "text": "def broken_func in test_basic.py:936 - "}
+{"id": "SYM-00762", "text": "def after_request in test_basic.py:940 - "}
+{"id": "SYM-00763", "text": "def broken_func in test_basic.py:953 - "}
+{"id": "SYM-00764", "text": "def attach_something in test_basic.py:962 - "}
+{"id": "SYM-00765", "text": "def return_something in test_basic.py:966 - "}
+{"id": "SYM-00766", "text": "class MyException in test_basic.py:975 - "}
+{"id": "SYM-00767", "text": "def handle_my_exception in test_basic.py:979 - "}
+{"id": "SYM-00768", "text": "def index in test_basic.py:984 - "}
+{"id": "SYM-00769", "text": "class ForbiddenSubclass in test_basic.py:991 - "}
+{"id": "SYM-00770", "text": "def handle_forbidden_subclass in test_basic.py:995 - "}
+{"id": "SYM-00771", "text": "def handle_403 in test_basic.py:1000 - "}
+{"id": "SYM-00772", "text": "def index1 in test_basic.py:1006 - "}
+{"id": "SYM-00773", "text": "def index2 in test_basic.py:1010 - "}
+{"id": "SYM-00774", "text": "def index3 in test_basic.py:1014 - "}
+{"id": "SYM-00775", "text": "class E1 in test_basic.py:1023 - "}
+{"id": "SYM-00776", "text": "class E2 in test_basic.py:1026 - "}
+{"id": "SYM-00777", "text": "class E3 in test_basic.py:1029 - "}
+{"id": "SYM-00778", "text": "def handle_e2 in test_basic.py:1033 - "}
+{"id": "SYM-00779", "text": "def handle_exception in test_basic.py:1037 - "}
+{"id": "SYM-00780", "text": "def raise_e1 in test_basic.py:1041 - "}
+{"id": "SYM-00781", "text": "def raise_e3 in test_basic.py:1045 - "}
+{"id": "SYM-00782", "text": "def fail in test_basic.py:1064 - "}
+{"id": "SYM-00783", "text": "def allow_abort in test_basic.py:1068 - "}
+{"id": "SYM-00784", "text": "def fail in test_basic.py:1093 - "}
+{"id": "SYM-00785", "text": "def before_request in test_basic.py:1104 - "}
+{"id": "SYM-00786", "text": "def after_request in test_basic.py:1109 - "}
+{"id": "SYM-00787", "text": "def index in test_basic.py:1116 - "}
+{"id": "SYM-00788", "text": "def internal_server_error in test_basic.py:1120 - "}
+{"id": "SYM-00789", "text": "def index in test_basic.py:1135 - "}
+{"id": "SYM-00790", "text": "def from_text in test_basic.py:1146 - "}
+{"id": "SYM-00791", "text": "def from_bytes in test_basic.py:1150 - "}
+{"id": "SYM-00792", "text": "def from_full_tuple in test_basic.py:1154 - "}
+{"id": "SYM-00793", "text": "def from_text_headers in test_basic.py:1162 - "}
+{"id": "SYM-00794", "text": "def from_text_status in test_basic.py:1166 - "}
+{"id": "SYM-00795", "text": "def from_response_headers in test_basic.py:1170 - "}
+{"id": "SYM-00796", "text": "def from_response_status in test_basic.py:1179 - "}
+{"id": "SYM-00797", "text": "def from_wsgi in test_basic.py:1183 - "}
+{"id": "SYM-00798", "text": "def from_dict in test_basic.py:1187 - "}
+{"id": "SYM-00799", "text": "def from_list in test_basic.py:1191 - "}
+{"id": "SYM-00800", "text": "def from_none in test_basic.py:1243 - "}
+{"id": "SYM-00801", "text": "def from_small_tuple in test_basic.py:1247 - "}
+{"id": "SYM-00802", "text": "def from_large_tuple in test_basic.py:1251 - "}
+{"id": "SYM-00803", "text": "def from_bad_type in test_basic.py:1255 - "}
+{"id": "SYM-00804", "text": "def from_bad_wsgi in test_basic.py:1259 - "}
+{"id": "SYM-00805", "text": "def hello in test_basic.py:1363 - "}
+{"id": "SYM-00806", "text": "def handler in test_basic.py:1390 - "}
+{"id": "SYM-00807", "text": "def handler_raises_build_error in test_basic.py:1401 - "}
+{"id": "SYM-00808", "text": "def handler in test_basic.py:1412 - "}
+{"id": "SYM-00809", "text": "def catch_all in test_basic.py:1484 - "}
+{"id": "SYM-00810", "text": "def index in test_basic.py:1545 - "}
+{"id": "SYM-00811", "text": "def index in test_basic.py:1570 - "}
+{"id": "SYM-00812", "text": "def subdomain in test_basic.py:1574 - "}
+{"id": "SYM-00813", "text": "def index in test_basic.py:1615 - "}
+{"id": "SYM-00814", "text": "def run_simple_mock in test_basic.py:1637 - "}
+{"id": "SYM-00815", "text": "def add_language_code in test_basic.py:1647 - "}
+{"id": "SYM-00816", "text": "def pull_lang_code in test_basic.py:1654 - "}
+{"id": "SYM-00817", "text": "def index in test_basic.py:1658 - "}
+{"id": "SYM-00818", "text": "def about in test_basic.py:1662 - "}
+{"id": "SYM-00819", "text": "def something_else in test_basic.py:1666 - "}
+{"id": "SYM-00820", "text": "def bp_defaults in test_basic.py:1678 - "}
+{"id": "SYM-00821", "text": "def view in test_basic.py:1682 - "}
+{"id": "SYM-00822", "text": "def index in test_basic.py:1700 - "}
+{"id": "SYM-00823", "text": "def index in test_basic.py:1711 - "}
+{"id": "SYM-00824", "text": "def user in test_basic.py:1726 - "}
+{"id": "SYM-00825", "text": "def foo in test_basic.py:1746 - "}
+{"id": "SYM-00826", "text": "def for_bar in test_basic.py:1750 - "}
+{"id": "SYM-00827", "text": "def for_bar_foo in test_basic.py:1754 - "}
+{"id": "SYM-00828", "text": "def normal_index in test_basic.py:1789 - "}
+{"id": "SYM-00829", "text": "def test_index in test_basic.py:1793 - "}
+{"id": "SYM-00830", "text": "def index in test_basic.py:1809 - "}
+{"id": "SYM-00831", "text": "def index in test_basic.py:1822 - "}
+{"id": "SYM-00832", "text": "def index in test_basic.py:1836 - "}
+{"id": "SYM-00833", "text": "def index in test_basic.py:1856 - "}
+{"id": "SYM-00834", "text": "class View in test_basic.py:1866 - "}
+{"id": "SYM-00835", "text": "def run_simple_mock in test_basic.py:1885 - "}
+{"id": "SYM-00836", "text": "def run_simple_mock in test_basic.py:1897 - "}
+{"id": "SYM-00837", "text": "def run_simple_mock in test_basic.py:1922 - "}
+{"id": "SYM-00838", "text": "def index in test_basic.py:1945 - "}
+{"id": "SYM-00839", "text": "def __init__ in test_basic.py:294 - "}
+{"id": "SYM-00840", "text": "def __call__ in test_basic.py:298 - "}
+{"id": "SYM-00841", "text": "def foo in test_basic.py:767 - "}
+{"id": "SYM-00842", "text": "def __init__ in test_basic.py:1867 - "}
+{"id": "SYM-00843", "text": "def index in test_basic.py:1871 - "}
+{"id": "SYM-00844", "text": "def test_blueprint_specific_error_handling in test_blueprints.py:7 - "}
+{"id": "SYM-00845", "text": "def test_blueprint_specific_user_error_handling in test_blueprints.py:45 - "}
+{"id": "SYM-00846", "text": "def test_blueprint_app_error_handling in test_blueprints.py:79 - "}
+{"id": "SYM-00847", "text": "def test_blueprint_prefix_slash in test_blueprints.py:119 - "}
+{"id": "SYM-00848", "text": "def test_blueprint_url_defaults in test_blueprints.py:130 - "}
+{"id": "SYM-00849", "text": "def test_blueprint_url_processors in test_blueprints.py:150 - "}
+{"id": "SYM-00850", "text": "def test_templates_and_static in test_blueprints.py:175 - "}
+{"id": "SYM-00851", "text": "def test_default_static_max_age in test_blueprints.py:221 - "}
+{"id": "SYM-00852", "text": "def test_templates_list in test_blueprints.py:235 - "}
+{"id": "SYM-00853", "text": "def test_dotted_name_not_allowed in test_blueprints.py:242 - "}
+{"id": "SYM-00854", "text": "def test_empty_name_not_allowed in test_blueprints.py:247 - "}
+{"id": "SYM-00855", "text": "def test_dotted_names_from_app in test_blueprints.py:252 - "}
+{"id": "SYM-00856", "text": "def test_empty_url_defaults in test_blueprints.py:269 - "}
+{"id": "SYM-00857", "text": "def test_route_decorator_custom_endpoint in test_blueprints.py:283 - "}
+{"id": "SYM-00858", "text": "def test_route_decorator_custom_endpoint_with_dots in test_blueprints.py:315 - "}
+{"id": "SYM-00859", "text": "def test_endpoint_decorator in test_blueprints.py:333 - "}
+{"id": "SYM-00860", "text": "def test_template_filter in test_blueprints.py:350 - "}
+{"id": "SYM-00861", "text": "def test_add_template_filter in test_blueprints.py:387 - "}
+{"id": "SYM-00862", "text": "def test_template_filter_with_name in test_blueprints.py:400 - "}
+{"id": "SYM-00863", "text": "def test_add_template_filter_with_name in test_blueprints.py:413 - "}
+{"id": "SYM-00864", "text": "def test_template_filter_with_template in test_blueprints.py:426 - "}
+{"id": "SYM-00865", "text": "def test_template_filter_after_route_with_template in test_blueprints.py:443 - "}
+{"id": "SYM-00866", "text": "def test_add_template_filter_with_template in test_blueprints.py:459 - "}
+{"id": "SYM-00867", "text": "def test_template_filter_with_name_and_template in test_blueprints.py:476 - "}
+{"id": "SYM-00868", "text": "def test_add_template_filter_with_name_and_template in test_blueprints.py:493 - "}
+{"id": "SYM-00869", "text": "def test_template_test in test_blueprints.py:510 - "}
+{"id": "SYM-00870", "text": "def test_add_template_test in test_blueprints.py:547 - "}
+{"id": "SYM-00871", "text": "def test_template_test_with_name in test_blueprints.py:560 - "}
+{"id": "SYM-00872", "text": "def test_add_template_test_with_name in test_blueprints.py:573 - "}
+{"id": "SYM-00873", "text": "def test_template_test_with_template in test_blueprints.py:586 - "}
+{"id": "SYM-00874", "text": "def test_template_test_after_route_with_template in test_blueprints.py:603 - "}
+{"id": "SYM-00875", "text": "def test_add_template_test_with_template in test_blueprints.py:619 - "}
+{"id": "SYM-00876", "text": "def test_template_test_with_name_and_template in test_blueprints.py:636 - "}
+{"id": "SYM-00877", "text": "def test_add_template_test_with_name_and_template in test_blueprints.py:653 - "}
+{"id": "SYM-00878", "text": "def test_context_processing in test_blueprints.py:670 - "}
+{"id": "SYM-00879", "text": "def test_template_global in test_blueprints.py:711 - "}
+{"id": "SYM-00880", "text": "def test_request_processing in test_blueprints.py:765 - "}
+{"id": "SYM-00881", "text": "def test_app_request_processing in test_blueprints.py:796 - "}
+{"id": "SYM-00882", "text": "def test_app_url_processors in test_blueprints.py:835 - "}
+{"id": "SYM-00883", "text": "def test_nested_blueprint in test_blueprints.py:862 - "}
+{"id": "SYM-00884", "text": "def test_nested_callback_order in test_blueprints.py:911 - "}
+{"id": "SYM-00885", "text": "def test_nesting_url_prefixes in test_blueprints.py:1000 - "}
+{"id": "SYM-00886", "text": "def test_nesting_subdomains in test_blueprints.py:1022 - "}
+{"id": "SYM-00887", "text": "def test_child_and_parent_subdomain in test_blueprints.py:1041 - "}
+{"id": "SYM-00888", "text": "def test_unique_blueprint_names in test_blueprints.py:1063 - "}
+{"id": "SYM-00889", "text": "def test_self_registration in test_blueprints.py:1080 - "}
+{"id": "SYM-00890", "text": "def test_blueprint_renaming in test_blueprints.py:1086 - "}
+{"id": "SYM-00891", "text": "def frontend_forbidden in test_blueprints.py:13 - "}
+{"id": "SYM-00892", "text": "def frontend_no in test_blueprints.py:17 - "}
+{"id": "SYM-00893", "text": "def backend_forbidden in test_blueprints.py:21 - "}
+{"id": "SYM-00894", "text": "def backend_no in test_blueprints.py:25 - "}
+{"id": "SYM-00895", "text": "def sideend_no in test_blueprints.py:29 - "}
+{"id": "SYM-00896", "text": "def app_forbidden in test_blueprints.py:37 - "}
+{"id": "SYM-00897", "text": "class MyDecoratorException in test_blueprints.py:46 - "}
+{"id": "SYM-00898", "text": "class MyFunctionException in test_blueprints.py:49 - "}
+{"id": "SYM-00899", "text": "def my_decorator_exception_handler in test_blueprints.py:55 - "}
+{"id": "SYM-00900", "text": "def my_function_exception_handler in test_blueprints.py:59 - "}
+{"id": "SYM-00901", "text": "def blue_deco_test in test_blueprints.py:66 - "}
+{"id": "SYM-00902", "text": "def blue_func_test in test_blueprints.py:70 - "}
+{"id": "SYM-00903", "text": "def forbidden_handler in test_blueprints.py:83 - "}
+{"id": "SYM-00904", "text": "def app_forbidden in test_blueprints.py:87 - "}
+{"id": "SYM-00905", "text": "def bp_forbidden in test_blueprints.py:93 - "}
+{"id": "SYM-00906", "text": "def index in test_blueprints.py:123 - "}
+{"id": "SYM-00907", "text": "def foo in test_blueprints.py:134 - "}
+{"id": "SYM-00908", "text": "def bar in test_blueprints.py:138 - "}
+{"id": "SYM-00909", "text": "def add_language_code in test_blueprints.py:154 - "}
+{"id": "SYM-00910", "text": "def pull_lang_code in test_blueprints.py:158 - "}
+{"id": "SYM-00911", "text": "def index in test_blueprints.py:162 - "}
+{"id": "SYM-00912", "text": "def about in test_blueprints.py:166 - "}
+{"id": "SYM-00913", "text": "class MyBlueprint in test_blueprints.py:222 - "}
+{"id": "SYM-00914", "text": "def app_index in test_blueprints.py:256 - "}
+{"id": "SYM-00915", "text": "def index in test_blueprints.py:260 - "}
+{"id": "SYM-00916", "text": "def something in test_blueprints.py:274 - "}
+{"id": "SYM-00917", "text": "def foo in test_blueprints.py:287 - "}
+{"id": "SYM-00918", "text": "def foo_bar in test_blueprints.py:291 - "}
+{"id": "SYM-00919", "text": "def foo_bar_foo in test_blueprints.py:295 - "}
+{"id": "SYM-00920", "text": "def bar_foo in test_blueprints.py:299 - "}
+{"id": "SYM-00921", "text": "def index in test_blueprints.py:305 - "}
+{"id": "SYM-00922", "text": "def view in test_blueprints.py:324 - "}
+{"id": "SYM-00923", "text": "def foobar in test_blueprints.py:341 - "}
+{"id": "SYM-00924", "text": "def my_reverse in test_blueprints.py:354 - "}
+{"id": "SYM-00925", "text": "def my_reverse_2 in test_blueprints.py:358 - "}
+{"id": "SYM-00926", "text": "def my_reverse_3 in test_blueprints.py:362 - "}
+{"id": "SYM-00927", "text": "def my_reverse_4 in test_blueprints.py:366 - "}
+{"id": "SYM-00928", "text": "def my_reverse in test_blueprints.py:390 - "}
+{"id": "SYM-00929", "text": "def my_reverse in test_blueprints.py:404 - "}
+{"id": "SYM-00930", "text": "def my_reverse in test_blueprints.py:416 - "}
+{"id": "SYM-00931", "text": "def super_reverse in test_blueprints.py:430 - "}
+{"id": "SYM-00932", "text": "def index in test_blueprints.py:436 - "}
+{"id": "SYM-00933", "text": "def index in test_blueprints.py:445 - "}
+{"id": "SYM-00934", "text": "def super_reverse in test_blueprints.py:451 - "}
+{"id": "SYM-00935", "text": "def super_reverse in test_blueprints.py:462 - "}
+{"id": "SYM-00936", "text": "def index in test_blueprints.py:469 - "}
+{"id": "SYM-00937", "text": "def my_reverse in test_blueprints.py:480 - "}
+{"id": "SYM-00938", "text": "def index in test_blueprints.py:486 - "}
+{"id": "SYM-00939", "text": "def my_reverse in test_blueprints.py:496 - "}
+{"id": "SYM-00940", "text": "def index in test_blueprints.py:503 - "}
+{"id": "SYM-00941", "text": "def is_boolean in test_blueprints.py:514 - "}
+{"id": "SYM-00942", "text": "def boolean_2 in test_blueprints.py:518 - "}
+{"id": "SYM-00943", "text": "def boolean_3 in test_blueprints.py:522 - "}
+{"id": "SYM-00944", "text": "def boolean_4 in test_blueprints.py:526 - "}
+{"id": "SYM-00945", "text": "def is_boolean in test_blueprints.py:550 - "}
+{"id": "SYM-00946", "text": "def is_boolean in test_blueprints.py:564 - "}
+{"id": "SYM-00947", "text": "def is_boolean in test_blueprints.py:576 - "}
+{"id": "SYM-00948", "text": "def boolean in test_blueprints.py:590 - "}
+{"id": "SYM-00949", "text": "def index in test_blueprints.py:596 - "}
+{"id": "SYM-00950", "text": "def index in test_blueprints.py:605 - "}
+{"id": "SYM-00951", "text": "def boolean in test_blueprints.py:611 - "}
+{"id": "SYM-00952", "text": "def boolean in test_blueprints.py:622 - "}
+{"id": "SYM-00953", "text": "def index in test_blueprints.py:629 - "}
+{"id": "SYM-00954", "text": "def is_boolean in test_blueprints.py:640 - "}
+{"id": "SYM-00955", "text": "def index in test_blueprints.py:646 - "}
+{"id": "SYM-00956", "text": "def is_boolean in test_blueprints.py:656 - "}
+{"id": "SYM-00957", "text": "def index in test_blueprints.py:663 - "}
+{"id": "SYM-00958", "text": "def template_string in test_blueprints.py:673 - "}
+{"id": "SYM-00959", "text": "def not_answer_context_processor in test_blueprints.py:681 - "}
+{"id": "SYM-00960", "text": "def answer_context_processor in test_blueprints.py:686 - "}
+{"id": "SYM-00961", "text": "def bp_page in test_blueprints.py:691 - "}
+{"id": "SYM-00962", "text": "def app_page in test_blueprints.py:695 - "}
+{"id": "SYM-00963", "text": "def get_answer in test_blueprints.py:715 - "}
+{"id": "SYM-00964", "text": "def get_stuff_1 in test_blueprints.py:719 - "}
+{"id": "SYM-00965", "text": "def get_stuff_2 in test_blueprints.py:723 - "}
+{"id": "SYM-00966", "text": "def get_stuff_3 in test_blueprints.py:727 - "}
+{"id": "SYM-00967", "text": "def before_bp in test_blueprints.py:770 - "}
+{"id": "SYM-00968", "text": "def after_bp in test_blueprints.py:774 - "}
+{"id": "SYM-00969", "text": "def teardown_bp in test_blueprints.py:780 - "}
+{"id": "SYM-00970", "text": "def bp_endpoint in test_blueprints.py:785 - "}
+{"id": "SYM-00971", "text": "def before_app in test_blueprints.py:801 - "}
+{"id": "SYM-00972", "text": "def after_app in test_blueprints.py:805 - "}
+{"id": "SYM-00973", "text": "def teardown_app in test_blueprints.py:811 - "}
+{"id": "SYM-00974", "text": "def bp_endpoint in test_blueprints.py:818 - "}
+{"id": "SYM-00975", "text": "def add_language_code in test_blueprints.py:840 - "}
+{"id": "SYM-00976", "text": "def pull_lang_code in test_blueprints.py:844 - "}
+{"id": "SYM-00977", "text": "def index in test_blueprints.py:849 - "}
+{"id": "SYM-00978", "text": "def about in test_blueprints.py:853 - "}
+{"id": "SYM-00979", "text": "def forbidden in test_blueprints.py:868 - "}
+{"id": "SYM-00980", "text": "def parent_index in test_blueprints.py:872 - "}
+{"id": "SYM-00981", "text": "def parent_no in test_blueprints.py:876 - "}
+{"id": "SYM-00982", "text": "def child_index in test_blueprints.py:880 - "}
+{"id": "SYM-00983", "text": "def child_no in test_blueprints.py:884 - "}
+{"id": "SYM-00984", "text": "def grandchild_forbidden in test_blueprints.py:888 - "}
+{"id": "SYM-00985", "text": "def grandchild_index in test_blueprints.py:892 - "}
+{"id": "SYM-00986", "text": "def grandchild_no in test_blueprints.py:896 - "}
+{"id": "SYM-00987", "text": "def app_before1 in test_blueprints.py:916 - "}
+{"id": "SYM-00988", "text": "def app_teardown1 in test_blueprints.py:920 - "}
+{"id": "SYM-00989", "text": "def app_before2 in test_blueprints.py:924 - "}
+{"id": "SYM-00990", "text": "def app_teardown2 in test_blueprints.py:928 - "}
+{"id": "SYM-00991", "text": "def app_ctx in test_blueprints.py:932 - "}
+{"id": "SYM-00992", "text": "def parent_before1 in test_blueprints.py:936 - "}
+{"id": "SYM-00993", "text": "def parent_teardown1 in test_blueprints.py:940 - "}
+{"id": "SYM-00994", "text": "def parent_before2 in test_blueprints.py:944 - "}
+{"id": "SYM-00995", "text": "def parent_teardown2 in test_blueprints.py:948 - "}
+{"id": "SYM-00996", "text": "def parent_ctx in test_blueprints.py:952 - "}
+{"id": "SYM-00997", "text": "def child_before1 in test_blueprints.py:956 - "}
+{"id": "SYM-00998", "text": "def child_teardown1 in test_blueprints.py:960 - "}
+{"id": "SYM-00999", "text": "def child_before2 in test_blueprints.py:964 - "}
+{"id": "SYM-01000", "text": "def child_teardown2 in test_blueprints.py:968 - "}
+{"id": "SYM-01001", "text": "def child_ctx in test_blueprints.py:972 - "}
+{"id": "SYM-01002", "text": "def a in test_blueprints.py:976 - "}
+{"id": "SYM-01003", "text": "def b in test_blueprints.py:980 - "}
+{"id": "SYM-01004", "text": "def index in test_blueprints.py:1012 - "}
+{"id": "SYM-01005", "text": "def index in test_blueprints.py:1031 - "}
+{"id": "SYM-01006", "text": "def index in test_blueprints.py:1050 - "}
+{"id": "SYM-01007", "text": "def index in test_blueprints.py:1091 - "}
+{"id": "SYM-01008", "text": "def error in test_blueprints.py:1095 - "}
+{"id": "SYM-01009", "text": "def forbidden in test_blueprints.py:1099 - "}
+{"id": "SYM-01010", "text": "def index2 in test_blueprints.py:1103 - "}
+{"id": "SYM-01011", "text": "def get_send_file_max_age in test_blueprints.py:223 - "}
+{"id": "SYM-01012", "text": "def runner in test_cli.py:36 - "}
+{"id": "SYM-01013", "text": "def test_cli_name in test_cli.py:40 - Make sure the CLI object's name is the app's name and not the app itself"}
+{"id": "SYM-01014", "text": "def test_find_best_app in test_cli.py:47 - "}
+{"id": "SYM-01015", "text": "def test_prepare_import in test_cli.py:160 - Expect the correct path to be set and the correct import and app names to be returned.  :func:`prepare_exec_for_file` has a side effect where the parent directory of the given import is added to :data:`sys.path`. This is reset after the tes"}
+{"id": "SYM-01016", "text": "def test_locate_app in test_cli.py:194 - "}
+{"id": "SYM-01017", "text": "def test_locate_app_raises in test_cli.py:216 - "}
+{"id": "SYM-01018", "text": "def test_locate_app_suppress_raise in test_cli.py:221 - "}
+{"id": "SYM-01019", "text": "def test_get_version in test_cli.py:230 - "}
+{"id": "SYM-01020", "text": "def test_scriptinfo in test_cli.py:246 - "}
+{"id": "SYM-01021", "text": "def test_app_cli_has_app_context in test_cli.py:288 - "}
+{"id": "SYM-01022", "text": "def test_with_appcontext in test_cli.py:306 - "}
+{"id": "SYM-01023", "text": "def test_appgroup_app_context in test_cli.py:319 - "}
+{"id": "SYM-01024", "text": "def test_flaskgroup_app_context in test_cli.py:347 - "}
+{"id": "SYM-01025", "text": "def test_flaskgroup_debug in test_cli.py:365 - "}
+{"id": "SYM-01026", "text": "def test_flaskgroup_nested in test_cli.py:384 - "}
+{"id": "SYM-01027", "text": "def test_no_command_echo_loading_error in test_cli.py:397 - "}
+{"id": "SYM-01028", "text": "def test_help_echo_loading_error in test_cli.py:412 - "}
+{"id": "SYM-01029", "text": "def test_help_echo_exception in test_cli.py:427 - "}
+{"id": "SYM-01030", "text": "class TestRoutes in test_cli.py:445 - "}
+{"id": "SYM-01031", "text": "def dotenv_not_available in test_cli.py:521 - "}
+{"id": "SYM-01032", "text": "def test_load_dotenv in test_cli.py:536 - "}
+{"id": "SYM-01033", "text": "def test_dotenv_path in test_cli.py:559 - "}
+{"id": "SYM-01034", "text": "def test_dotenv_optional in test_cli.py:568 - "}
+{"id": "SYM-01035", "text": "def test_disable_dotenv_from_env in test_cli.py:577 - "}
+{"id": "SYM-01036", "text": "def test_run_cert_path in test_cli.py:585 - "}
+{"id": "SYM-01037", "text": "def test_run_cert_adhoc in test_cli.py:603 - "}
+{"id": "SYM-01038", "text": "def test_run_cert_import in test_cli.py:620 - "}
+{"id": "SYM-01039", "text": "def test_run_cert_no_ssl in test_cli.py:642 - "}
+{"id": "SYM-01040", "text": "def test_cli_blueprints in test_cli.py:649 - Test blueprint commands register correctly to the application"}
+{"id": "SYM-01041", "text": "def test_cli_empty in test_cli.py:692 - If a Blueprint's CLI group is empty, do not register it."}
+{"id": "SYM-01042", "text": "def test_run_exclude_patterns in test_cli.py:701 - "}
+{"id": "SYM-01043", "text": "class Module in test_cli.py:48 - "}
+{"id": "SYM-01044", "text": "class Module in test_cli.py:53 - "}
+{"id": "SYM-01045", "text": "class Module in test_cli.py:58 - "}
+{"id": "SYM-01046", "text": "class Module in test_cli.py:63 - "}
+{"id": "SYM-01047", "text": "class Module in test_cli.py:72 - "}
+{"id": "SYM-01048", "text": "class Module in test_cli.py:81 - "}
+{"id": "SYM-01049", "text": "class Module in test_cli.py:90 - "}
+{"id": "SYM-01050", "text": "class Module in test_cli.py:99 - "}

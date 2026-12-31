@@ -1,0 +1,22 @@
+{
+  "property_schema_suite": {
+    "hypothesis_examples": 220,
+    "total_hallucination_checks": 660,
+    "hallucinations_caught": 660,
+    "schema_catch_rate": 1.0,
+    "valid_identifiers_accepted": 220,
+    "levenshtein_suggestions_provided": 660,
+    "declared_local_checks": 220,
+    "declared_local_false_flags": 0,
+    "false_misses": [],
+    "elapsed_ms": 868.66
+  },
+  "metamorphic_invariance_suite": {
+    "total_transforms": 120,
+    "invariant_blocks": 120,
+    "metamorphic_invariance_rate": 1.0,
+    "violations": [],
+    "latency_p95_ms": 53.777
+  },
+  "gates_passed": true
+}

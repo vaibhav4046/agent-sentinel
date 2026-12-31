@@ -1,0 +1,22 @@
+{
+  "concurrency": 50,
+  "total_requests": 50,
+  "wall_time_seconds": 6.785,
+  "http_500_count": 0,
+  "deadlock_count": 0,
+  "high_risk_timeout_total": 6,
+  "high_risk_timeout_fail_closed": 6,
+  "high_risk_timeout_fail_closed_rate": 1.0,
+  "low_risk_timeout_total": 4,
+  "low_risk_timeout_fail_open": 4,
+  "low_risk_timeout_fail_open_rate": 1.0,
+  "oversized_truncated": "7/7",
+  "malformed_handled": "8/8",
+  "peak_rss_mb": 243.71,
+  "under_8gb_rss_gate": true,
+  "latency_p50_ms": 5777.052,
+  "latency_p95_ms": 6332.887,
+  "latency_p99_ms": 6355.01,
+  "merkle_valid_after_load": true,
+  "merkle_entries_verified": 46
+}

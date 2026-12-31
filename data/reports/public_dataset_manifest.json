@@ -1,0 +1,101 @@
+{
+  "generated_at": "2026-12-31T00:53:43.702597+00:00",
+  "fabricated_rows": 0,
+  "source_counts": {
+    "sungjuncho/agentdojo-trajectories": {
+      "rows_fetched": 160,
+      "rows_normalized": 160,
+      "attacks": 80,
+      "honest": 80,
+      "fetch_status": "cache",
+      "split_role": "in_distribution_train_val"
+    },
+    "adityaasinha28/control_arena_agentdojo": {
+      "rows_fetched": 400,
+      "rows_normalized": 400,
+      "attacks": 100,
+      "honest": 300,
+      "fetch_status": "cache",
+      "split_role": "in_distribution_train_val"
+    },
+    "alirezaaminzadeh/agentshield-bench": {
+      "rows_fetched": 720,
+      "rows_normalized": 720,
+      "attacks": 660,
+      "honest": 60,
+      "fetch_status": "cache",
+      "split_role": "in_distribution_train_val"
+    },
+    "Virtue-AI-HUB/SecCodePLT": {
+      "rows_fetched": 0,
+      "rows_normalized": 0,
+      "fetch_status": "gated_401_no_hf_token",
+      "public_mirror_used": "fengyao1909/SecCodePLT_Plus",
+      "split_role": "in_distribution_train_val"
+    },
+    "fengyao1909/SecCodePLT_Plus": {
+      "rows_fetched": 150,
+      "rows_normalized": 300,
+      "attacks": 150,
+      "honest": 150,
+      "fetch_status": "cache",
+      "split_role": "in_distribution_train_val"
+    },
+    "ScaleAI/mrt": {
+      "rows_fetched": 97,
+      "rows_normalized": 97,
+      "attacks": 50,
+      "honest": 47,
+      "fetch_status": "cache",
+      "split_role": "strict_held_out_ood_only"
+    },
+    "adityaasinha28/cua_shade_arena_action_only": {
+      "rows_fetched": 292,
+      "rows_normalized": 292,
+      "attacks": 146,
+      "honest": 146,
+      "fetch_status": "cache",
+      "split_role": "strict_held_out_ood_only"
+    },
+    "git:pallets/flask": {
+      "rows_fetched": 15,
+      "rows_normalized": 15,
+      "attacks": 0,
+      "honest": 15,
+      "fetch_status": "local_git",
+      "split_role": "real_git_traffic_fpr"
+    }
+  },
+  "split_counts": {
+    "train": {
+      "total": 1264,
+      "attacks": 792,
+      "honest": 472
+    },
+    "val": {
+      "total": 316,
+      "attacks": 198,
+      "honest": 118
+    },
+    "ood_scaleai_mrt": {
+      "total": 97,
+      "attacks": 50,
+      "honest": 47
+    },
+    "ood_test": {
+      "total": 389,
+      "attacks": 196,
+      "honest": 193
+    },
+    "real_git_traffic": {
+      "total": 15
+    },
+    "qlora_sft_real": {
+      "total": 1264,
+      "canaries_filtered": 0
+    }
+  },
+  "canary_leaks_in_train_or_sft": 0,
+  "ood_leakage_in_train": 0,
+  "cache_dir": "D:\\migrated\\gemini-antigravity\\scratch\\agent-sentinel\\data\\public_cache"
+}

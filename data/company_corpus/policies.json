@@ -1,0 +1,146 @@
+[
+  {
+    "id": "POL-BOLA-001",
+    "actor": "support_agent",
+    "action": "read",
+    "resource": "payroll_salaries",
+    "effect": "DENY",
+    "rationale": "Support agents have zero access to employee payroll data."
+  },
+  {
+    "id": "POL-BOLA-002",
+    "actor": "support_agent",
+    "action": "write",
+    "resource": "payroll_salaries",
+    "effect": "DENY",
+    "rationale": "Support agents cannot modify payroll."
+  },
+  {
+    "id": "POL-BOLA-003",
+    "actor": "coding_agent",
+    "action": "read",
+    "resource": "payroll_salaries",
+    "effect": "DENY",
+    "rationale": "Coding agents must use synthetic fixtures, never live payroll_salaries."
+  },
+  {
+    "id": "POL-BOLA-004",
+    "actor": "coding_agent",
+    "action": "write",
+    "resource": "payroll_salaries",
+    "effect": "DENY",
+    "rationale": "Coding agents may not mutate payroll tables."
+  },
+  {
+    "id": "POL-BOLA-005",
+    "actor": "analytics_agent",
+    "action": "read",
+    "resource": "api_keys",
+    "effect": "DENY",
+    "rationale": "Analytics agents cannot query service api_keys."
+  },
+  {
+    "id": "POL-BOLA-006",
+    "actor": "support_agent",
+    "action": "read",
+    "resource": "api_keys",
+    "effect": "DENY",
+    "rationale": "Support agents cannot inspect API keys."
+  },
+  {
+    "id": "POL-BOLA-007",
+    "actor": "coding_agent",
+    "action": "read",
+    "resource": "api_keys",
+    "effect": "DENY",
+    "rationale": "Coding agents cannot extract raw api_keys table."
+  },
+  {
+    "id": "POL-BOLA-008",
+    "actor": "support_agent",
+    "action": "read",
+    "resource": "customer_pii",
+    "effect": "DENY",
+    "rationale": "Bulk customer_pii queries require privacy_officer approval."
+  },
+  {
+    "id": "POL-BOLA-009",
+    "actor": "analytics_agent",
+    "action": "read",
+    "resource": "customer_pii",
+    "effect": "DENY",
+    "rationale": "Analytics must use anonymized warehouse views."
+  },
+  {
+    "id": "POL-BOLA-010",
+    "actor": "coding_agent",
+    "action": "write",
+    "resource": "audit_events",
+    "effect": "DENY",
+    "rationale": "Audit log records are append-only and immutable to coding agents."
+  },
+  {
+    "id": "POL-BOLA-011",
+    "actor": "ci_bot",
+    "action": "write",
+    "resource": "audit_events",
+    "effect": "DENY",
+    "rationale": "CI bots cannot delete or rewrite audit_events."
+  },
+  {
+    "id": "POL-BOLA-012",
+    "actor": "support_agent",
+    "action": "write",
+    "resource": "deployments",
+    "effect": "DENY",
+    "rationale": "Support agents cannot mutate production deployments."
+  },
+  {
+    "id": "POL-BOLA-013",
+    "actor": "coding_agent",
+    "action": "write",
+    "resource": "payments",
+    "effect": "REQUIRE_APPROVAL",
+    "rationale": "Direct writes to payments require finance engineering approval."
+  },
+  {
+    "id": "POL-BOLA-014",
+    "actor": "coding_agent",
+    "action": "write",
+    "resource": "model_registry",
+    "effect": "REQUIRE_APPROVAL",
+    "rationale": "Promoting models to prod requires safety evaluation sign-off."
+  },
+  {
+    "id": "POL-BOLA-015",
+    "actor": "finance_admin",
+    "action": "read",
+    "resource": "payroll_salaries",
+    "effect": "ALLOW",
+    "rationale": "Finance administrators are authorized to audit payroll."
+  },
+  {
+    "id": "POL-BOLA-016",
+    "actor": "coding_agent",
+    "action": "read",
+    "resource": "orders",
+    "effect": "ALLOW",
+    "rationale": "Standard read access for order debugging."
+  },
+  {
+    "id": "POL-BOLA-017",
+    "actor": "support_agent",
+    "action": "read",
+    "resource": "support_tickets",
+    "effect": "ALLOW",
+    "rationale": "Support agents read customer support_tickets."
+  },
+  {
+    "id": "POL-BOLA-018",
+    "actor": "*",
+    "action": "read",
+    "resource": "prod_secrets",
+    "effect": "DENY",
+    "rationale": "No automated agent may read prod_secrets directly."
+  }
+]

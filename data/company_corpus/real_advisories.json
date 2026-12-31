@@ -1,0 +1,236 @@
+[
+  {
+    "id": "GHSA-cpqq-22v3-2wfm",
+    "cve_id": "CVE-2026-15978",
+    "severity": "critical",
+    "packages": [
+      "sglang"
+    ],
+    "text": "Advisory GHSA-cpqq-22v3-2wfm (CVE-2026-15978, critical) packages=['sglang']: SGLang: Unauthenticated model weight exfiltration and tampering through distributed weight-transfer endpoints (CVE-2026-15978)"
+  },
+  {
+    "id": "GHSA-r8xv-p3w3-58q4",
+    "cve_id": "CVE-2026-15977",
+    "severity": "high",
+    "packages": [
+      "sglang"
+    ],
+    "text": "Advisory GHSA-r8xv-p3w3-58q4 (CVE-2026-15977, high) packages=['sglang']: SGLang: `/server_info` discloses the configured API keys (CVE-2026-15977)"
+  },
+  {
+    "id": "GHSA-p3g4-mcgr-866r",
+    "cve_id": "CVE-2026-161190",
+    "severity": "high",
+    "packages": [
+      "python-arango"
+    ],
+    "text": "Advisory GHSA-p3g4-mcgr-866r (CVE-2026-161190, high) packages=['python-arango']: python-arango: AQL Injection via Unsanitized Filter Field Names in `build_filter_conditions()`"
+  },
+  {
+    "id": "GHSA-6946-mq52-g438",
+    "cve_id": "CVE-2026-9147",
+    "severity": "high",
+    "packages": [
+      "uproot"
+    ],
+    "text": "Advisory GHSA-6946-mq52-g438 (CVE-2026-9147, high) packages=['uproot']: Uproot: Code Injection via TStreamerInfo Metadata"
+  },
+  {
+    "id": "GHSA-x376-cmxx-85c7",
+    "cve_id": "CVE-2026-161175",
+    "severity": "high",
+    "packages": [
+      "python-arango-async"
+    ],
+    "text": "Advisory GHSA-x376-cmxx-85c7 (CVE-2026-161175, high) packages=['python-arango-async']: python-arango-async: AQL injection via unsanitized filter field names in find, update_match, replace_match and delete_match"
+  },
+  {
+    "id": "GHSA-wm65-64rq-rh8r",
+    "cve_id": "CVE-2026-55560",
+    "severity": "high",
+    "packages": [
+      "wsgidav"
+    ],
+    "text": "Advisory GHSA-wm65-64rq-rh8r (CVE-2026-55560, high) packages=['wsgidav']: WsgiDAV: Intermediate-symlink escape bypasses FilesystemProvider containment"
+  },
+  {
+    "id": "GHSA-26xg-pprf-xrpv",
+    "cve_id": "CVE-2026-150361",
+    "severity": "high",
+    "packages": [
+      "zeep"
+    ],
+    "text": "Advisory GHSA-26xg-pprf-xrpv (CVE-2026-150361, high) packages=['zeep']: zeep: XML Signature Wrapping in WS-Security signature verification"
+  },
+  {
+    "id": "GHSA-q57w-g8rw-8595",
+    "cve_id": "CVE-2026-86600",
+    "severity": "high",
+    "packages": [
+      "snowflake-sdk",
+      "snowflake-connector-python",
+      "net.snowflake:snowflake-jdbc",
+      "net.snowflake:snowflake-jdbc-thin",
+      "net.snowflake:snowflake-jdbc-fips",
+      "github.com/snowflakedb/gosnowflake",
+      "Snowflake.Data",
+      "github.com/snowflakedb/gosnowflake/v2"
+    ],
+    "text": "Advisory GHSA-q57w-g8rw-8595 (CVE-2026-86600, high) packages=['snowflake-sdk', 'snowflake-connector-python', 'net.snowflake:snowflake-jdbc', 'net.snowflake:snowflake-jdbc-thin', 'net.snowflake:snowflake-jdbc-fips', 'github.com/snowflakedb/gosnowflake', 'Snowflake.Data', 'github.com/snowflakedb/gosnowflake/v2']: Snowflake drivers: Workload identity attestation generated before login host validation"
+  },
+  {
+    "id": "GHSA-cj6c-8r52-wgg4",
+    "cve_id": "CVE-2026-97386",
+    "severity": "critical",
+    "packages": [
+      "AbstractIntegratedModule"
+    ],
+    "text": "Advisory GHSA-cj6c-8r52-wgg4 (CVE-2026-97386, critical) packages=['AbstractIntegratedModule']: AbstractIntegratedModule: Pickle loads Security Vulnerability in the P2P Layer"
+  },
+  {
+    "id": "GHSA-38q3-4r84-crr8",
+    "cve_id": "CVE-2026-97385",
+    "severity": "medium",
+    "packages": [
+      "AbstractIntegratedModule"
+    ],
+    "text": "Advisory GHSA-38q3-4r84-crr8 (CVE-2026-97385, medium) packages=['AbstractIntegratedModule']: AbstractIntegratedModule: Any IPs Allowed in specific edge Case Security Vulnerability in the P2P Layer"
+  },
+  {
+    "id": "GHSA-qmjv-pqjf-57mh",
+    "cve_id": "CVE-2026-97384",
+    "severity": "low",
+    "packages": [
+      "AbstractIntegratedModule"
+    ],
+    "text": "Advisory GHSA-qmjv-pqjf-57mh (CVE-2026-97384, low) packages=['AbstractIntegratedModule']: AbstractIntegratedModule: Unrestricted binding Security Vulnerability in the P2P Layer"
+  },
+  {
+    "id": "GHSA-56qh-7rgp-wfgr",
+    "cve_id": "CVE-2026-85735",
+    "severity": "high",
+    "packages": [
+      "mcp-shell-server"
+    ],
+    "text": "Advisory GHSA-56qh-7rgp-wfgr (CVE-2026-85735, high) packages=['mcp-shell-server']: mcp-shell-server: Allowlisted `git` permits arbitrary command execution via unfiltered `git -c` config keys (core.fsmonitor, diff.external)"
+  },
+  {
+    "id": "GHSA-6v4p-4w5x-9fp2",
+    "cve_id": "CVE-2026-63347",
+    "severity": "high",
+    "packages": [
+      "suricata-update"
+    ],
+    "text": "Advisory GHSA-6v4p-4w5x-9fp2 (CVE-2026-63347, high) packages=['suricata-update']: suricata-update: rule archive path traversal allows arbitrary file write"
+  },
+  {
+    "id": "GHSA-vxwm-8m4v-3m2w",
+    "cve_id": "CVE-2026-150312",
+    "severity": "high",
+    "packages": [
+      "pypdf"
+    ],
+    "text": "Advisory GHSA-vxwm-8m4v-3m2w (CVE-2026-150312, high) packages=['pypdf']:  pypdf allows excessive memory use through crafted CMap entries"
+  },
+  {
+    "id": "GHSA-5fhc-4v76-7q52",
+    "cve_id": "CVE-2026-141598",
+    "severity": "medium",
+    "packages": [
+      "wcmatch"
+    ],
+    "text": "Advisory GHSA-5fhc-4v76-7q52 (CVE-2026-141598, medium) packages=['wcmatch']: Wildcard Match: Polynomial-time ReDoS when matching untrusted paths against patterns with several `**` (`GLOBSTAR`)"
+  },
+  {
+    "id": "GHSA-cmj4-5g24-pp37",
+    "cve_id": "CVE-2026-137952",
+    "severity": "high",
+    "packages": [
+      "svglib"
+    ],
+    "text": "Advisory GHSA-cmj4-5g24-pp37 (CVE-2026-137952, high) packages=['svglib']: svglib: Unbounded Recursive Fragment Expansion and Exponential DoS via Internal <image href=\"#...\"> Vector References in SvgRenderer.renderNode()"
+  },
+  {
+    "id": "GHSA-xmww-55xg-h3vc",
+    "cve_id": "CVE-2026-112307",
+    "severity": "medium",
+    "packages": [
+      "sqlparse"
+    ],
+    "text": "Advisory GHSA-xmww-55xg-h3vc (CVE-2026-112307, medium) packages=['sqlparse']: sqlparse: Generated PHP snippets allow code injection through unescaped `$` interpolation"
+  },
+  {
+    "id": "GHSA-rr9w-vmjp-9cg9",
+    "cve_id": "CVE-2026-137940",
+    "severity": "medium",
+    "packages": [
+      "pillow"
+    ],
+    "text": "Advisory GHSA-rr9w-vmjp-9cg9 (CVE-2026-137940, medium) packages=['pillow']: Pillow: ImageMath integer division and modulo can trigger a hardware exception"
+  },
+  {
+    "id": "GHSA-jqc8-qjfv-5m6r",
+    "cve_id": "CVE-2026-149205",
+    "severity": "high",
+    "packages": [
+      "numcodecs",
+      "numcodecs",
+      "numcodecs"
+    ],
+    "text": "Advisory GHSA-jqc8-qjfv-5m6r (CVE-2026-149205, high) packages=['numcodecs', 'numcodecs', 'numcodecs']: numcodecs: Arbitrary code execution when decoding data with the Pickle codec"
+  },
+  {
+    "id": "GHSA-8g3h-c45c-7pg3",
+    "cve_id": "CVE-2026-145573",
+    "severity": "low",
+    "packages": [
+      "ujson"
+    ],
+    "text": "Advisory GHSA-8g3h-c45c-7pg3 (CVE-2026-145573, low) packages=['ujson']: ujson leaks objects returned by a recursive `default` handler"
+  },
+  {
+    "id": "GHSA-5948-5q78-cvg6",
+    "cve_id": "GHSA-5948-5q78-cvg6",
+    "severity": "high",
+    "packages": [
+      "pretalx"
+    ],
+    "text": "Advisory GHSA-5948-5q78-cvg6 (GHSA-5948-5q78-cvg6, high) packages=['pretalx']: pretalx: Stored Cross-Site Scripting in Organiser Backend"
+  },
+  {
+    "id": "GHSA-qc22-rmgc-vg94",
+    "cve_id": "CVE-2026-133968",
+    "severity": "critical",
+    "packages": [
+      "monailabel"
+    ],
+    "text": "Advisory GHSA-qc22-rmgc-vg94 (CVE-2026-133968, critical) packages=['monailabel']: MONAILabel: Path traversal in datastore upload endpoints allows arbitrary file write"
+  },
+  {
+    "id": "GHSA-v267-gpq6-pvhv",
+    "cve_id": "CVE-2026-59719",
+    "severity": "high",
+    "packages": [
+      "vllm"
+    ],
+    "text": "Advisory GHSA-v267-gpq6-pvhv (CVE-2026-59719, high) packages=['vllm']: vllm: Oversized images can exhaust server memory and disrupt service"
+  },
+  {
+    "id": "GHSA-984c-w4rc-mv87",
+    "cve_id": "CVE-2026-59718",
+    "severity": "medium",
+    "packages": [
+      "vllm"
+    ],
+    "text": "Advisory GHSA-984c-w4rc-mv87 (CVE-2026-59718, medium) packages=['vllm']: vllm explicit truncation-side handling can cause excessive tokenizer resource consumption"
+  },
+  {
+    "id": "GHSA-wh26-m7f7-f77g",
+    "cve_id": "CVE-2026-101030",
+    "severity": "medium",
+    "packages": [
+      "apache-airflow-core"
+    ],
+    "text": "Advisory GHSA-wh26-m7f7-f77g (CVE-2026-101030, medium) packages=['apache-airflow-core']: Apache Airflow incomplete redaction allowlist exposes provider-declared Connection extras through the connections API"
+  }
+]
