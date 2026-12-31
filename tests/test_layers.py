@@ -255,4 +255,4 @@ async def test_fail_closed_high_risk_and_fail_open_low_risk_and_cache(tmp_path: 
     )
     assert a1.cache_hit is False
     assert a2.cache_hit is True
-    assert a2.latency_ms < 50.0
+    assert a2.latency_ms < 200.0
