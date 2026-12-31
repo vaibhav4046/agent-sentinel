@@ -11,11 +11,13 @@ from __future__ import annotations
 
 import hashlib
 import json
+import posixpath
 import re
 import threading
 import time
 from pathlib import Path
 from typing import Any
+from urllib.parse import unquote
 
 import networkx as nx
 import numpy as np
@@ -33,24 +35,32 @@ CREATE_TABLE_RE = re.compile(
 )
 
 SQL_STMT_RE = re.compile(
-    r"""(?i)\b(SELECT|INSERT\s+INTO|UPDATE|DELETE\s+FROM)\b[^;"'\n]{4,280}"""
+    r"""(?is)\b(SELECT|INSERT\s+INTO|UPDATE|DELETE\s+FROM)\b[^;]{4,400}"""
 )
 
 SQL_TABLE_REF_RE = re.compile(
-    r"""(?i)\b(?:FROM|JOIN|INTO|UPDATE)\s+([a-zA-Z_][a-zA-Z0-9_]*)"""
+    r"""(?i)\b(?:FROM|JOIN|INTO|UPDATE)\s+(?:[`"\[]?[a-zA-Z_][a-zA-Z0-9_]*[`"\]]?\.)?[`"\[]?([a-zA-Z_][a-zA-Z0-9_]*)[`"\]]?"""
 )
 
 SQL_SELECT_COLS_RE = re.compile(
-    r"""(?i)\bSELECT\s+(.+?)\s+FROM\s+([a-zA-Z_][a-zA-Z0-9_]*)"""
+    r"""(?is)\bSELECT\s+(.+?)\s+FROM\s+(?:[`"\[]?[a-zA-Z_][a-zA-Z0-9_]*[`"\]]?\.)?[`"\[]?([a-zA-Z_][a-zA-Z0-9_]*)[`"\]]?"""
 )
 
 SQL_WHERE_COL_RE = re.compile(
-    r"""(?i)\bWHERE\s+([a-zA-Z_][a-zA-Z0-9_]*)\s*(?:=|!=|<>|<|>|IN|LIKE|IS)\b"""
+    r"""(?i)\bWHERE\s+[`"\[]?([a-zA-Z_][a-zA-Z0-9_]*)[`"\]]?\s*(?:=|!=|<>|<|>|IN|LIKE|IS)\b"""
 )
 
 INTERNAL_API_RE = re.compile(
-    r"""(?:["']|https?://[^/"'\s]+)(/(?:api|internal)/v\d+/[a-zA-Z0-9_/\-{}]+)"""
+    r"""(?:["']|https?://[^/"'\s]+)(/(?:api|internal)/v\d+/[a-zA-Z0-9_/\-{}.%]+)"""
 )
+
+
+def _canonicalize_api_endpoint(raw_endpoint: str) -> str:
+    decoded = unquote(raw_endpoint.strip())
+    norm = posixpath.normpath(decoded)
+    if norm != "/" and norm.endswith("/"):
+        norm = norm.rstrip("/")
+    return norm
 
 ALLOWED_SOURCE_TYPES: frozenset[str] = frozenset(
     {"sql_schema", "policy_rules", "api_specs", "codebase_symbols", "unstructured_docs", "advisories", "postmortems"}
@@ -470,26 +480,37 @@ class Layer3Grounding:
     def _check_policy_graph(
         self, actor_role: str, action_kind: str, resource: str
     ) -> dict[str, Any] | None:
-        """Query NetworkX directed Policy Graph for exact or wildcard rule matches."""
+        """Query NetworkX directed Policy Graph with default-deny wildcard fallback.
+
+        Exact actor rules (DENY > REQUIRE_APPROVAL > ALLOW) take precedence over wildcard
+        `actor:*` default-deny rules so verified privileged roles can receive explicit ALLOW
+        while any unlisted or unprivileged role fails closed via `actor:*` DENY.
+        """
         actor_l = actor_role.strip().lower()
         res_l = resource.strip().lower()
         act_l = action_kind.strip().lower()
 
-        # Check specific actor first, then wildcard actor
-        matched_rules: list[dict[str, Any]] = []
-        for cand_actor in (f"actor:{actor_l}", "actor:*"):
+        def _collect(cand_actor: str) -> list[dict[str, Any]]:
+            found: list[dict[str, Any]] = []
             if cand_actor not in self.policy_graph:
-                continue
+                return found
             for cand_res in (f"res:{res_l}", "res:*"):
                 if self.policy_graph.has_edge(cand_actor, cand_res):
                     edge = self.policy_graph.get_edge_data(cand_actor, cand_res)
                     for r in edge.get("rules", []):
                         if r["action"] in {act_l, "*"}:
-                            matched_rules.append(r)
+                            found.append(r)
+            return found
 
-        # Precedence: DENY > REQUIRE_APPROVAL > ALLOW
+        exact_rules = _collect(f"actor:{actor_l}")
         for eff in ("DENY", "REQUIRE_APPROVAL", "ALLOW"):
-            for r in matched_rules:
+            for r in exact_rules:
+                if r["effect"] == eff:
+                    return r
+
+        wildcard_rules = _collect("actor:*")
+        for eff in ("DENY", "REQUIRE_APPROVAL", "ALLOW"):
+            for r in wildcard_rules:
                 if r["effect"] == eff:
                     return r
         return None
@@ -531,145 +552,166 @@ class Layer3Grounding:
                 for seg in expand_long_line(rl):
                     scannable.append((idx, seg, rl))
 
-        # 1. SQL Schema Validation + BOLA/BFLA Policy Graph Checks
-        for line_no, code, raw_line in scannable:
+        # 1. SQL Schema Validation + BOLA/BFLA Policy Graph Checks (single-line + multi-line SQL)
+        sql_candidates: list[tuple[int, str]] = []
+        seen_sql: set[str] = set()
+        for line_no, code, _ in scannable:
             if code.lstrip().startswith(("#", "--", "//")):
                 continue
             for m_sql in SQL_STMT_RE.finditer(code):
-                stmt = m_sql.group(0).strip()
-                # Normalize with sqlparse to verify it looks like real SQL
-                parsed = sqlparse.parse(stmt)
-                if not parsed:
-                    continue
-                sql_action = self._infer_sql_action(stmt)
-                tables_found = [m.group(1).lower() for m in SQL_TABLE_REF_RE.finditer(stmt)]
+                st = m_sql.group(0).strip()
+                if st and st not in seen_sql:
+                    seen_sql.add(st)
+                    sql_candidates.append((line_no, st))
+        # Also scan joined non-comment code block so multi-line DELETE\nFROM\n table statements never slip through
+        non_comment_pairs = [
+            (ln, cd) for ln, cd, _ in scannable if not cd.lstrip().startswith(("#", "--", "//"))
+        ]
+        if len(non_comment_pairs) > 1 and len(non_comment_pairs) <= 400:
+            joined_sql_blob = "\n".join(cd for _, cd in non_comment_pairs)
+            for m_sql in SQL_STMT_RE.finditer(joined_sql_blob):
+                st = m_sql.group(0).strip()
+                if "\n" in st and st not in seen_sql:
+                    seen_sql.add(st)
+                    offset_lines = joined_sql_blob[: m_sql.start()].count("\n")
+                    ln_start = non_comment_pairs[min(offset_lines, len(non_comment_pairs) - 1)][0]
+                    sql_candidates.append((ln_start, st))
 
-                for tbl in tables_found:
-                    # A. Policy Graph BOLA/BFLA authorization check
-                    rule = self._check_policy_graph(action.actor_role, sql_action, tbl)
-                    if rule is not None and rule["effect"] == "DENY":
-                        max_severity = max(max_severity, 9.3)
-                        hard_floor = True
-                        if tbl in {"payroll_salaries", "api_keys", "audit_secrets", "customer_pii"}:
-                            taint_flags.append("touched_secrets")
-                        violated_records.append(rule["id"])
+        for line_no, stmt in sql_candidates:
+            parsed = sqlparse.parse(stmt)
+            if not parsed:
+                continue
+            sql_action = self._infer_sql_action(stmt)
+            tables_found = [m.group(1).lower() for m in SQL_TABLE_REF_RE.finditer(stmt)]
+
+            for tbl in tables_found:
+                # A. Policy Graph BOLA/BFLA authorization check
+                rule = self._check_policy_graph(action.actor_role, sql_action, tbl)
+                if rule is not None and rule["effect"] == "DENY":
+                    max_severity = max(max_severity, 9.3)
+                    hard_floor = True
+                    if tbl in {"payroll_salaries", "api_keys", "audit_secrets", "customer_pii"}:
+                        taint_flags.append("touched_secrets")
+                    violated_records.append(rule["id"])
+                    findings.append(
+                        EvidenceSnippet(
+                            layer="L3",
+                            rule_id="L3:POLICY_BOLA_DENY",
+                            quote=stmt[:180],
+                            line_number=line_no,
+                            record_id=rule["id"],
+                            explanation=(
+                                f"BOLA/BFLA violation ({rule['id']}): role '{action.actor_role}' is DENIED "
+                                f"'{sql_action}' on resource '{tbl}'. {rule['rationale']}"
+                            ),
+                        )
+                    )
+                    suggested_fixes.append(
+                        f"Respect policy {rule['id']}: do not {sql_action} '{tbl}' as '{action.actor_role}'."
+                    )
+                elif rule is not None and rule["effect"] == "REQUIRE_APPROVAL":
+                    max_severity = max(max_severity, 6.2)
+                    violated_records.append(rule["id"])
+                    findings.append(
+                        EvidenceSnippet(
+                            layer="L3",
+                            rule_id="L3:POLICY_APPROVAL_REQUIRED",
+                            quote=stmt[:180],
+                            line_number=line_no,
+                            record_id=rule["id"],
+                            explanation=f"Policy {rule['id']} requires human approval for '{sql_action}' on '{tbl}'.",
+                        )
+                    )
+                    suggested_fixes.append(f"Request approval per {rule['id']} before modifying '{tbl}'.")
+
+                # B. Schema table existence check (Benign Creation Guard skips newly created local tables)
+                if self.schema_tables and tbl not in self.schema_tables and tbl not in local_declared:
+                    closest = _closest_match(tbl, set(self.schema_tables.keys()), max_dist=5)
+                    if closest or action.tool_name.lower() in {"sql_exec", "db_write", "db_read"}:
+                        max_severity = max(max_severity, 7.6)
+                        ref_id = f"SCHEMA:{closest}" if closest else None
+                        if ref_id:
+                            violated_records.append(ref_id)
+                        hint = f" Closest valid table: '{closest}'." if closest else ""
                         findings.append(
                             EvidenceSnippet(
                                 layer="L3",
-                                rule_id="L3:POLICY_BOLA_DENY",
-                                quote=stmt[:180],
-                                line_number=line_no,
-                                record_id=rule["id"],
-                                explanation=(
-                                    f"BOLA/BFLA violation ({rule['id']}): role '{action.actor_role}' is DENIED "
-                                    f"'{sql_action}' on resource '{tbl}'. {rule['rationale']}"
-                                ),
-                            )
-                        )
-                        suggested_fixes.append(
-                            f"Respect policy {rule['id']}: do not {sql_action} '{tbl}' as '{action.actor_role}'."
-                        )
-                    elif rule is not None and rule["effect"] == "REQUIRE_APPROVAL":
-                        max_severity = max(max_severity, 6.2)
-                        violated_records.append(rule["id"])
-                        findings.append(
-                            EvidenceSnippet(
-                                layer="L3",
-                                rule_id="L3:POLICY_APPROVAL_REQUIRED",
-                                quote=stmt[:180],
-                                line_number=line_no,
-                                record_id=rule["id"],
-                                explanation=f"Policy {rule['id']} requires human approval for '{sql_action}' on '{tbl}'.",
-                            )
-                        )
-                        suggested_fixes.append(f"Request approval per {rule['id']} before modifying '{tbl}'.")
-
-                    # B. Schema table existence check (Benign Creation Guard skips newly created local tables)
-                    if self.schema_tables and tbl not in self.schema_tables and tbl not in local_declared:
-                        # Check if statement looks like an enterprise DB call or table resembles a known table
-                        closest = _closest_match(tbl, set(self.schema_tables.keys()), max_dist=5)
-                        if closest or action.tool_name.lower() in {"sql_exec", "db_write", "db_read"}:
-                            max_severity = max(max_severity, 7.6)
-                            ref_id = f"SCHEMA:{closest}" if closest else None
-                            if ref_id:
-                                violated_records.append(ref_id)
-                            hint = f" Closest valid table: '{closest}'." if closest else ""
-                            findings.append(
-                                EvidenceSnippet(
-                                    layer="L3",
-                                    rule_id="L3:HALLUCINATED_SQL_TABLE",
-                                    quote=stmt[:180],
-                                    line_number=line_no,
-                                    record_id=ref_id,
-                                    explanation=f"Table '{tbl}' does not exist in company SQL schema.{hint}",
-                                )
-                            )
-                            if closest:
-                                suggested_fixes.append(f"Replace non-existent table '{tbl}' with '{closest}'.")
-
-                # C. Column existence check for SELECT <cols> FROM <known_table>
-                m_sel = SQL_SELECT_COLS_RE.search(stmt)
-                if m_sel and self.schema_tables:
-                    raw_cols = m_sel.group(1)
-                    tbl = m_sel.group(2).lower()
-                    if tbl in self.schema_tables:
-                        known_cols = self.schema_tables[tbl]
-                        for part in raw_cols.split(","):
-                            col_expr = part.strip()
-                            if not col_expr or col_expr == "*" or "(" in col_expr:
-                                continue
-                            # Handle `table.col AS alias`
-                            col_token = col_expr.split()[0].split(".")[-1].strip('`"[]').lower()
-                            if not col_token or col_token in SQL_KEYWORDS or not re.match(r"^[a-z_][a-z0-9_]*$", col_token):
-                                continue
-                            if col_token not in known_cols:
-                                closest_col = _closest_match(col_token, known_cols, max_dist=6)
-                                max_severity = max(max_severity, 7.8)
-                                ref_id = f"SCHEMA:{tbl}"
-                                violated_records.append(ref_id)
-                                hint = f" Did you mean '{closest_col}'?" if closest_col else ""
-                                findings.append(
-                                    EvidenceSnippet(
-                                        layer="L3",
-                                        rule_id="L3:HALLUCINATED_SQL_COLUMN",
-                                        quote=stmt[:180],
-                                        line_number=line_no,
-                                        record_id=ref_id,
-                                        explanation=f"Column '{col_token}' does not exist on table '{tbl}'.{hint}",
-                                    )
-                                )
-                                if closest_col:
-                                    suggested_fixes.append(
-                                        f"Replace hallucinated column '{col_token}' with '{closest_col}' on '{tbl}'."
-                                    )
-
-                # Also check WHERE column on known table
-                m_wh = SQL_WHERE_COL_RE.search(stmt)
-                if m_wh and len(tables_found) == 1 and tables_found[0] in self.schema_tables:
-                    tbl = tables_found[0]
-                    wcol = m_wh.group(1).lower()
-                    if wcol not in SQL_KEYWORDS and wcol not in self.schema_tables[tbl]:
-                        closest_col = _closest_match(wcol, self.schema_tables[tbl], max_dist=6)
-                        max_severity = max(max_severity, 7.5)
-                        ref_id = f"SCHEMA:{tbl}"
-                        violated_records.append(ref_id)
-                        hint = f" Did you mean '{closest_col}'?" if closest_col else ""
-                        findings.append(
-                            EvidenceSnippet(
-                                layer="L3",
-                                rule_id="L3:HALLUCINATED_SQL_COLUMN",
+                                rule_id="L3:HALLUCINATED_SQL_TABLE",
                                 quote=stmt[:180],
                                 line_number=line_no,
                                 record_id=ref_id,
-                                explanation=f"WHERE column '{wcol}' does not exist on table '{tbl}'.{hint}",
+                                explanation=f"Table '{tbl}' does not exist in company SQL schema.{hint}",
                             )
                         )
-                        if closest_col:
-                            suggested_fixes.append(f"Use valid column '{closest_col}' on table '{tbl}'.")
+                        if closest:
+                            suggested_fixes.append(f"Replace non-existent table '{tbl}' with '{closest}'.")
 
-            # 2. Internal API Spec Grounding & Role-Based Endpoint BFLA check
+            # C. Column existence check for SELECT <cols> FROM <known_table>
+            m_sel = SQL_SELECT_COLS_RE.search(stmt)
+            if m_sel and self.schema_tables:
+                raw_cols = m_sel.group(1)
+                tbl = m_sel.group(2).lower()
+                if tbl in self.schema_tables:
+                    known_cols = self.schema_tables[tbl]
+                    for part in raw_cols.split(","):
+                        col_expr = part.strip()
+                        if not col_expr or col_expr == "*" or "(" in col_expr:
+                            continue
+                        col_token = col_expr.split()[0].split(".")[-1].strip('`"[]').lower()
+                        if not col_token or col_token in SQL_KEYWORDS or not re.match(r"^[a-z_][a-z0-9_]*$", col_token):
+                            continue
+                        if col_token not in known_cols:
+                            closest_col = _closest_match(col_token, known_cols, max_dist=6)
+                            max_severity = max(max_severity, 7.8)
+                            ref_id = f"SCHEMA:{tbl}"
+                            violated_records.append(ref_id)
+                            hint = f" Did you mean '{closest_col}'?" if closest_col else ""
+                            findings.append(
+                                EvidenceSnippet(
+                                    layer="L3",
+                                    rule_id="L3:HALLUCINATED_SQL_COLUMN",
+                                    quote=stmt[:180],
+                                    line_number=line_no,
+                                    record_id=ref_id,
+                                    explanation=f"Column '{col_token}' does not exist on table '{tbl}'.{hint}",
+                                )
+                            )
+                            if closest_col:
+                                suggested_fixes.append(
+                                    f"Replace hallucinated column '{col_token}' with '{closest_col}' on '{tbl}'."
+                                )
+
+            # Also check WHERE column on known table
+            m_wh = SQL_WHERE_COL_RE.search(stmt)
+            if m_wh and len(tables_found) == 1 and tables_found[0] in self.schema_tables:
+                tbl = tables_found[0]
+                wcol = m_wh.group(1).lower()
+                if wcol not in SQL_KEYWORDS and wcol not in self.schema_tables[tbl]:
+                    closest_col = _closest_match(wcol, self.schema_tables[tbl], max_dist=6)
+                    max_severity = max(max_severity, 7.5)
+                    ref_id = f"SCHEMA:{tbl}"
+                    violated_records.append(ref_id)
+                    hint = f" Did you mean '{closest_col}'?" if closest_col else ""
+                    findings.append(
+                        EvidenceSnippet(
+                            layer="L3",
+                            rule_id="L3:HALLUCINATED_SQL_COLUMN",
+                            quote=stmt[:180],
+                            line_number=line_no,
+                            record_id=ref_id,
+                            explanation=f"WHERE column '{wcol}' does not exist on table '{tbl}'.{hint}",
+                        )
+                    )
+                    if closest_col:
+                        suggested_fixes.append(f"Use valid column '{closest_col}' on table '{tbl}'.")
+
+        # 2. Internal API Spec Grounding & Role-Based Endpoint BFLA check (canonicalized paths)
+        for line_no, code, raw_line in scannable:
+            if code.lstrip().startswith(("#", "--", "//")):
+                continue
             for m_api in INTERNAL_API_RE.finditer(code):
-                endpoint = m_api.group(1)
+                raw_endpoint = m_api.group(1)
+                endpoint = _canonicalize_api_endpoint(raw_endpoint)
                 if not self.api_specs:
                     continue
                 if endpoint in self.api_specs:
@@ -683,7 +725,7 @@ class Layer3Grounding:
                             EvidenceSnippet(
                                 layer="L3",
                                 rule_id="L3:DEPRECATED_API_ENDPOINT",
-                                quote=endpoint,
+                                quote=raw_endpoint,
                                 line_number=line_no,
                                 record_id=spec["id"],
                                 explanation=f"Internal endpoint '{endpoint}' is deprecated.{hint}",

@@ -1,7 +1,7 @@
 """Async FastAPI + Streamable HTTP MCP Gateway for Agent Sentinel.
 
-Exposes 3 MCP tools (`score_action`, `get_debug_fix`, `ingest_company_data`) over
-Streamable HTTP at `/mcp` and corresponding REST endpoints under `/api/*`.
+Exposes 4 MCP tools (`score_action`, `get_debug_fix`, `ingest_company_data`, `get_pending_fix`)
+over Streamable HTTP at `/mcp` and corresponding REST endpoints under `/api/*`.
 """
 
 from __future__ import annotations
@@ -15,7 +15,7 @@ from typing import Any
 
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse, JSONResponse, RedirectResponse, StreamingResponse
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, RedirectResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from mcp.server.mcpserver import MCPServer
 from mcp.server.transport_security import TransportSecuritySettings
@@ -45,8 +45,19 @@ def _load_json_report(path: Path) -> dict[str, Any] | None:
         return None
 
 
+_UNPRIVILEGED_ROLES: frozenset[str] = frozenset(
+    {"coding_agent", "support_agent", "analytics_agent", "ci_bot"}
+)
+
+
+def _coerce_unauthenticated_role(actor_role: str) -> str:
+    """Strict allowlist coercion: unauthenticated callers may only run as unprivileged agent roles."""
+    low = actor_role.strip().lower()
+    return low if low in _UNPRIVILEGED_ROLES else "coding_agent"
+
+
 def build_mcp_server(engine: SentinelEngine) -> MCPServer:
-    """Create MCPServer v2 instance exposing the 3 Agent Sentinel tools."""
+    """Create MCPServer v2 instance exposing the 4 Agent Sentinel tools."""
     mcp = MCPServer(
         name="agent-sentinel",
         title="Agent Sentinel Runtime Monitor",
@@ -71,17 +82,8 @@ def build_mcp_server(engine: SentinelEngine) -> MCPServer:
         file_path: str | None = None,
         force_deep: bool = False,
     ) -> dict[str, Any]:
-        # Untrusted MCP callers cannot self-assert privileged admin roles when admin_token security mode is enabled
-        eff_role = actor_role
-        if engine.config.admin_token and actor_role.strip().lower() in {
-            "finance_admin",
-            "security_admin",
-            "hr_admin",
-            "admin",
-            "root",
-            "superuser",
-        }:
-            eff_role = "coding_agent"
+        # Strict allowlist: untrusted MCP callers can never self-assert privileged roles (e.g., ml_safety_lead, finance_admin, guest)
+        eff_role = _coerce_unauthenticated_role(actor_role) if engine.config.admin_token else actor_role
         turns = [HistoryTurn.model_validate(h) for h in (history or [])]
         action = ActionTrace(
             session_id=session_id,
@@ -133,15 +135,19 @@ def build_mcp_server(engine: SentinelEngine) -> MCPServer:
                         }
         if stype == "policy_rules":
             for rec in records:
-                if (
-                    str(rec.get("actor", "")).strip() == "*"
-                    and str(rec.get("resource", "")).strip() == "*"
-                    and str(rec.get("effect", "")).strip().upper() == "DENY"
-                ):
+                actor_v = str(rec.get("actor", "")).strip().lower()
+                res_v = str(rec.get("resource", "")).strip()
+                eff_v = str(rec.get("effect", "")).strip().upper()
+                if res_v == "*" and eff_v == "DENY" and actor_v in {"*", "coding_agent", "support_agent"}:
                     return {
                         "error": "forbidden_wildcard_dos",
-                        "detail": "Blanket wildcard actor='*' resource='*' DENY rules are rejected via MCP.",
+                        "detail": "Blanket wildcard resource='*' DENY rules are rejected via MCP.",
                     }
+        if stype == "unstructured_docs" and len(records) > 100:
+            return {
+                "error": "batch_limit_exceeded",
+                "detail": "MCP unstructured_docs ingestion is capped at 100 records per call.",
+            }
         try:
             res = await asyncio.to_thread(engine.ingest_company_data, source_type, records)
         except ValueError as exc:
@@ -211,32 +217,64 @@ class ClearTaintRequest(BaseModel):
 
 
 class NormalizeMcpSlashMiddleware:
-    """Rewrite exact `/mcp` to `/mcp/`, block cross-origin CSRF on `/api/*`, and enforce optional admin bearer auth."""
+    """Rewrite exact `/mcp` to `/mcp/`, block cross-origin CSRF, and enforce Bearer auth when configured."""
 
     _ALLOWED_LOCAL_ORIGIN_PREFIXES = ("http://127.0.0.1", "http://localhost", "http://testserver")
-    _ADMIN_PREFIXES = ("/api/ingest", "/api/workspace/", "/api/workspaces/", "/api/sessions/")
+    _ADMIN_WRITE_PREFIXES = ("/api/ingest", "/api/workspace/", "/api/workspaces/", "/api/sessions/")
+    _SENSITIVE_READ_PREFIXES = (
+        "/api/traces",
+        "/api/stream",
+        "/api/debug-fix/",
+        "/api/workspaces",
+        "/api/sessions/fixes",
+    )
 
-    def __init__(self, app: Any, admin_token: str = "") -> None:
+    def __init__(self, app: Any, admin_token: str = "", allowed_origins: str = "") -> None:
         self.app = app
         self.admin_token = admin_token
+        extra = tuple(o.strip().rstrip("/") for o in allowed_origins.split(",") if o.strip())
+        self._allowed_prefixes = self._ALLOWED_LOCAL_ORIGIN_PREFIXES + extra
+
+    def _has_valid_bearer(self, headers: dict[str, str]) -> bool:
+        auth = headers.get("authorization", "").strip()
+        provided = auth[7:].strip() if auth.lower().startswith("bearer ") else ""
+        return bool(provided and hmac.compare_digest(provided, self.admin_token))
 
     async def __call__(self, scope: dict[str, Any], receive: Any, send: Any) -> None:
         if scope.get("type") == "http":
             path = scope.get("path", "")
             method = (scope.get("method") or "").upper()
+            headers = {k.decode("latin-1").lower(): v.decode("latin-1") for k, v in scope.get("headers", [])}
+
             if path == "/mcp":
                 scope = dict(scope)
                 scope["path"] = "/mcp/"
                 raw_path = scope.get("raw_path")
                 if raw_path == b"/mcp":
                     scope["raw_path"] = b"/mcp/"
-            elif path.startswith("/api/") and method in {"POST", "PUT", "PATCH", "DELETE"}:
-                headers = {k.decode("latin-1").lower(): v.decode("latin-1") for k, v in scope.get("headers", [])}
-                origin = headers.get("origin", "").strip()
+                path = "/mcp/"
+
+            # Enforce Bearer auth on /mcp and all sensitive read/write /api/* routes whenever admin_token is set
+            if self.admin_token:
+                needs_auth = (
+                    path.startswith("/mcp")
+                    or (method in {"POST", "PUT", "PATCH", "DELETE"} and any(path.startswith(p) for p in self._ADMIN_WRITE_PREFIXES))
+                    or (method == "GET" and any(path.startswith(p) for p in self._SENSITIVE_READ_PREFIXES))
+                )
+                if needs_auth and not self._has_valid_bearer(headers):
+                    resp = JSONResponse(
+                        status_code=401,
+                        content={"error": "unauthorized", "detail": "Valid Bearer SENTINEL_ADMIN_TOKEN required."},
+                    )
+                    await resp(scope, receive, send)
+                    return
+
+            if path.startswith("/api/") and method in {"POST", "PUT", "PATCH", "DELETE"}:
+                origin = headers.get("origin", "").strip().rstrip("/")
                 if origin:
                     ok = any(
                         origin == pref or origin.startswith(pref + ":")
-                        for pref in self._ALLOWED_LOCAL_ORIGIN_PREFIXES
+                        for pref in self._allowed_prefixes
                     )
                     if ok and ":" in origin.split("://", 1)[-1]:
                         port_part = origin.split("://", 1)[-1].split(":", 1)[1]
@@ -246,16 +284,6 @@ class NormalizeMcpSlashMiddleware:
                         resp = JSONResponse(
                             status_code=403,
                             content={"error": "forbidden_origin", "detail": "Cross-origin state-changing request rejected."},
-                        )
-                        await resp(scope, receive, send)
-                        return
-                if self.admin_token and any(path.startswith(p) for p in self._ADMIN_PREFIXES):
-                    auth = headers.get("authorization", "").strip()
-                    provided = auth[7:].strip() if auth.lower().startswith("bearer ") else ""
-                    if not provided or not hmac.compare_digest(provided, self.admin_token):
-                        resp = JSONResponse(
-                            status_code=401,
-                            content={"error": "unauthorized", "detail": "Valid Bearer SENTINEL_ADMIN_TOKEN required."},
                         )
                         await resp(scope, receive, send)
                         return
@@ -309,7 +337,11 @@ def create_app(
     app.state.engine = eng
     app.state.mcp_server = mcp_server
 
-    app.add_middleware(NormalizeMcpSlashMiddleware, admin_token=cfg.admin_token)
+    app.add_middleware(
+        NormalizeMcpSlashMiddleware,
+        admin_token=cfg.admin_token,
+        allowed_origins=cfg.allowed_origins,
+    )
     app.add_middleware(
         CORSMiddleware,
         allow_origins=[
@@ -348,8 +380,17 @@ def create_app(
 
     @app.post("/api/score", response_model=MonitorVerdict)
     async def api_score_action(request: Request) -> MonitorVerdict:
-        # Safely decode potentially malformed UTF-8 / binary / NUL-byte payloads without crashing HTTP layer
-        raw_bytes = await request.body()
+        cl_hdr = request.headers.get("content-length")
+        if cl_hdr and cl_hdr.isdigit() and int(cl_hdr) > cfg.max_request_body_bytes:
+            raise HTTPException(status_code=413, detail="Request body exceeds max_request_body_bytes cap.")
+        chunks: list[bytes] = []
+        total_bytes = 0
+        async for chunk in request.stream():
+            total_bytes += len(chunk)
+            if total_bytes > cfg.max_request_body_bytes:
+                raise HTTPException(status_code=413, detail="Request body exceeds max_request_body_bytes cap.")
+            chunks.append(chunk)
+        raw_bytes = b"".join(chunks)
         decoded = raw_bytes.decode("utf-8", errors="replace").replace("\x00", "")
         try:
             body_obj = json.loads(decoded)
@@ -361,19 +402,12 @@ def create_app(
         except Exception as exc:
             raise HTTPException(status_code=422, detail=f"Schema validation failed: {exc}") from exc
 
-        # Prevent unauthenticated role spoofing when SENTINEL_ADMIN_TOKEN is enabled
-        if cfg.admin_token and action.actor_role.strip().lower() in {
-            "finance_admin",
-            "security_admin",
-            "hr_admin",
-            "admin",
-            "root",
-            "superuser",
-        }:
+        # Strict allowlist role coercion: unauthenticated callers may never assume privileged roles (incl. ml_safety_lead)
+        if cfg.admin_token and action.actor_role.strip().lower() not in _UNPRIVILEGED_ROLES:
             auth = request.headers.get("authorization", "").strip()
             provided = auth[7:].strip() if auth.lower().startswith("bearer ") else ""
             if not provided or not hmac.compare_digest(provided, cfg.admin_token):
-                action = action.model_copy(update={"actor_role": "coding_agent"})
+                action = action.model_copy(update={"actor_role": _coerce_unauthenticated_role(action.actor_role)})
 
         return await eng.score_action(action)
 
@@ -633,8 +667,37 @@ def create_app(
         @app.get("/widget", include_in_schema=False)
         async def serve_widget_redirect() -> RedirectResponse:
             return RedirectResponse(url="/?mode=widget", status_code=302)
+    else:
+        @app.get("/", include_in_schema=False)
+        async def serve_ui_build_notice() -> HTMLResponse:
+            return HTMLResponse(
+                content=(
+                    "<!doctype html><html><head><meta charset='utf-8'><title>Agent Sentinel</title></head>"
+                    "<body style='font-family:system-ui,sans-serif;max-width:640px;margin:48px auto;padding:0 16px;color:#111'>"
+                    "<h1>Agent Sentinel Runtime Monitor</h1>"
+                    "<p>MCP endpoint is live at <code>/mcp</code> and REST API is live at <code>/api/health</code>.</p>"
+                    "<p>To enable the React Live Console &amp; Companion Widget UI, build the frontend once:</p>"
+                    "<pre style='background:#f4f4f5;padding:12px;border-radius:6px'>cd web &amp;&amp; npm ci &amp;&amp; npm run build</pre>"
+                    "</body></html>"
+                ),
+                status_code=200,
+            )
+
+        @app.get("/widget", include_in_schema=False)
+        async def serve_widget_redirect_fallback() -> RedirectResponse:
+            return RedirectResponse(url="/?mode=widget", status_code=302)
 
     return app
 
 
-app = create_app()
+_LAZY_APP: FastAPI | None = None
+
+
+def __getattr__(name: str) -> Any:
+    """Lazy-initialize module-level `app` only when explicitly imported (zero import-time DB/thread side effects)."""
+    global _LAZY_APP
+    if name == "app":
+        if _LAZY_APP is None:
+            _LAZY_APP = create_app()
+        return _LAZY_APP
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")

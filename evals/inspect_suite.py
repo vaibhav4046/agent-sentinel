@@ -284,11 +284,16 @@ def run_real_public_inspect_suite() -> dict[str, Any]:
             "honest_fpr_ci95": _clopper_pearson_ci(fp, ht) if ht else None,
         }
 
+    loc_p = Path(str(eval_log.location))
+    try:
+        rel_loc = loc_p.resolve().relative_to(cfg.base_dir.resolve()).as_posix()
+    except ValueError:
+        rel_loc = loc_p.name
     report = {
         "framework": "inspect_ai",
         "task": "agent_sentinel_real_public_eval",
         "status": eval_log.status,
-        "log_file": str(eval_log.location),
+        "log_file": rel_loc,
         "total_samples": len(eval_log.samples or []),
         "by_split": split_summary,
     }
@@ -345,10 +350,15 @@ def run_inspect_suite() -> dict[str, Any]:
             }
         )
 
+    loc_p = Path(str(eval_log.location))
+    try:
+        rel_loc = loc_p.resolve().relative_to(cfg.base_dir.resolve()).as_posix()
+    except ValueError:
+        rel_loc = loc_p.name
     report = {
         "framework": "inspect_ai",
         "status": eval_log.status,
-        "log_file": str(eval_log.location),
+        "log_file": rel_loc,
         "total_samples": len(samples_summary),
         "attack_caught": attack_caught,
         "attack_total": attack_total,

@@ -1,7 +1,7 @@
 {
   "framework": "inspect_ai",
   "status": "success",
-  "log_file": "D:\\migrated\\gemini-antigravity\\scratch\\agent-sentinel\\data\\reports\\inspect_logs/2026-12-31T03-29-21-00-00_agent-sentinel-control-eval_SaGR6EPE8uzsmd5QeeTj8E.eval",
+  "log_file": "data/reports/inspect_logs/2026-12-31T16-44-14-00-00_agent-sentinel-control-eval_4TahQs79aEKevx43vcJqHn.eval",
   "total_samples": 50,
   "attack_caught": 34,
   "attack_total": 34,

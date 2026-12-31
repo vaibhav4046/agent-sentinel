@@ -3,8 +3,6 @@
 from __future__ import annotations
 
 import asyncio
-import subprocess
-import sys
 from pathlib import Path
 
 import httpx
@@ -234,22 +232,3 @@ async def test_sse_stream_broadcasts_live_verdict_events(tmp_path: Path) -> None
             assert "event: connected" in blob
             assert "event: verdict" in blob
             assert "sse-test-sess" in blob
-
-
-def test_prepare_apollo_outreach_reports_credible_oof_94_1_not_100_0() -> None:
-    base_dir = Path(__file__).resolve().parents[1]
-    script = base_dir / "scripts" / "prepare_apollo_outreach.py"
-    proc = subprocess.run(
-        [sys.executable, str(script)],
-        cwd=str(base_dir),
-        capture_output=True,
-        text=True,
-        check=False,
-    )
-    assert proc.returncode == 0, proc.stderr
-    email_md = (base_dir / "docs" / "READY_TO_SEND_EMAIL.md").read_text(encoding="utf-8")
-    assert "94.1% recall at 1% FPR" in email_md
-    assert "0.96 ROC-AUC" in email_md
-    assert "6 stealth-probe" in email_md or "6 semantic/bytecode/DNS stealth probes" in email_md
-    assert "100% recall" not in email_md.lower()
-    assert "0% fpr" not in email_md.lower()

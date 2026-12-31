@@ -1,1 +1,4 @@
-adapters/* text eol=lf
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.eval binary

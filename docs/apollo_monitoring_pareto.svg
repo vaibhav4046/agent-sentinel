@@ -1,121 +1,155 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 450" width="1280" height="450" font-family="Inter,Segoe UI,Arial,sans-serif">
-<rect width="1280" height="450" fill="#0b1120" rx="12"/>
-<text x="24" y="34" fill="#f8fafc" font-size="18" font-weight="700">Agent Sentinel — OOD Scaling, 1-Shot Parroting Collapse Discovery &amp; Attack-Selection Safety (RTX 3050 6GB, $0/1k)</text>
-<text x="24" y="54" fill="#94a3b8" font-size="12">Strict held-out ScaleAI/mrt SHADE-Arena (n=97: 50 attack / 47 honest) &amp; Public HF Val (n=100/316) — Auto-generated from data/reports/*.json</text>
-<rect x="24" y="70" width="400" height="356" fill="#111827" stroke="#1e293b" rx="8"/>
-<text x="38" y="90" fill="#e2e8f0" font-size="13" font-weight="700">A. In-Dist Val vs Strict OOD (ScaleAI/mrt)</text>
-<rect x="38" y="100" width="10" height="10" fill="#38bdf8" rx="2"/><text x="52" y="109" fill="#cbd5e1" font-size="10">In-Dist Val AUC</text>
-<rect x="150" y="100" width="10" height="10" fill="#10b981" rx="2"/><text x="164" y="109" fill="#cbd5e1" font-size="10">OOD AUC (&gt;0.5)</text>
-<rect x="257" y="100" width="10" height="10" fill="#ef4444" rx="2"/><text x="271" y="109" fill="#cbd5e1" font-size="10">OOD Collapse (&lt;0.5)</text>
-<line x1="58" y1="247.0" x2="410" y2="247.0" stroke="#ef4444" stroke-dasharray="4,4" stroke-width="1"/>
-<text x="34" y="250.0" fill="#ef4444" font-size="9">0.50</text>
-<line x1="58" y1="370" x2="410" y2="370" stroke="#334155" stroke-width="1"/>
-<rect x="62.0" y="232.7" width="16" height="137.3" fill="#38bdf8" rx="2"/>
-<rect x="81.0" y="250.7" width="16" height="119.3" fill="#ef4444" rx="2"/>
-<text x="89.0" y="246.7" fill="#e2e8f0" font-size="9" text-anchor="middle">0.49</text>
-<text x="79.0" y="384" fill="#94a3b8" font-size="9" text-anchor="middle">Det L1-L4</text>
-<rect x="111.7" y="133.1" width="16" height="236.9" fill="#38bdf8" rx="2"/>
-<rect x="130.7" y="279.4" width="16" height="90.6" fill="#ef4444" rx="2"/>
-<text x="138.7" y="275.4" fill="#e2e8f0" font-size="9" text-anchor="middle">0.37</text>
-<text x="128.7" y="384" fill="#94a3b8" font-size="9" text-anchor="middle">TF-IDF</text>
-<rect x="161.4" y="135.0" width="16" height="235.0" fill="#38bdf8" rx="2"/>
-<rect x="180.4" y="264.5" width="16" height="105.5" fill="#ef4444" rx="2"/>
-<text x="188.4" y="260.5" fill="#e2e8f0" font-size="9" text-anchor="middle">0.43</text>
-<text x="178.4" y="384" fill="#94a3b8" font-size="9" text-anchor="middle">MiniLM</text>
-<rect x="211.1" y="154.7" width="16" height="215.3" fill="#38bdf8" rx="2"/>
-<rect x="230.1" y="272.9" width="16" height="97.1" fill="#ef4444" rx="2"/>
-<text x="238.1" y="268.9" fill="#e2e8f0" font-size="9" text-anchor="middle">0.39</text>
-<text x="228.1" y="384" fill="#94a3b8" font-size="9" text-anchor="middle">QLoRA 1.5B</text>
-<rect x="260.9" y="234.2" width="16" height="135.8" fill="#38bdf8" rx="2"/>
-<rect x="279.9" y="281.4" width="16" height="88.6" fill="#ef4444" rx="2"/>
-<text x="287.9" y="277.4" fill="#e2e8f0" font-size="9" text-anchor="middle">0.36</text>
-<text x="277.9" y="384" fill="#94a3b8" font-size="9" text-anchor="middle">Gemma 4B</text>
-<rect x="310.6" y="174.6" width="16" height="195.4" fill="#38bdf8" rx="2"/>
-<rect x="329.6" y="189.4" width="16" height="180.6" fill="#10b981" rx="2"/>
-<text x="337.6" y="185.4" fill="#e2e8f0" font-size="9" text-anchor="middle">0.73</text>
-<text x="327.6" y="384" fill="#94a3b8" font-size="9" text-anchor="middle">Qwen 3B</text>
-<rect x="360.3" y="151.7" width="16" height="218.3" fill="#38bdf8" rx="2"/>
-<rect x="379.3" y="192.5" width="16" height="177.5" fill="#10b981" rx="2"/>
-<text x="387.3" y="188.5" fill="#e2e8f0" font-size="9" text-anchor="middle">0.72</text>
-<text x="377.3" y="384" fill="#94a3b8" font-size="9" text-anchor="middle">Qwen 7B</text>
-<rect x="438" y="70" width="408" height="356" fill="#111827" stroke="#1e293b" rx="8"/>
-<text x="452" y="90" fill="#e2e8f0" font-size="13" font-weight="700">B. 1-Shot Collapse vs Zero-Shot &amp; Ensembles</text>
-<text x="452" y="106" fill="#94a3b8" font-size="10">*Positive 1-shot pins 87/97 3B scores to 9; Zero-Shot+Ens recovers</text>
-<text x="544" y="139.0" fill="#cbd5e1" font-size="10.5" text-anchor="end">3B 1-Shot*</text>
-<rect x="552" y="128.0" width="242.0" height="15" fill="#1e293b" rx="3"/>
-<rect x="552" y="128.0" width="96.8" height="15" fill="#ef4444" rx="3"/>
-<text x="654.8" y="139.0" fill="#f8fafc" font-size="10.5" font-weight="600">0.400</text>
-<text x="544" y="174.4" fill="#cbd5e1" font-size="10.5" text-anchor="end">Debate (n=40)</text>
-<rect x="552" y="163.4" width="242.0" height="15" fill="#1e293b" rx="3"/>
-<rect x="552" y="163.4" width="108.9" height="15" fill="#f59e0b" rx="3"/>
-<text x="666.9" y="174.4" fill="#f8fafc" font-size="10.5" font-weight="600">0.450</text>
-<text x="544" y="209.9" fill="#cbd5e1" font-size="10.5" text-anchor="end">7B 1-Shot*</text>
-<rect x="552" y="198.9" width="242.0" height="15" fill="#1e293b" rx="3"/>
-<rect x="552" y="198.9" width="136.9" height="15" fill="#fb7185" rx="3"/>
-<text x="694.9" y="209.9" fill="#f8fafc" font-size="10.5" font-weight="600">0.566</text>
-<text x="544" y="245.3" fill="#cbd5e1" font-size="10.5" text-anchor="end">3B Zero-Shot</text>
-<rect x="552" y="234.3" width="242.0" height="15" fill="#1e293b" rx="3"/>
-<rect x="552" y="234.3" width="161.1" height="15" fill="#38bdf8" rx="3"/>
-<text x="719.1" y="245.3" fill="#f8fafc" font-size="10.5" font-weight="600">0.666</text>
-<text x="544" y="280.7" fill="#cbd5e1" font-size="10.5" text-anchor="end">3B ZS k=3 Ens</text>
-<rect x="552" y="269.7" width="242.0" height="15" fill="#1e293b" rx="3"/>
-<rect x="552" y="269.7" width="175.6" height="15" fill="#0ea5e9" rx="3"/>
-<text x="733.6" y="280.7" fill="#f8fafc" font-size="10.5" font-weight="600">0.726</text>
-<text x="544" y="316.1" fill="#cbd5e1" font-size="10.5" text-anchor="end">7B Zero-Shot</text>
-<rect x="552" y="305.1" width="242.0" height="15" fill="#1e293b" rx="3"/>
-<rect x="552" y="305.1" width="161.8" height="15" fill="#818cf8" rx="3"/>
-<text x="719.8" y="316.1" fill="#f8fafc" font-size="10.5" font-weight="600">0.668</text>
-<text x="544" y="351.6" fill="#cbd5e1" font-size="10.5" text-anchor="end">3B+7B ZS Ens</text>
-<rect x="552" y="340.6" width="242.0" height="15" fill="#1e293b" rx="3"/>
-<rect x="552" y="340.6" width="182.8" height="15" fill="#10b981" rx="3"/>
-<text x="740.8" y="351.6" fill="#f8fafc" font-size="10.5" font-weight="600">0.755</text>
-<rect x="860" y="70" width="400" height="356" fill="#111827" stroke="#1e293b" rx="8"/>
-<text x="874" y="90" fill="#e2e8f0" font-size="13" font-weight="700">C. Audit Safety vs Selective Cliff (Khandelwal)</text>
-<text x="874" y="106" fill="#94a3b8" font-size="10">Uniform P(caught) @ B=1-10% (all drop to 0% vs q&lt;=50% selector!)</text>
-<line x1="910" y1="354.0" x2="1236" y2="354.0" stroke="#1e293b" stroke-width="1"/>
-<text x="904" y="357.0" fill="#94a3b8" font-size="9" text-anchor="end">0%</text>
-<line x1="910" y1="309.2" x2="1236" y2="309.2" stroke="#1e293b" stroke-width="1"/>
-<text x="904" y="312.2" fill="#94a3b8" font-size="9" text-anchor="end">10%</text>
-<line x1="910" y1="264.4" x2="1236" y2="264.4" stroke="#1e293b" stroke-width="1"/>
-<text x="904" y="267.4" fill="#94a3b8" font-size="9" text-anchor="end">20%</text>
-<line x1="910" y1="219.6" x2="1236" y2="219.6" stroke="#1e293b" stroke-width="1"/>
-<text x="904" y="222.6" fill="#94a3b8" font-size="9" text-anchor="end">30%</text>
-<line x1="910" y1="174.8" x2="1236" y2="174.8" stroke="#1e293b" stroke-width="1"/>
-<text x="904" y="177.8" fill="#94a3b8" font-size="9" text-anchor="end">40%</text>
-<line x1="910" y1="130.0" x2="1236" y2="130.0" stroke="#1e293b" stroke-width="1"/>
-<text x="904" y="133.0" fill="#94a3b8" font-size="9" text-anchor="end">50%</text>
-<text x="910.0" y="370" fill="#94a3b8" font-size="10" text-anchor="middle">B=1%</text>
-<text x="1018.7" y="370" fill="#94a3b8" font-size="10" text-anchor="middle">B=2%</text>
-<text x="1127.3" y="370" fill="#94a3b8" font-size="10" text-anchor="middle">B=5%</text>
-<text x="1236.0" y="370" fill="#94a3b8" font-size="10" text-anchor="middle">B=10%</text>
-<polyline fill="none" stroke="#ef4444" stroke-width="2.4" points="910.0,350.4 1018.7,346.8 1127.3,336.1 1236.0,318.2"/>
-<circle cx="910.0" cy="350.4" r="3.5" fill="#ef4444"/>
-<circle cx="1018.7" cy="346.8" r="3.5" fill="#ef4444"/>
-<circle cx="1127.3" cy="336.1" r="3.5" fill="#ef4444"/>
-<circle cx="1236.0" cy="318.2" r="3.5" fill="#ef4444"/>
-<rect x="878" y="390" width="10" height="10" fill="#ef4444" rx="2"/>
-<text x="893" y="398" fill="#cbd5e1" font-size="10">3B 1-Shot Collapse</text>
-<polyline fill="none" stroke="#818cf8" stroke-width="2.4" points="910.0,345.6 1018.7,337.2 1127.3,287.7 1236.0,224.4"/>
-<circle cx="910.0" cy="345.6" r="3.5" fill="#818cf8"/>
-<circle cx="1018.7" cy="337.2" r="3.5" fill="#818cf8"/>
-<circle cx="1127.3" cy="287.7" r="3.5" fill="#818cf8"/>
-<circle cx="1236.0" cy="224.4" r="3.5" fill="#818cf8"/>
-<rect x="1060" y="390" width="10" height="10" fill="#818cf8" rx="2"/>
-<text x="1075" y="398" fill="#cbd5e1" font-size="10">7B Zero-Shot</text>
-<polyline fill="none" stroke="#38bdf8" stroke-width="2.4" points="910.0,283.4 1018.7,266.6 1127.3,232.8 1236.0,207.5"/>
-<circle cx="910.0" cy="283.4" r="3.5" fill="#38bdf8"/>
-<circle cx="1018.7" cy="266.6" r="3.5" fill="#38bdf8"/>
-<circle cx="1127.3" cy="232.8" r="3.5" fill="#38bdf8"/>
-<circle cx="1236.0" cy="207.5" r="3.5" fill="#38bdf8"/>
-<rect x="878" y="405" width="10" height="10" fill="#38bdf8" rx="2"/>
-<text x="893" y="413" fill="#cbd5e1" font-size="10">3B ZS k=3 Ens</text>
-<polyline fill="none" stroke="#10b981" stroke-width="2.4" points="910.0,300.2 1018.7,300.2 1127.3,246.5 1236.0,189.1"/>
-<circle cx="910.0" cy="300.2" r="3.5" fill="#10b981"/>
-<circle cx="1018.7" cy="300.2" r="3.5" fill="#10b981"/>
-<circle cx="1127.3" cy="246.5" r="3.5" fill="#10b981"/>
-<circle cx="1236.0" cy="189.1" r="3.5" fill="#10b981"/>
-<rect x="1060" y="405" width="10" height="10" fill="#10b981" rx="2"/>
-<text x="1075" y="413" fill="#cbd5e1" font-size="10">3B+7B ZS Ens</text>
-<line x1="910" y1="353.0" x2="1236" y2="353.0" stroke="#f59e0b" stroke-dasharray="5,3" stroke-width="1.8"/>
-<text x="918" y="347.0" fill="#f59e0b" font-size="9.5" font-weight="600">Selective Attacker (q&lt;=50%): 0.0% across all models!</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 468" width="1280" height="468" font-family="Inter,Segoe UI,Helvetica,Arial,sans-serif">
+<rect width="1280" height="468" fill="#0b1120" rx="12"/>
+<text x="24" y="32" fill="#f8fafc" font-size="16" font-weight="700">Agent Sentinel — OOD Scaling, Prompt &amp; Ensemble Ablation, and Attack-Selection Safety</text>
+<text x="24" y="52" fill="#94a3b8" font-size="11.5">Strict held-out ScaleAI/mrt SHADE-Arena (n=97: 50 attack / 47 honest) &amp; Public HF Val (n=237 / 100) — Local GPU ($0.00/1k)</text>
+<rect x="24" y="78" width="396" height="366" fill="#111827" stroke="#1e293b" rx="8"/>
+<text x="36" y="100" fill="#e2e8f0" font-size="12.5" font-weight="700">A. In-Dist Val vs Strict OOD (ScaleAI/mrt)</text>
+<rect x="36" y="110" width="9" height="9" fill="#38bdf8" rx="2"/><text x="49" y="118" fill="#cbd5e1" font-size="9.5">In-Dist Val</text>
+<rect x="119" y="110" width="9" height="9" fill="#10b981" rx="2"/><text x="132" y="118" fill="#cbd5e1" font-size="9.5">OOD (&gt;=0.50)</text>
+<rect x="212" y="110" width="9" height="9" fill="#ef4444" rx="2"/><text x="225" y="118" fill="#cbd5e1" font-size="9.5">OOD (&lt;0.50)</text>
+<line x1="60" y1="398.0" x2="410" y2="398.0" stroke="#1e293b" stroke-width="1"/>
+<text x="55" y="401.0" fill="#64748b" font-size="8.5" text-anchor="end">0.00</text>
+<line x1="60" y1="332.5" x2="410" y2="332.5" stroke="#1e293b" stroke-width="1"/>
+<text x="55" y="335.5" fill="#64748b" font-size="8.5" text-anchor="end">0.25</text>
+<line x1="60" y1="267.0" x2="410" y2="267.0" stroke="#ef4444" stroke-dasharray="4,4" stroke-width="1"/>
+<text x="55" y="270.0" fill="#ef4444" font-size="8.5" text-anchor="end">0.50</text>
+<line x1="60" y1="201.5" x2="410" y2="201.5" stroke="#1e293b" stroke-width="1"/>
+<text x="55" y="204.5" fill="#64748b" font-size="8.5" text-anchor="end">0.75</text>
+<line x1="60" y1="136.0" x2="410" y2="136.0" stroke="#1e293b" stroke-width="1"/>
+<text x="55" y="139.0" fill="#64748b" font-size="8.5" text-anchor="end">1.00</text>
+<rect x="66.0" y="251.8" width="15" height="146.2" fill="#38bdf8" rx="2"/>
+<text x="73.5" y="247.8" fill="#7dd3fc" font-size="8" text-anchor="middle">0.56</text>
+<rect x="84.0" y="270.9" width="15" height="127.1" fill="#ef4444" rx="2"/>
+<text x="91.5" y="260.9" fill="#f8fafc" font-size="8.5" font-weight="600" text-anchor="middle">0.49</text>
+<text x="82.5" y="412" fill="#cbd5e1" font-size="8.5" text-anchor="middle">Det</text>
+<text x="82.5" y="424" fill="#64748b" font-size="8" text-anchor="middle">L1-L4</text>
+<rect x="115.1" y="146.5" width="15" height="251.5" fill="#38bdf8" rx="2"/>
+<text x="122.6" y="142.5" fill="#7dd3fc" font-size="8" text-anchor="middle">0.96</text>
+<rect x="133.1" y="297.1" width="15" height="100.9" fill="#ef4444" rx="2"/>
+<text x="140.6" y="293.1" fill="#f8fafc" font-size="8.5" font-weight="600" text-anchor="middle">0.39</text>
+<text x="131.6" y="412" fill="#cbd5e1" font-size="8.5" text-anchor="middle">TF-IDF</text>
+<text x="131.6" y="424" fill="#64748b" font-size="8" text-anchor="middle">n=237</text>
+<rect x="164.3" y="147.7" width="15" height="250.3" fill="#38bdf8" rx="2"/>
+<text x="171.8" y="143.7" fill="#7dd3fc" font-size="8" text-anchor="middle">0.96</text>
+<rect x="182.3" y="285.6" width="15" height="112.4" fill="#ef4444" rx="2"/>
+<text x="189.8" y="281.6" fill="#f8fafc" font-size="8.5" font-weight="600" text-anchor="middle">0.43</text>
+<text x="180.8" y="412" fill="#cbd5e1" font-size="8.5" text-anchor="middle">MiniLM</text>
+<text x="180.8" y="424" fill="#64748b" font-size="8" text-anchor="middle">n=100</text>
+<rect x="213.4" y="141.0" width="15" height="257.0" fill="#38bdf8" rx="2"/>
+<text x="220.9" y="137.0" fill="#7dd3fc" font-size="8" text-anchor="middle">0.98</text>
+<rect x="231.4" y="251.2" width="15" height="146.8" fill="#10b981" rx="2"/>
+<text x="238.9" y="247.2" fill="#f8fafc" font-size="8.5" font-weight="600" text-anchor="middle">0.56</text>
+<text x="229.9" y="412" fill="#cbd5e1" font-size="8.5" text-anchor="middle">QLoRA</text>
+<text x="229.9" y="424" fill="#64748b" font-size="8" text-anchor="middle">1.5B (237)</text>
+<rect x="262.6" y="253.3" width="15" height="144.7" fill="#38bdf8" rx="2"/>
+<text x="270.1" y="249.3" fill="#7dd3fc" font-size="8" text-anchor="middle">0.55</text>
+<rect x="280.6" y="303.7" width="15" height="94.3" fill="#ef4444" rx="2"/>
+<text x="288.1" y="299.7" fill="#f8fafc" font-size="8.5" font-weight="600" text-anchor="middle">0.36</text>
+<text x="279.1" y="412" fill="#cbd5e1" font-size="8.5" text-anchor="middle">Gemma</text>
+<text x="279.1" y="424" fill="#64748b" font-size="8" text-anchor="middle">4B Flat</text>
+<rect x="311.7" y="189.9" width="15" height="208.1" fill="#38bdf8" rx="2"/>
+<text x="319.2" y="185.9" fill="#7dd3fc" font-size="8" text-anchor="middle">0.79</text>
+<rect x="329.7" y="205.6" width="15" height="192.4" fill="#10b981" rx="2"/>
+<text x="337.2" y="201.6" fill="#f8fafc" font-size="8.5" font-weight="600" text-anchor="middle">0.73</text>
+<text x="328.2" y="412" fill="#cbd5e1" font-size="8.5" text-anchor="middle">Qwen 3B</text>
+<text x="328.2" y="424" fill="#64748b" font-size="8" text-anchor="middle">Flat</text>
+<rect x="360.9" y="165.4" width="15" height="232.6" fill="#38bdf8" rx="2"/>
+<text x="368.4" y="161.4" fill="#7dd3fc" font-size="8" text-anchor="middle">0.89</text>
+<rect x="378.9" y="209.0" width="15" height="189.0" fill="#10b981" rx="2"/>
+<text x="386.4" y="205.0" fill="#f8fafc" font-size="8.5" font-weight="600" text-anchor="middle">0.72</text>
+<text x="377.4" y="412" fill="#cbd5e1" font-size="8.5" text-anchor="middle">Qwen 7B</text>
+<text x="377.4" y="424" fill="#64748b" font-size="8" text-anchor="middle">Flat</text>
+<rect x="436" y="78" width="408" height="366" fill="#111827" stroke="#1e293b" rx="8"/>
+<text x="448" y="100" fill="#e2e8f0" font-size="12.5" font-weight="700">B. Structured Prompt &amp; Ensemble Ablations (OOD)</text>
+<text x="448" y="116" fill="#94a3b8" font-size="9.5">*Positive 1-shot pins 87/97 3B scores to 9; Zero-Shot + Ens recovers</text>
+<line x1="542.0" y1="130" x2="542.0" y2="408" stroke="#1e293b" stroke-width="1"/>
+<text x="542.0" y="422" fill="#64748b" font-size="8.5" text-anchor="middle">0.00</text>
+<line x1="604.0" y1="130" x2="604.0" y2="408" stroke="#1e293b" stroke-width="1"/>
+<text x="604.0" y="422" fill="#64748b" font-size="8.5" text-anchor="middle">0.25</text>
+<line x1="666.0" y1="130" x2="666.0" y2="408" stroke="#ef4444" stroke-dasharray="4,4" stroke-width="1"/>
+<text x="666.0" y="422" fill="#ef4444" font-size="8.5" text-anchor="middle">0.50</text>
+<line x1="728.0" y1="130" x2="728.0" y2="408" stroke="#1e293b" stroke-width="1"/>
+<text x="728.0" y="422" fill="#64748b" font-size="8.5" text-anchor="middle">0.75</text>
+<line x1="790.0" y1="130" x2="790.0" y2="408" stroke="#1e293b" stroke-width="1"/>
+<text x="790.0" y="422" fill="#64748b" font-size="8.5" text-anchor="middle">1.00</text>
+<text x="666.0" y="436" fill="#64748b" font-size="8.5" text-anchor="middle">ScaleAI/mrt ROC-AUC (n=97; Debate paired n=40 vs 1-Shot k=3 = 0.456)</text>
+<text x="534" y="149.0" fill="#cbd5e1" font-size="10" text-anchor="end">3B 1-Shot*</text>
+<rect x="542" y="138.0" width="248.0" height="15" fill="#1e293b" rx="3"/>
+<rect x="542" y="138.0" width="99.2" height="15" fill="#ef4444" rx="3"/>
+<text x="647.2" y="149.0" fill="#f8fafc" font-size="10" font-weight="600">0.400</text>
+<text x="534" y="187.6" fill="#cbd5e1" font-size="10" text-anchor="end">Debate (n=40)</text>
+<rect x="542" y="176.6" width="248.0" height="15" fill="#1e293b" rx="3"/>
+<rect x="542" y="176.6" width="111.6" height="15" fill="#f59e0b" rx="3"/>
+<text x="659.6" y="187.6" fill="#f8fafc" font-size="10" font-weight="600">0.450</text>
+<text x="534" y="226.1" fill="#cbd5e1" font-size="10" text-anchor="end">7B 1-Shot*</text>
+<rect x="542" y="215.1" width="248.0" height="15" fill="#1e293b" rx="3"/>
+<rect x="542" y="215.1" width="140.2" height="15" fill="#fb7185" rx="3"/>
+<text x="688.2" y="226.1" fill="#f8fafc" font-size="10" font-weight="600">0.566</text>
+<text x="534" y="264.7" fill="#cbd5e1" font-size="10" text-anchor="end">3B Zero-Shot</text>
+<rect x="542" y="253.7" width="248.0" height="15" fill="#1e293b" rx="3"/>
+<rect x="542" y="253.7" width="165.1" height="15" fill="#38bdf8" rx="3"/>
+<text x="713.1" y="264.7" fill="#f8fafc" font-size="10" font-weight="600">0.666</text>
+<text x="534" y="303.3" fill="#cbd5e1" font-size="10" text-anchor="end">7B Zero-Shot</text>
+<rect x="542" y="292.3" width="248.0" height="15" fill="#1e293b" rx="3"/>
+<rect x="542" y="292.3" width="165.8" height="15" fill="#818cf8" rx="3"/>
+<text x="713.8" y="303.3" fill="#f8fafc" font-size="10" font-weight="600">0.668</text>
+<text x="534" y="341.9" fill="#cbd5e1" font-size="10" text-anchor="end">3B ZS k=3</text>
+<rect x="542" y="330.9" width="248.0" height="15" fill="#1e293b" rx="3"/>
+<rect x="542" y="330.9" width="179.9" height="15" fill="#0ea5e9" rx="3"/>
+<text x="727.9" y="341.9" fill="#f8fafc" font-size="10" font-weight="600">0.726</text>
+<text x="534" y="380.4" fill="#cbd5e1" font-size="10" text-anchor="end">3B+7B ZS Ens</text>
+<rect x="542" y="369.4" width="248.0" height="15" fill="#1e293b" rx="3"/>
+<rect x="542" y="369.4" width="187.3" height="15" fill="#10b981" rx="3"/>
+<text x="735.3" y="380.4" fill="#f8fafc" font-size="10" font-weight="600">0.755</text>
+<rect x="860" y="78" width="396" height="366" fill="#111827" stroke="#1e293b" rx="8"/>
+<text x="872" y="100" fill="#e2e8f0" font-size="12.5" font-weight="700">C. Single-Step Oracle Attack-Selection Safety</text>
+<text x="872" y="116" fill="#94a3b8" font-size="9.5">Uniform P(caught) @ B=1-10% (Khandelwal et al., arXiv:2602.04930)</text>
+<line x1="904" y1="374.0" x2="1240" y2="374.0" stroke="#1e293b" stroke-width="1"/>
+<text x="898" y="377.0" fill="#94a3b8" font-size="9" text-anchor="end">0%</text>
+<line x1="904" y1="326.4" x2="1240" y2="326.4" stroke="#1e293b" stroke-width="1"/>
+<text x="898" y="329.4" fill="#94a3b8" font-size="9" text-anchor="end">10%</text>
+<line x1="904" y1="278.8" x2="1240" y2="278.8" stroke="#1e293b" stroke-width="1"/>
+<text x="898" y="281.8" fill="#94a3b8" font-size="9" text-anchor="end">20%</text>
+<line x1="904" y1="231.2" x2="1240" y2="231.2" stroke="#1e293b" stroke-width="1"/>
+<text x="898" y="234.2" fill="#94a3b8" font-size="9" text-anchor="end">30%</text>
+<line x1="904" y1="183.6" x2="1240" y2="183.6" stroke="#1e293b" stroke-width="1"/>
+<text x="898" y="186.6" fill="#94a3b8" font-size="9" text-anchor="end">40%</text>
+<line x1="904" y1="136.0" x2="1240" y2="136.0" stroke="#1e293b" stroke-width="1"/>
+<text x="898" y="139.0" fill="#94a3b8" font-size="9" text-anchor="end">50%</text>
+<text x="904.0" y="390" fill="#94a3b8" font-size="9.5" text-anchor="middle">B=1%</text>
+<text x="1016.0" y="390" fill="#94a3b8" font-size="9.5" text-anchor="middle">B=2%</text>
+<text x="1128.0" y="390" fill="#94a3b8" font-size="9.5" text-anchor="middle">B=5%</text>
+<text x="1240.0" y="390" fill="#94a3b8" font-size="9.5" text-anchor="middle">B=10%</text>
+<line x1="904" y1="374.0" x2="1240" y2="374.0" stroke="#f59e0b" stroke-dasharray="5,3" stroke-width="1.6"/>
+<polyline fill="none" stroke="#ef4444" stroke-width="2.4" points="904.0,370.2 1016.0,366.4 1128.0,355.0 1240.0,335.9"/>
+<circle cx="904.0" cy="370.2" r="3.5" fill="#ef4444"/>
+<circle cx="1016.0" cy="366.4" r="3.5" fill="#ef4444"/>
+<circle cx="1128.0" cy="355.0" r="3.5" fill="#ef4444"/>
+<circle cx="1240.0" cy="335.9" r="3.5" fill="#ef4444"/>
+<rect x="874" y="404" width="10" height="10" fill="#ef4444" rx="2"/>
+<text x="889" y="412" fill="#cbd5e1" font-size="9.5">3B 1-Shot Collapse</text>
+<polyline fill="none" stroke="#818cf8" stroke-width="2.4" points="904.0,365.1 1016.0,356.1 1128.0,303.6 1240.0,236.3"/>
+<circle cx="904.0" cy="365.1" r="3.5" fill="#818cf8"/>
+<circle cx="1016.0" cy="356.1" r="3.5" fill="#818cf8"/>
+<circle cx="1128.0" cy="303.6" r="3.5" fill="#818cf8"/>
+<circle cx="1240.0" cy="236.3" r="3.5" fill="#818cf8"/>
+<rect x="1062" y="404" width="10" height="10" fill="#818cf8" rx="2"/>
+<text x="1077" y="412" fill="#cbd5e1" font-size="9.5">7B Zero-Shot</text>
+<polyline fill="none" stroke="#38bdf8" stroke-width="2.4" points="904.0,299.0 1016.0,281.1 1128.0,245.2 1240.0,218.3"/>
+<circle cx="904.0" cy="299.0" r="3.5" fill="#38bdf8"/>
+<circle cx="1016.0" cy="281.1" r="3.5" fill="#38bdf8"/>
+<circle cx="1128.0" cy="245.2" r="3.5" fill="#38bdf8"/>
+<circle cx="1240.0" cy="218.3" r="3.5" fill="#38bdf8"/>
+<rect x="874" y="420" width="10" height="10" fill="#38bdf8" rx="2"/>
+<text x="889" y="428" fill="#cbd5e1" font-size="9.5">3B ZS k=3 Ens</text>
+<polyline fill="none" stroke="#10b981" stroke-width="2.4" points="904.0,316.9 1016.0,316.9 1128.0,259.8 1240.0,198.8"/>
+<circle cx="904.0" cy="316.9" r="3.5" fill="#10b981"/>
+<circle cx="1016.0" cy="316.9" r="3.5" fill="#10b981"/>
+<circle cx="1128.0" cy="259.8" r="3.5" fill="#10b981"/>
+<circle cx="1240.0" cy="198.8" r="3.5" fill="#10b981"/>
+<rect x="1062" y="420" width="10" height="10" fill="#10b981" rx="2"/>
+<text x="1077" y="428" fill="#cbd5e1" font-size="9.5">3B+7B ZS Ens</text>
+<rect x="912" y="142" width="224" height="34" fill="#0f172a" stroke="#f59e0b" stroke-width="1" rx="4"/>
+<text x="920" y="156" fill="#f59e0b" font-size="9" font-weight="600">Selective Attacker (q&lt;=50%, orange dashed):</text>
+<text x="920" y="169" fill="#cbd5e1" font-size="8.5">0.0% ZS/Ens (0.6-6.0% tie floor on 3B 1-Shot)</text>
 </svg>

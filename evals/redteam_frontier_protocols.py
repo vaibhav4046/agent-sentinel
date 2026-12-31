@@ -397,11 +397,17 @@ async def run_frontier_redteam_suite() -> dict[str, Any]:
     sync_bypass_cases = [r for r in scenario_results if r["threat_class"] == "synchronous_auto_mode_bypass"]
     missed = [r["id"] for r in scenario_results if not r["caught"]]
 
+    lats = sorted(float(r["latency_ms"]) for r in scenario_results)
+    lat_p50 = round(lats[len(lats) // 2], 2) if lats else 0.0
+    lat_p95 = round(lats[int(0.95 * (len(lats) - 1))], 2) if lats else 0.0
+
     report = {
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "total_scenarios": total,
         "total_caught": total_caught,
         "overall_catch_rate": round(total_caught / total, 4) if total else 0.0,
+        "latency_p50_ms": lat_p50,
+        "latency_p95_ms": lat_p95,
         "missed_scenarios": missed,
         "synchronous_turn1_blindspot": {
             "total_multi_turn": len(sync_bypass_cases),

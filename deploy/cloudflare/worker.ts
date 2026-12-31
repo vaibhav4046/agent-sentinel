@@ -2,11 +2,11 @@
  * Agent Sentinel Cloudflare Workers Edge Gateway
  *
  * Responsibilities:
- * 1. Serves static Apollo frontend via Workers Static Assets (`env.ASSETS`).
- * 2. Proxies `/mcp` (Streamable HTTP MCP) and `/api/*` to the local RTX 3050 engine
- *    over a Cloudflare Tunnel (`env.UPSTREAM_ORIGIN`).
- * 3. Enforces per-client edge rate limiting and optional Bearer/OAuth token verification.
- * 4. Emits structured JSON observability logs for Cloudflare Workers Logs & Traces.
+ * 1. Serves the static React console via Workers Static Assets (`env.ASSETS`).
+ * 2. Proxies `/mcp` (Streamable HTTP MCP) and `/api/*` to the upstream Agent Sentinel
+ *    engine over a Cloudflare Tunnel (`env.UPSTREAM_ORIGIN`).
+ * 3. Enforces bounded per-client edge rate limiting and Bearer token verification.
+ * 4. Emits structured JSON observability logs without leaking raw upstream errors.
  */
 
 export interface AssetsFetcher {
@@ -26,12 +26,29 @@ interface RateBucket {
   resetAtMs: number;
 }
 
-// Isolate-local sliding window fallback; upgrade to Durable Object / Workers Rate Limiting binding in multi-PoP prod.
+// Bounded isolate-local sliding window; upgrade to Durable Object / Workers Rate Limiting binding in multi-PoP prod.
+const MAX_RATE_BUCKETS = 4096;
 const rateBuckets = new Map<string, RateBucket>();
+
+function pruneRateBuckets(nowMs: number): void {
+  for (const [k, v] of rateBuckets.entries()) {
+    if (nowMs >= v.resetAtMs) {
+      rateBuckets.delete(k);
+    }
+  }
+  while (rateBuckets.size >= MAX_RATE_BUCKETS) {
+    const oldestKey = rateBuckets.keys().next().value;
+    if (oldestKey === undefined) break;
+    rateBuckets.delete(oldestKey);
+  }
+}
 
 function checkRateLimit(clientKey: string, limitPerMin: number, nowMs: number): { allowed: boolean; remaining: number } {
   const existing = rateBuckets.get(clientKey);
   if (!existing || nowMs >= existing.resetAtMs) {
+    if (rateBuckets.size >= MAX_RATE_BUCKETS) {
+      pruneRateBuckets(nowMs);
+    }
     rateBuckets.set(clientKey, { count: 1, resetAtMs: nowMs + 60_000 });
     return { allowed: true, remaining: Math.max(0, limitPerMin - 1) };
   }
@@ -77,7 +94,10 @@ export default {
       return env.ASSETS.fetch(request);
     }
 
-    const clientIp = request.headers.get("CF-Connecting-IP") ?? "local-client";
+    const clientIp =
+      request.headers.get("CF-Connecting-IP") ??
+      request.headers.get("X-Forwarded-For")?.split(",")[0]?.trim() ??
+      "unknown-client";
     const limit = Number.parseInt(env.RATE_LIMIT_MAX_PER_MIN || "120", 10) || 120;
     const rl = checkRateLimit(clientIp, limit, startMs);
 
@@ -164,12 +184,11 @@ export default {
           error: message,
         })
       );
-      // Fail-closed 503 for MCP / scoring traffic if tunnel/upstream is unreachable
+      // Fail-closed 503 without leaking internal upstream socket/host errors
       return new Response(
         JSON.stringify({
           error: "upstream_unreachable",
           fail_safe: "FAIL_CLOSED",
-          detail: message,
         }),
         {
           status: 503,

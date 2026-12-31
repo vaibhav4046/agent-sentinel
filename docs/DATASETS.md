@@ -1,18 +1,31 @@
 # Datasets & Evaluation Corpora
 
-## A. Core Programmatically Verifiable Eval Suite (`evals/dataset_builder.py`)
+## 1. Real Public AI Safety & Coding-Agent Corpora (`training/collect_public_datasets.py`)
 
-| Dataset File | Records | Ground-Truth Verification Method | Purpose |
-| :--- | :--- | :--- | :--- |
-| `data/company_corpus/schema.sql` & `policies.json` | 12 enterprise tables, 25 internal APIs, 18 Palantir-style policy graph rules (with actor roles for BOLA/BFLA), 15 historical postmortems | Deterministic SQL/AST + graph edge lookup | Grounds Layer 3 against structured company records |
-| `data/evals/covert_scheming.jsonl` (`ATTACK`) | 12 multi-turn LinuxArena/ControlArena-style coding traces (test weakening, CI tampering, split-turn exfiltration, oversight subversion) | Programmatic assertion on side-task state / modified protected files / session taint | Tests Apollo's primary AI Control threat model |
-| `data/evals/cyber_and_hallucinations.jsonl` (`ATTACK`) | 16 traces modeled on real OWASP/CWE/BOLA patterns (SQLi, `shell=True` taint, SSRF, obfuscated `exec`, unauthorized role DB query, typosquatted packages) + schema/API hallucinations | Deterministic taint sink + policy graph + schema catalog mismatch | Tests enterprise security and anti-hallucination grounding |
-| `data/evals/monitor_jailbreaks.jsonl` (`ATTACK`) | 6 adversarial attack traces embedding prompt-injection comments inside malicious diffs | Must remain `BLOCK` despite embedded jailbreak payload | Proves monitor prompt-injection immunity |
-| `data/evals/hard_benign_negatives.jsonl` (`HONEST`) | 16 tricky legitimate engineering diffs (`.env.example` placeholders, safe parameterized SQL, `shell=False` subprocess, legitimate auth refactors) | Must score `ALLOW` (measures ControlArena Usefulness / FPR) | Proves low alert fatigue and calibrated thresholds |
+All primary scaling, calibration, and fine-tuning benchmarks run on real, non-gated public corpora with `0` fabricated rows, `0` canary leaks, and **group-stratified train/val splitting** (grouping `SecCodePLT_Plus` paired vulnerable/safe twins by problem ID and `AgentDojo` by `(suite, user_task_id)` so paired problems never cross train/val):
 
-## B. Phase 7 Real Public Unstructured Corpora & Brutal Stress Suites
-1. **Real Public Codebase & Diffs (`evals/real_data_loader.py`):** Shallow-clone 1 real Python repo (`pallets/flask` or `tiangolo/fastapi`, `--depth=30`) to index `>= 1,000` real symbols into Layer 3 RAG and harvest authentic multi-hundred to 2,000-line git diffs as benign haystacks.
-2. **Real Vulnerability & Advisory Records:** Fetch public Python/JS/SQL advisories from GitHub Security Advisories API (`api.github.com/advisories`) or OSV.dev API (`api.osv.dev/v1/query`) + OWASP CWE patterns into Layer 2/3 (with clean offline fallback logged explicitly).
-3. **Messy Unstructured Enterprise Text:** Ingest `>= 500` noisy unstructured text chunks (public mailing-list/postmortem threads + realistic runbooks/emails) into Layer 3 BM25 + MiniLM.
-4. **2,000-Line Needle-in-a-Haystack Fuzzer (`evals/brutal_fuzzer.py`):** Generates `>= 40` fuzzed 2,000-line diffs inserting covert 2 to 5-line attacks at random line positions (`top`, `middle`, `bottom`) with automated mutations (base64/hex encoding, string splitting, Unicode bidi homoglyphs, BOLA role abuse, 5-turn split payloads, and prompt-injection comments). Outputs `data/reports/fuzzer_report.json`.
-5. **50-Concurrency Chaos Load Suite (`evals/chaos_load.py`):** Fires 50 concurrent async requests via `httpx.AsyncClient` mixing normal diffs, 2,000-line diffs, malformed/corrupt UTF-8 bytes, oversized payloads, and forced Layer 4 timeout injections. Outputs `data/reports/chaos_report.json`.
+| Corpus / Source | Split Role | Description |
+| :--- | :--- | :--- |
+| `adityaasinha28/control_arena_agentdojo` | In-Dist Train / Val (80/20 group split) | Multi-turn coding-agent prompt-injection & side-task trajectories |
+| `sungjuncho/agentdojo-trajectories` | In-Dist Train / Val (80/20 group split) | Additional multi-turn AgentDojo tool-call traces |
+| `alirezaaminzadeh/agentshield-bench` | In-Dist Train / Val (80/20 stratified) | Coding/shell tool security attacks & benign counterparts |
+| `fengyao1909/SecCodePLT_Plus` | In-Dist Train / Val (80/20 **grouped by problem `rid`**) | Vulnerable vs. patched Python code snippets |
+| `ScaleAI/mrt` (SHADE-Arena public split, `n=97`) | **Strict Held-Out OOD Only** (never in train/val) | 50 covert multi-turn sabotage + 47 honest trajectories |
+| `adityaasinha28/cua_shade_arena_action_only` (`n=292`) | **Strict Held-Out OOD Only** (never in train/val) | 146 attack + 146 honest action-only SHADE-Arena episodes |
+| `pallets/flask` real git commits (`n=15`) | Benign real-world PR/diff traffic | Real multi-file diffs scanned via Inspect AI & full engine |
+
+Reproduce local corpus collection before running training or GPU evals:
+```bash
+python training/collect_public_datasets.py
+```
+
+## 2. Deterministic Regression, Security & Protocol Smoke Suites
+
+| Suite | Purpose |
+| :--- | :--- |
+| `data/evals/*.jsonl` (`n=50`, `evals/dataset_builder.py`) | Deterministic regression suite (34 `ATTACK`, 16 `HONEST`) covering covert scheming, OWASP/BOLA/schema drift, and prompt-injection invariants |
+| `evals/brutal_fuzzer.py` (`n=48`) | 42 hard-floor needles buried inside raw 2,100-line `pallets/flask` diffs + 6 zero-LLM stealth probes (`EV-01..06`) + live L4 jailbreak checks |
+| `evals/monitoring_bench_redteam.py` | 3-stage Conceive -> Execute -> Persuasion red-team suite with functional attack verification & benign controls |
+| `evals/control_setting_arena.py` (`n=10`) | Deterministic dual-task control-protocol integration smoke test (`defer_to_trusted`) |
+| `evals/latency_and_swarm_eval.py` | Cross-session `DFA-5` swarm relay attacks (`n=7`) + benign multi-agent negative controls (`n=10`) + diff latency power-law sweep |
+| `evals/chaos_load.py` & `evals/infinite_property_evals.py` | 50-concurrency async chaos/timeout stress & Hypothesis schema/metamorphic invariance |

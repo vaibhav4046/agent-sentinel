@@ -78,5 +78,8 @@ def test_gitignore_and_zero_ood_leakage_hygiene() -> None:
     assert manifest["fabricated_rows"] == 0
     assert manifest["canary_leaks_in_train_or_sft"] == 0
     assert manifest.get("ood_leakage_in_train", 0) == 0
+    assert manifest.get("paired_train_val_group_overlap", 0) == 0
     assert "ScaleAI/mrt" in manifest["source_counts"]
     assert manifest["source_counts"]["ScaleAI/mrt"]["split_role"] == "strict_held_out_ood_only"
+    assert (BASE_DIR / "data" / "models" / "monitor_head.json").exists()
+    assert (REPORTS_DIR / "canonical_scaleai_mrt_gpu.eval").exists()

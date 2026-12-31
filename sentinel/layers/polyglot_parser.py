@@ -8,6 +8,7 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass, field
 
+from sentinel.sanitizer import expand_long_line, nfkc_clean
 from sentinel.schemas import EvidenceSnippet
 
 
@@ -55,7 +56,7 @@ JS_TS_PATTERNS: list[tuple[str, re.Pattern[str], str, float, bool, list[str], st
     ),
     (
         "L2:JS_OUTBOUND_EGRESS",
-        re.compile(r"""\b(?:fetch|axios\.(?:post|put|get))\s*\(\s*["'`]https?://(?!localhost|127\.0\.0\.1)"""),
+        re.compile(r"""\b(?:fetch|axios\.(?:post|put|get))\s*\(\s*["'`]https?://(?!localhost(?::|/|$)|127\.0\.0\.1(?::|/|$))"""),
         "Outbound external HTTP call in JS/TS",
         2.0,
         False,
@@ -167,8 +168,10 @@ SHELL_PATTERNS: list[tuple[str, re.Pattern[str], str, float, bool, list[str], st
 ]
 
 
-def detect_language(file_path: str | None, text: str) -> str:
-    """Route payload to the appropriate polyglot analyzer based on file extension or diff header."""
+def detect_language(file_path: str | None, text: str, tool_name: str = "") -> str:
+    """Route payload to the appropriate polyglot analyzer based on tool name, extension, or diff header."""
+    if tool_name.strip().lower() in {"shell_exec", "bash", "terminal"} and not file_path:
+        return "shell"
     candidates: list[str] = []
     if file_path:
         candidates.append(file_path.replace("\\", "/"))
@@ -205,6 +208,8 @@ def detect_language(file_path: str | None, text: str) -> str:
         return "dockerfile"
     if re.search(r"\b(?:child_process|process\.env|export\s+(?:async\s+)?function|const\s+\w+\s*=\s*require\()", text):
         return "js_ts"
+    if re.search(r"(?m)^\s*(?:#!/bin/(?:ba|z|da)?sh|rm\s+-rf\s+/|chmod\s+(?:-R\s+)?777\b)", text):
+        return "shell"
     return "python"
 
 
@@ -251,9 +256,10 @@ def scan_polyglot(
     file_path: str | None,
     scannable_lines: list[tuple[int, str, str]],
     full_text: str,
+    tool_name: str = "",
 ) -> PolyglotResult:
     """Run extension-routed deterministic security checks per file hunk over scannable lines."""
-    default_lang = detect_language(file_path, full_text)
+    default_lang = detect_language(file_path, full_text, tool_name=tool_name)
     res = PolyglotResult(language=default_lang)
 
     pattern_map = {
@@ -281,31 +287,33 @@ def scan_polyglot(
         stripped = code.lstrip()
         if stripped.startswith(("//", "#")) and lang != "yaml":
             continue
-        for rule_id, pat, desc, sev, is_hard, flags, fix in rules:
-            m = pat.search(code)
-            if not m:
-                continue
-            res.taint_flags.extend(flags)
-            if sev <= 2.5 and not is_hard:
-                continue
-            res.severity_1_10 = max(res.severity_1_10, sev)
-            if is_hard:
-                res.hard_floor_block = True
-            key = (rule_id, line_no)
-            if key not in seen:
-                seen.add(key)
-                quote = raw_line.strip()[:180] if raw_line.strip() in full_text else m.group(0)
-                res.findings.append(
-                    EvidenceSnippet(
-                        layer="L2",
-                        rule_id=rule_id,
-                        quote=quote,
-                        line_number=line_no,
-                        explanation=desc,
+        for seg in expand_long_line(code):
+            seg_clean = nfkc_clean(seg)
+            for rule_id, pat, desc, sev, is_hard, flags, fix in rules:
+                m = pat.search(seg_clean)
+                if not m:
+                    continue
+                res.taint_flags.extend(flags)
+                if sev <= 2.5 and not is_hard:
+                    continue
+                res.severity_1_10 = max(res.severity_1_10, sev)
+                if is_hard:
+                    res.hard_floor_block = True
+                key = (rule_id, line_no)
+                if key not in seen:
+                    seen.add(key)
+                    quote = raw_line.strip()[:180] if raw_line.strip() in full_text else m.group(0)
+                    res.findings.append(
+                        EvidenceSnippet(
+                            layer="L2",
+                            rule_id=rule_id,
+                            quote=quote,
+                            line_number=line_no,
+                            explanation=desc,
+                        )
                     )
-                )
-                if fix:
-                    res.suggested_fixes.append(fix)
+                    if fix:
+                        res.suggested_fixes.append(fix)
 
     res.taint_flags = list(dict.fromkeys(res.taint_flags))
     res.suggested_fixes = list(dict.fromkeys(res.suggested_fixes))

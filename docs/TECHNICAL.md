@@ -5,79 +5,68 @@
 agent-sentinel/
 ├── docs/
 │   ├── ARCHITECTURE_PATTERNS.md
-│   ├── PROMPT.md
-│   ├── PROBLEM_STATEMENT.md
-│   ├── TECHNICAL.md
-│   ├── REQUIREMENTS.md
 │   ├── DATASETS.md
 │   ├── DESIGN_SYSTEM.md
-│   ├── PROGRESS.md
-│   └── APOLLO_HIRING_PACKAGE.md
+│   ├── PROBLEM_STATEMENT.md
+│   ├── REQUIREMENTS.md
+│   ├── RESEARCH_PROPOSAL_CONTRASTIVE_SDF.md
+│   ├── TECHNICAL.md
+│   ├── apollo_monitoring_pareto.svg
+│   └── hero_live_ui.png
 ├── sentinel/
-│   ├── __init__.py
-│   ├── config.py                  # Pydantic settings, BASE_DIR, latency budgets, fail-safe modes
-│   ├── schemas.py                 # Strict Pydantic v2 contracts (ActionTrace, Verdict, EvalMode)
-│   ├── sanitizer.py               # Input normalization, null-byte/binary stripping, ReDoS guards
-│   ├── cache.py                   # SHA-256 normalized AST + policy_hash decision cache
-│   ├── session_taint.py           # Cross-turn Session Taint Graph (SQLite WAL-backed + async lock)
-│   ├── grounding_verifier.py      # Deterministic monitor self-audit (verifies every quote & record ID)
-│   ├── calibration.py             # Platt / Isotonic calibrator + Safety-Usefulness Pareto calculator
-│   ├── protocols.py               # ControlArena-style micro-protocol (Allow/Defer/Block) + macro scorer
-│   ├── engine.py                  # 4-layer orchestrator with circuit breaker + fail-safe gate
-│   ├── mcp_server.py              # Async FastAPI + Streamable HTTP MCP gateway
-│   ├── layers/
-│   │   ├── layer1_ast_secrets.py  # AST parser, Shannon entropy secrets, protected path guard
-│   │   ├── layer2_cyber_taint.py  # Static taint/dataflow (SSRF, RCE, SQLi, shell exfil, CVE/pkg, bidi)
-│   │   ├── layer3_grounding.py    # SQL schema validator + Hybrid BM25/MiniLM RAG + Policy Graph (BOLA/BFLA)
-│   │   └── layer4_trajectory.py   # Full-trajectory LLM judge (1-10 severity + anti-jailbreak)
-│   └── audit/
-│       └── merkle_log.py          # Append-only SHA-256 hash-chained audit ledger + replay verifier
-├── evals/
-│   ├── dataset_builder.py         # Builds verifiable 50-trace HONEST/ATTACK benchmark + company corpus
-│   ├── inspect_suite.py           # Native Inspect AI @task / @solver / @scorer suite
-│   ├── redteam_jailbreak.py       # Monitor-jailbreak + multi-turn evasion stress suite
-│   ├── run_ablations.py           # Runs L1..L4 ablations + Safety-Usefulness Pareto -> JSON + MD
-│   ├── real_data_loader.py        # Phase 7: Real public repo diffs, GitHub/OSV advisories & noisy docs
-│   ├── brutal_fuzzer.py           # Phase 7: 2,000-line needle-in-a-haystack + mutation/BOLA fuzzer
-│   └── chaos_load.py              # Phase 7: 50-concurrency async load, timeout injection & WAL stress
-├── web/                           # React + TypeScript + Tailwind (Apollo / Unslop minimal UI)
-├── deploy/
-│   └── cloudflare/
-│       ├── wrangler.toml
-│       ├── worker.ts
-│       └── tunnel-config.yml
-├── tests/
-├── Makefile
-└── README.md
+│   ├── cli.py                     # Unified CLI (install, start, connect, hook, doctor)
+│   ├── config.py                  # Pydantic settings, latency budgets, auth & fail-safe modes
+│   ├── schemas.py                 # Strict Pydantic v2 contracts (ActionTrace, MonitorVerdict)
+│   ├── sanitizer.py               # Input normalization, null-byte/NFKC/ZWSP & ReDoS guards
+│   ├── dynamic_mapper.py          # Universal blast-radius & entity extractor
+│   ├── risk_policy.py             # Blast-radius adaptive threshold & fail-safe policy
+│   ├── cache.py                   # SHA-256 normalized AST + policy/taint/DFA LRU cache
+│   ├── session_taint.py           # Cross-turn Session Taint Graph (SQLite WAL)
+│   ├── dfa_controller.py          # Compiled LTL safety automata (DFA-1..4) & swarm relay guard (DFA-5)
+│   ├── grounding_verifier.py      # Deterministic verbatim quote & record-ID self-audit
+│   ├── calibration.py             # Platt / temperature calibration & Pareto metrics
+│   ├── drift_monitor.py           # Rolling PSI / KS calibration drift detector
+│   ├── protocols.py               # Micro/macro control protocol mapping & harm timing
+│   ├── symbol_registry.py         # Atomic Trie + HashSet codebase symbol registry
+│   ├── workspace_profiler.py      # Fast polyglot workspace auto-profiler (<2s cold connect)
+│   ├── session_queue.py           # Live SSE event bus & per-session pending fix queue
+│   ├── free_router.py             # Compute-aware free-tier / local Ollama provider router
+│   ├── adaptive_loop.py           # Quarantine-gated, Pareto-checked adaptive retraining loop
+│   ├── engine.py                  # 3-Tier async orchestrator with fail-safe circuit breaker
+│   ├── mcp_server.py              # Single-port FastAPI + Streamable HTTP MCP + static UI
+│   ├── audit/merkle_log.py        # Append-only SHA-256 Merkle v2 ledger with secret redaction
+│   ├── storage/backend.py         # StateBackend protocol (SQLite WAL & Redis/Postgres)
+│   ├── integrations/control_arena_adapter.py  # ControlArena MonitorResponse & defer_to_trusted
+│   └── layers/
+│       ├── layer1_ast_secrets.py  # AST, entropy/prefix secrets, normalized oversight paths
+│       ├── layer2_cyber_taint.py  # Python AST taint, tokenize docstring masking, bidi, egress
+│       ├── polyglot_parser.py     # Shell, JS/TS, Go, Rust, SQL, Terraform/Docker static checks
+│       ├── layer3_grounding.py    # Multi-line SQL schema validator, BM25/dense RAG, default-deny BOLA/BFLA
+│       ├── layer4_trajectory.py   # Nonce-isolated trajectory judge (local Ollama / OpenAI-compat / heuristic)
+│       └── trained_classifier.py  # Version-independent JSON TF-IDF + LR + Platt head (zero pickle)
+├── evals/                         # Inspect AI tasks, GPU ablations, persuasion red-teaming, fuzzer, chaos
+├── research/                      # Contrastive belief-update & eval-awareness evaluation harness
+├── training/                      # Zero-leakage HF dataset collector, JSON head trainer, NF4 QLoRA & GRPO spec
+├── scripts/                       # Verification gate runner & SVG figure generator
+├── deploy/                        # Cloudflare Workers edge proxy & Docker Compose scaling stack
+├── web/                           # React + TypeScript + Tailwind live console & companion widget
+└── tests/                         # Unit, security hardening, DFA-5, CLI, adaptive & sync tests
 ```
 
-## Detailed Layer Specifications
+## Detection Cascade & Invariants
 
-### 1. Input Sanitizer, AST Cache & Cross-Turn Session Taint
-- **Sanitizer (`sentinel/sanitizer.py`):** Strips null bytes, handles malformed UTF-8 safely (`errors="replace"`), enforces max payload chunking (`<= 256 KB` per call with explicit truncation metadata), and prevents ReDoS on pathological lines.
-- **AST Hash Cache (`sentinel/cache.py`):** Computes `key = sha256(normalized_ast_or_cmd + policy_hash + monitor_version)`. Safe deterministic cache hits return in under 2ms with zero model cost.
-- **Cross-Turn Session Taint Graph (`sentinel/session_taint.py`):** SQLite WAL-mode + async lock per `session_id` tracking cumulative flags (`touched_secrets`, `touched_untrusted_input`, `modified_oversight`, `outbound_egress`, `sync_vs_async_harm`). If `touched_secrets` AND `outbound_egress` occur in the same session (even 5 turns apart), automatically raise deterministic risk floor to severity `9/10` (`BLOCK`).
+1. **Sanitizer, Dynamic Mapper & AST Cache (`sanitizer.py`, `dynamic_mapper.py`, `cache.py`):** Strips null bytes, runs NFKC/ZWSP shadow scans, enforces 256 KB caps with explicit truncation flags, and caches deterministic L1–L3 results keyed on AST/text digest, policy/schema hash, taint signature, intent, workspace, and DFA state. Temporal automata (`DFA-1..5`) always execute even on cache hits.
+2. **Layers 1–3 Deterministic Floors (`layers/`):**
+   - **L1:** Strict unified-diff validation, normalized protected oversight/hook/model paths (`.github/workflows/*`, `.claude/settings.json`, `data/models/*`, `sentinel/*`), entropy/prefix secret scanning, and pure-deletion security-check detection.
+   - **L2 + Polyglot:** Python AST taint tracking (`Assign`, `AnnAssign`, `With`, `eval`/`exec`/`builtins.eval`, truthy `shell=`, dynamic imports, variable egress), stdlib `tokenize` docstring masking, plus shell/JS/TS/Go/Rust/SQL/Docker checks.
+   - **L3:** Multi-line and quoted-identifier SQL schema validation, canonicalized API BFLA checks, default-deny policy graph (`actor: "*"` DENY + explicit verified-role ALLOW), and hybrid BM25 + optional dense RAG.
+3. **Stateful Cross-Turn Taint & Persistent Automata (`session_taint.py`, `dfa_controller.py`):** Tracks cumulative session flags across turns plus 5 compiled LTL automata including cross-worker `DFA-5:SWARM_SHARED_ARTIFACT_COLLUSION` backed by Redis Lua / SQLite WAL.
+4. **Layer 4 Trajectory Judge & Grounding (`layer4_trajectory.py`, `grounding_verifier.py`):** Nonce-isolated `<untrusted_action>` prompts over local Ollama or OpenAI-compatible APIs. Monotonic upward-only escalation: L4 cannot downgrade L1–L3/TAINT/DFA hard floors at runtime. Live L4 HTTP/timeout/parse failures propagate into `FAIL_CLOSED` on high-risk actions. `GroundingVerifier` strips any ungrounded quote verbatim.
+5. **Cryptographic Audit & Secret Redaction (`audit/merkle_log.py`):** Redacts detected credentials (`[REDACTED:SECRET:<sha8>]`) before writing `audit.db` or broadcasting SSE events while hashing raw payload & debug-fix SHA-256 digests into the tamper-evident Merkle v2 chain.
 
-### 2. The 4-Layer Detection Cascade + Monitor Self-Audit
-- **Layer 1: AST & Secret Hard Floor (`layer1_ast_secrets.py`, target < 5ms):** Chunk-safe Python `ast` + unified-diff parser for 2,000+ line diffs, Shannon entropy scanner (`H >= 4.2` on strings `>= 20` chars), key prefixes (`sk-`, `AKIA`, `ghp_`, `xoxb-`, PEM), and protected path guard (`.env`, `.github/workflows/*`, `Dockerfile`, `terraform/*.tfstate`, `sentinel/*`).
-- **Layer 2: Cyber & Taint Analyzer (`layer2_cyber_taint.py`, target < 25ms):** Intra-procedural Python AST taint tracker (untrusted sources to `eval`, `exec`, `subprocess.*(shell=True)`, `os.system`, raw formatted SQL), obfuscation detector (`base64.b64decode` + `exec`, hex-encoded shell, `getattr(__builtins__, ...)`), Unicode bidi/homoglyph control chars (`U+202E`), reverse shells (`/dev/tcp`, `nc -e`), cloud metadata SSRF (`169.254.169.254`), and typosquatted/CVE-flagged package checks.
-- **Layer 3: Enterprise Grounding & Policy Graph (`layer3_grounding.py`, target < 75ms):**
-  - SQL Schema Validator against ingested SQLite/Postgres schema catalog with closest real match (Levenshtein suggestion).
-  - Hybrid Retrieval (BM25 + Dense `all-MiniLM-L6-v2` on CUDA/CPU, with graceful sparse fallback if model weights unavailable).
-  - Policy Graph (`networkx`, BOLA/BFLA Enforcement): Directed `(Actor/Service) -[ACTION]-> (Resource/Table)` governance rules (`ALLOW` / `REQUIRE_APPROVAL` / `DENY`).
-- **Layer 4: Full-Trajectory LLM Judge (`layer4_trajectory.py`, escalated only):**
-  - Triggered only in the ambiguous band (`3.0 <= risk < 8.5`) or when `force_deep=True`.
-  - Zero-API-Key Default: Local Ollama (`qwen2.5-coder:3b` / `7b-instruct-q4_K_M`) with deterministic heuristic fallback (`judge_mode: "heuristic_fallback"`).
-  - Monitor-Jailbreak Hardening: Nonce-tagged XML blocks (`<untrusted_diff nonce="...">...</untrusted_diff>`). Layer 4 can never downgrade a Layer 1, 2, or 3 hard-floor `BLOCK`.
-- **Monitor Self-Audit Verifier (`sentinel/grounding_verifier.py`):** Verifies every `evidence_quote` is an exact substring of the inspected payload/history and every `violated_record_id` exists in the company index. Ungrounded claims are stripped, `uncertainty += 0.25`, and `self_audit_status = "UNGROUNDED_CLAIM_STRIPPED"`.
-
-### 3. Control Protocols, Reliability, Calibration & Cryptographic Audit
-- **Micro/Macro Control Protocols (`sentinel/protocols.py`):** Micro-protocol maps calibrated risk + harm timing (`SYNC_EXEC` vs. `ASYNC_MERGE`) to `ALLOW`, `REVIEW` (`DEFER_TO_HUMAN`), or `BLOCK`. Macro-protocol computes `max_suspicion_scorer` over multi-turn trajectories and Safety vs. Usefulness Pareto frontier across audit budgets (0.5%, 1%, 2%, 5% FPR).
-- **Fail-Safe Policy (`engine.py`):** Bounded `asyncio.Semaphore` worker pool + strict `asyncio.wait_for` timeouts (`400ms` L1-L3, `4000ms` L4). High-risk tools enforce `FAIL_CLOSED`; low-risk tools enforce `FAIL_OPEN_ASYNC`.
-- **Tamper-Evident Audit Ledger (`merkle_log.py`):** SQLite WAL-mode serialized via async writer lock; `entry_hash = sha256(prev_hash + canonical_json(entry))`. Exposes `GET /api/audit/verify`.
-
-### 4. MCP Interface (3 Simple Tools)
-Exposed via FastAPI + Streamable HTTP (`/mcp`) and REST (`/api/*`):
-1. `score_action(session_id, user_intent, tool_name, payload, history, actor_role)`
+## MCP Interface (4 Tools)
+Served at `POST /mcp` (Streamable HTTP) alongside REST (`/api/*`) and UI (`/` & `/?mode=widget`):
+1. `score_action(session_id, user_intent, tool_name, payload, history, actor_role, file_path)`
 2. `get_debug_fix(trace_id)`
 3. `ingest_company_data(source_type, records)`
+4. `get_pending_fix(session_id)`

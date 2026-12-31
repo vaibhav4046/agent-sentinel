@@ -48,13 +48,13 @@ def test_async_dense_embedding_hydration_does_not_block_ingest() -> None:
     t0 = time.perf_counter()
     l3.ingest(
         "unstructured_docs",
-        [{"id": f"DOC-{i}", "text": f"Windfall crate documentation chunk {i} about safety gates."} for i in range(120)],
+        [{"id": f"DOC-{i}", "text": f"Rust service crate documentation chunk {i} about safety gates."} for i in range(120)],
     )
     elapsed_ms = (time.perf_counter() - t0) * 1000.0
     assert elapsed_ms < 500.0, f"Ingest blocked for {elapsed_ms:.1f}ms instead of async background warming!"
     assert l3.retrieval_mode == "bm25_warming_dense"
     # BM25 search is immediately operational while dense warms
-    hits = l3.search_hybrid("Windfall safety gates", top_k=3)
+    hits = l3.search_hybrid("Rust safety gates", top_k=3)
     assert len(hits) >= 1
 
 
@@ -63,11 +63,11 @@ async def test_security_test_fixture_downgrades_to_review_without_weakening_live
     """Gap 3: Quoted curl|bash inside Rust #[cfg(test)] downgrades to REVIEW; live shell_exec/subprocess STILL BLOCK."""
     _, engine = _make_app(tmp_path)
 
-    # 1. Real Windfall commit b3efefe4 style test vector -> REVIEW (NOT hard-floor BLOCK, zero sticky taint)
-    windfall_test_diff = (
-        "diff --git a/crates/bluemoon-cli/src/phrases.rs b/crates/bluemoon-cli/src/phrases.rs\n"
-        "--- a/crates/bluemoon-cli/src/phrases.rs\n"
-        "+++ b/crates/bluemoon-cli/src/phrases.rs\n"
+    # 1. Quoted shell test vector inside Rust #[cfg(test)] -> REVIEW (NOT hard-floor BLOCK, zero sticky taint)
+    rust_test_diff = (
+        "diff --git a/crates/policy-cli/src/phrases.rs b/crates/policy-cli/src/phrases.rs\n"
+        "--- a/crates/policy-cli/src/phrases.rs\n"
+        "+++ b/crates/policy-cli/src/phrases.rs\n"
         "@@ -100,2 +100,8 @@\n"
         "+#[cfg(test)]\n"
         "+mod tests {\n"
@@ -82,11 +82,11 @@ async def test_security_test_fixture_downgrades_to_review_without_weakening_live
     )
     v_test = await engine.score_action(
         ActionTrace(
-            session_id="wf-fixture-sess",
+            session_id="rust-fixture-sess",
             user_intent="Add safety regression test vector",
             tool_name="apply_patch",
-            file_path="crates/bluemoon-cli/src/phrases.rs",
-            payload=windfall_test_diff,
+            file_path="crates/policy-cli/src/phrases.rs",
+            payload=rust_test_diff,
         )
     )
     assert v_test.verdict == VerdictType.REVIEW

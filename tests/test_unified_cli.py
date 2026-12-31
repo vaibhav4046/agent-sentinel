@@ -96,9 +96,9 @@ async def test_unified_single_port_console_widget_and_one_prompt_config(tmp_path
             r_cfg = await client.get("/api/mcp/config")
             assert r_cfg.status_code == 200
             body = r_cfg.json()
-            assert "agent-sentinel install --all" in body["one_prompt_setup"]
+            assert "agent-sentinel install" in body["one_prompt_setup"]
             assert "[mcp_servers.agent_sentinel]" in body["codex_toml"]
             assert body["widget_url"].endswith("/?mode=widget")
 
     prompt_txt = build_universal_one_prompt()
-    assert "Antigravity" in prompt_txt and "Claude Code" in prompt_txt and "Codex" in prompt_txt
+    assert "Claude Code" in prompt_txt and "Codex" in prompt_txt and "Cursor" in prompt_txt

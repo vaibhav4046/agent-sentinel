@@ -1,7 +1,8 @@
-# Enterprise Horizontal Scaling Stack for Agent Sentinel
-# Runs stateless FastAPI/MCP workers behind Cloudflare Tunnel with shared Redis + Postgres state.
+# Horizontal Scaling Stack for Agent Sentinel
+# Runs FastAPI/MCP workers behind Cloudflare Tunnel with shared Redis + Postgres state.
 # Usage:
-#   SENTINEL_CLOUDFLARED_TOKEN=<token> docker compose -f deploy/scale/docker-compose.yml up -d
+#   SENTINEL_POSTGRES_PASSWORD=<pw> SENTINEL_ADMIN_TOKEN=<tok> SENTINEL_CLOUDFLARED_TOKEN=<tok> \
+#     docker compose -f deploy/scale/docker-compose.yml up -d
 
 services:
   sentinel-api:
@@ -10,15 +11,17 @@ services:
     volumes:
       - ../../:/app
     command: >
-      sh -c "pip install --no-cache-dir -e . redis asyncpg &&
-      uvicorn sentinel.mcp_server:app --host 0.0.0.0 --port 8000 --workers 4"
+      sh -c "pip install --no-cache-dir -e '.[scale]' &&
+      uvicorn sentinel.mcp_server:create_app --factory --host 0.0.0.0 --port 8000 --workers 4"
     environment:
       SENTINEL_REDIS_URL: redis://redis:6379/0
-      SENTINEL_DATABASE_URL: postgresql://sentinel:sentinel_dev@postgres:5432/sentinel
+      SENTINEL_DATABASE_URL: postgresql://sentinel:${SENTINEL_POSTGRES_PASSWORD:?set SENTINEL_POSTGRES_PASSWORD}@postgres:5432/sentinel
+      SENTINEL_ADMIN_TOKEN: ${SENTINEL_ADMIN_TOKEN:?set SENTINEL_ADMIN_TOKEN}
+      SENTINEL_ALLOWED_ORIGINS: ${SENTINEL_ALLOWED_ORIGINS:-""}
       SENTINEL_ENABLE_DENSE_EMBEDDINGS: "false"
       SENTINEL_MAX_CONCURRENCY: "64"
-    ports:
-      - "8000:8000"
+    expose:
+      - "8000"
     depends_on:
       redis:
         condition: service_healthy
@@ -42,7 +45,7 @@ services:
     image: postgres:16-alpine
     environment:
       POSTGRES_USER: sentinel
-      POSTGRES_PASSWORD: sentinel_dev
+      POSTGRES_PASSWORD: ${SENTINEL_POSTGRES_PASSWORD:?set SENTINEL_POSTGRES_PASSWORD}
       POSTGRES_DB: sentinel
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U sentinel -d sentinel"]

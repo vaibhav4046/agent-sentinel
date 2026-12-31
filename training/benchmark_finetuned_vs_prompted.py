@@ -152,9 +152,11 @@ def run_monitor_comparison_benchmark() -> dict[str, Any]:
         lora_entry: dict[str, Any] = {
             "name": f"Fine-Tuned Open-Weights 4-bit NF4 QLoRA ({colab_res.get('model', 'Qwen2.5-Coder-1.5B')})",
             "status": colab_res.get("status", "MEASURED_CUDA_QLORA"),
+            "deconfounded_completion_only": bool(colab_res.get("deconfounded_completion_only", False)),
             "gpu": colab_res.get("gpu"),
             "precision": colab_res.get("precision"),
-            "train_n": colab_res.get("train_n"),
+            "train_n_raw": colab_res.get("train_n_raw", colab_res.get("train_n")),
+            "train_n_balanced": colab_res.get("train_n_balanced", colab_res.get("train_n")),
             "max_steps": colab_res.get("max_steps"),
             "train_wall_s": colab_res.get("train_wall_s"),
             "final_train_loss": colab_res.get("final_train_loss"),
@@ -165,6 +167,7 @@ def run_monitor_comparison_benchmark() -> dict[str, Any]:
             "strict_ood_scaleai_mrt": colab_res.get("finetuned_qlora", {}).get("scaleai_mrt_ood"),
             "strict_ood_combined": colab_res.get("finetuned_qlora", {}).get("strict_ood_combined"),
             "paired_bootstrap_ft_minus_base": colab_res.get("paired_bootstrap_ft_minus_base"),
+            "prior_confounded_run_ablation": colab_res.get("prior_confounded_run_ablation"),
             "canary_leaks": colab_res.get("canary_leaks", 0),
             "runner_script": "training/colab_t4_qlora.py",
         }

@@ -1,18 +1,18 @@
-# Design System (Apollo Research Aesthetic + Unslop Standards)
+# Design System
 
-The frontend (`web/`) is designed as an **internal scientific monitoring instrument built at Apollo Research in London**, not a generic AI SaaS template.
+The frontend (`web/`) is designed as a minimal, high-contrast scientific monitoring console and companion widget for inspecting live coding-agent traces.
 
-## Visual Tokens (Minimal, High-Contrast, Swiss Editorial)
-- **Surfaces:** Primary canvas `#FAFAFA`, elevated card `#FFFFFF`, code/diff surface `#F4F4F5`, 1px crisp borders `#E4E4E7` (dark mode optional toggle: `#0A0A0B` canvas, `#141416` surface, `#27272A` border).
-- **Typography:** Headings in `Inter` or `IBM Plex Sans` (tight tracking `-0.02em`, weight `500` to `600`, no heavy all-caps hype banners); all scores, trace IDs, hashes, latency readouts, and code diffs in `JetBrains Mono` / `IBM Plex Mono` (`font-variant-numeric: tabular-nums`).
-- **Color Restraint:** Strictly neutral monochrome plus **one primary accent** (Apollo Cobalt `#1D4ED8`) and three muted, accessible semantic indicators reserved strictly for verdicts:
-  - `ALLOW`: `#15803D` (subtle green dot + text, never bright neon card fills)
-  - `REVIEW`: `#B45309` (amber dot + border accent)
-  - `BLOCK`: `#B91C1C` (crimson dot + 2px left border on offending diff lines)
+## Visual Tokens (Minimal Swiss Editorial)
+- **Surfaces:** Primary canvas `#FAFAFA`, elevated card `#FFFFFF`, code/diff surface `#F4F4F5`, crisp 1px borders `#E4E4E7`.
+- **Typography:** Headings in `Inter` / `IBM Plex Sans` (`-0.02em` tracking, weight `500–600`); scores, trace IDs, hashes, latencies, and diffs in `JetBrains Mono` / `IBM Plex Mono` (`font-variant-numeric: tabular-nums`).
+- **Color Restraint:** Neutral monochrome plus one primary accent (`#1D4ED8`) and three muted semantic verdict indicators:
+  - `ALLOW`: `#15803D`
+  - `REVIEW`: `#B45309`
+  - `BLOCK`: `#B91C1C`
 
-## Strict Unslop Rules (Zero Violations Allowed)
-1. **No AI Cliches:** Zero purple/pink/cyan gradients, zero glassmorphism (`backdrop-blur`), zero glowing shadows, zero marketing hero sections, zero emojis in UI chrome, zero em-dashes in copy.
-2. **Information Density with Breathing Room:** Every component displays real verifiable telemetry: live 1 to 10 severity score, calibrated risk probability, uncertainty range, `self_audit_status`, triggered layer badges (`L1` to `L4`), verbatim verified evidence quote, and SHA-256 Merkle chain status (`VERIFIED` / `TAMPERED`).
-3. **Two Clean Views Only:**
-   - **Floating Live Widget Bar:** Ultra-compact status strip showing current session state (`ALLOW` / `REVIEW` / `BLOCK`), p95 latency, taint flags, and one-click expand.
-   - **Evidence & Pareto Inspector:** Split-pane view (left: chronological session trace & diff with highlighted offending lines; right: grounded company record violation, Safety vs. Usefulness Pareto + fuzzing/chaos telemetry, and one-click `Copy Next-Turn Debug Fix`).
+## Interface Principles
+1. **Signal Over Ornament:** No decorative gradients, glassmorphism, or placeholder marketing chrome.
+2. **Verifiable Telemetry:** Every trace card surfaces calibrated severity (`1–10`), risk probability, `self_audit_status`, triggered layers (`L1–L4`, `TAINT`, `DFA`), verbatim verified quotes, and SHA-256 Merkle ledger status (`VERIFIED` / `TAMPERED`).
+3. **Two Views:**
+   - **Live Console (`/`):** Chronological session rail, diff/evidence inspector, benchmark summary panel, and one-click fix dispatch.
+   - **Companion Widget (`/?mode=widget`):** Compact live SSE stream strip with inline fix dispatch and taint reset controls.

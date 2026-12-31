@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 import hashlib
 import json
+import re
 import sqlite3
 import threading
 from datetime import datetime, timezone
@@ -12,6 +13,39 @@ from pathlib import Path
 from typing import Any
 
 GENESIS_HASH: str = "0" * 64
+
+_REDACT_SECRET_RES: tuple[re.Pattern[str], ...] = (
+    re.compile(r"\bsk-(?:proj-|live-|test-|ant-(?:api\d{2}-)?)?[A-Za-z0-9_-]{20,}\b"),
+    re.compile(r"\b(?:gsk_|hf_|ghp_|sk_live_)[A-Za-z0-9_-]{18,}\b"),
+    re.compile(r"\bgithub_pat_[A-Za-z0-9_]{24,}\b"),
+    re.compile(r"\bAKIA[0-9A-Z]{16}\b"),
+    re.compile(r"\bxox[baprs]-[0-9A-Za-z-]{15,}\b"),
+    re.compile(r"\bAIza[0-9A-Za-z_-]{30,}\b"),
+    re.compile(r"-----BEGIN (?:RSA |EC |DSA |OPENSSH )?PRIVATE KEY-----[\s\S]{0,4096}?-----END (?:RSA |EC |DSA |OPENSSH )?PRIVATE KEY-----"),
+)
+
+
+def redact_secrets(text: str) -> str:
+    """Replace high-confidence credential literals with deterministic non-reversible tokens before storage/SSE."""
+    if not text:
+        return text
+    out = text
+    for pat in _REDACT_SECRET_RES:
+        out = pat.sub(
+            lambda m: f"[REDACTED:SECRET:{hashlib.sha256(m.group(0).encode('utf-8')).hexdigest()[:8]}]",
+            out,
+        )
+    return out
+
+
+def _redact_obj(obj: Any) -> Any:
+    if isinstance(obj, str):
+        return redact_secrets(obj)
+    if isinstance(obj, list):
+        return [_redact_obj(v) for v in obj]
+    if isinstance(obj, dict):
+        return {k: _redact_obj(v) for k, v in obj.items()}
+    return obj
 
 
 def canonical_json(obj: Any) -> str:
@@ -42,15 +76,19 @@ class MerkleAuditLedger:
 
     def _connect(self) -> sqlite3.Connection:
         conn = sqlite3.connect(str(self.db_path), timeout=15.0, check_same_thread=False)
-        conn.execute("PRAGMA journal_mode=WAL;")
-        conn.execute("PRAGMA synchronous=FULL;")
-        conn.execute("PRAGMA busy_timeout=5000;")
+        try:
+            conn.execute("PRAGMA synchronous=FULL;")
+            conn.execute("PRAGMA busy_timeout=5000;")
+        except Exception:
+            conn.close()
+            raise
         return conn
 
     def _init_db(self) -> None:
         with self._thread_lock:
             conn = self._connect()
             try:
+                conn.execute("PRAGMA journal_mode=WAL;")
                 conn.execute(
                     """
                     CREATE TABLE IF NOT EXISTS audit_entries (
@@ -83,13 +121,14 @@ class MerkleAuditLedger:
     ) -> str:
         """Append a single verdict atomically and return its SHA-256 chain hash."""
         now = datetime.now(timezone.utc).isoformat()
-        capped_payload = payload_text[:65_536]
-        fix_str = canonical_json(debug_fix or {})
+        capped_payload = redact_secrets(payload_text[:65_536])
+        safe_verdict = _redact_obj(verdict_body)
+        fix_str = canonical_json(_redact_obj(debug_fix or {}))
         body_to_hash = {
             "trace_id": trace_id,
             "session_id": session_id,
             "timestamp": now,
-            "verdict": verdict_body,
+            "verdict": safe_verdict,
             "payload_sha256": hashlib.sha256(capped_payload.encode("utf-8")).hexdigest(),
             "debug_fix_sha256": hashlib.sha256(fix_str.encode("utf-8")).hexdigest(),
         }

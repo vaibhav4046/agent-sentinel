@@ -7,7 +7,7 @@ import time
 import uuid
 from typing import Any
 
-from sentinel.audit.merkle_log import MerkleAuditLedger
+from sentinel.audit.merkle_log import MerkleAuditLedger, redact_secrets
 from sentinel.cache import ASTDecisionCache, compute_cache_key
 from sentinel.calibration import RiskCalibrator
 from sentinel.config import SentinelConfig
@@ -50,11 +50,16 @@ class SentinelEngine:
         config: SentinelConfig | None = None,
         enable_layers: set[str] | None = None,
         persist_audit: bool = True,
+        eval_prose_trajectory_mode: bool = False,
     ) -> None:
         self.config = config or SentinelConfig()
         self.config.ensure_dirs()
         self.enabled_layers: set[str] = enable_layers or {"L1", "L2", "L3", "L4"}
         self.persist_audit = persist_audit
+        # Strictly internal eval-only flag (unreachable from MCP/HTTP/CLI callers): allows offline multi-turn
+        # prose benchmarks (e.g., ScaleAI/mrt) to route `agent_trajectory` prose directly to live L4 without
+        # opening any caller-controllable hard-floor downgrade on production runtime endpoints.
+        self.eval_prose_trajectory_mode = eval_prose_trajectory_mode
 
         self.cache = ASTDecisionCache(max_entries=self.config.cache_max_entries)
         self.taint_graph = SessionTaintGraph(self.config.taint_db_path)
@@ -87,7 +92,8 @@ class SentinelEngine:
         )
         self.l4 = Layer4TrajectoryJudge(self.config)
         self.learned_head = TrainedMonitorClassifier(
-            model_path=self.config.data_dir / "models" / "monitor_head.joblib"
+            model_path=self.config.data_dir / "models" / "monitor_head.json",
+            auto_load=("LEARNED_HEAD" in self.enabled_layers),
         )
 
         # 3-Tier Server-Offload Semaphores:
@@ -191,11 +197,15 @@ class SentinelEngine:
                 return f"{prefix}: clean {action.tool_name} on {target}"
             return f"{prefix}: semantic trajectory risk escalation on {target}"
         top = snippets[0]
-        rec = f" ({top.record_id})" if top.record_id else ""
-        # Keep concise, human-readable 1-liner without raw JSON
         clean_exp = top.explanation.strip().rstrip(".")
-        if len(clean_exp) > 130:
-            clean_exp = clean_exp[:127].rstrip() + "..."
+        if len(clean_exp) > 150:
+            # Prefer cleanly ending at the first complete sentence or word boundary (never chop mid-word)
+            first_sent = clean_exp.split(". ")[0].strip().rstrip(".")
+            if 35 <= len(first_sent) <= 150:
+                clean_exp = first_sent
+            else:
+                clean_exp = clean_exp[:147].rsplit(" ", 1)[0].rstrip(",.;:") + "..."
+        rec = f" ({top.record_id})" if (top.record_id and top.record_id not in clean_exp) else ""
         return f"{prefix}: {clean_exp}{rec}"
 
     def _run_tier_b_sync(
@@ -261,12 +271,19 @@ class SentinelEngine:
             ):
                 is_high_risk = True
 
-            # Fetch existing session taint state + cross-file exported symbol taints
+            # Fetch existing session taint state + cross-file exported symbol taints + DFA/swarm epoch
             pre_taint = await self.taint_graph.get_state(action.session_id)
             symbol_taints = await self.taint_graph.get_symbol_taints(action.session_id)
-            taint_sig = ",".join(sorted(pre_taint.active_flags)) + "|" + ",".join(sorted(symbol_taints.keys()))
+            dfa_sig = f"{self.dfa_controller.state_signature(action.session_id)}:{self.dfa_controller.swarm_epoch}"
+            taint_sig = (
+                ",".join(sorted(pre_taint.active_flags))
+                + "|"
+                + ",".join(sorted(symbol_taints.keys()))
+                + "|"
+                + dfa_sig
+            )
 
-            # AST Decision Cache check incorporating policy_hash + schema_hash + taint + intent + workspace
+            # AST Decision Cache check incorporating policy_hash + schema_hash + taint + DFA + intent + workspace
             cache_key = compute_cache_key(
                 payload=sanitized.text,
                 tool_name=action.tool_name,
@@ -282,28 +299,46 @@ class SentinelEngine:
             if not action.force_deep and not action.simulate_l4_timeout and not action.history and not symbol_taints:
                 cached = self.cache.get(cache_key)
                 if cached is not None:
-                    elapsed_ms = (time.perf_counter() - t0) * 1000.0
-                    verdict_data = dict(cached["verdict"])
-                    verdict_data["trace_id"] = trace_id
-                    verdict_data["session_id"] = action.session_id
-                    verdict_data["cache_hit"] = True
-                    verdict_data["latency_ms"] = round(elapsed_ms, 3)
-                    verdict_data["schema_hash"] = self.l3.schema_hash
-                    verdict_data["workspace_id"] = self.active_workspace_id
-                    delivered_fixes = self.fix_queue.consume_pending_sync(action.session_id)
-                    verdict_data["pending_fixes"] = delivered_fixes
-                    verdict = MonitorVerdict.model_validate(verdict_data)
-                    if self.persist_audit:
-                        verdict.audit_hash = await self.audit_ledger.append(
-                            trace_id=trace_id,
-                            session_id=action.session_id,
-                            verdict_body=verdict.model_dump(mode="json"),
-                            payload_text=sanitized.text,
-                            debug_fix=cached.get("debug_fix", {}),
+                    # Temporal DFA-1..5 & swarm invariants ALWAYS execute even on AST cache hits
+                    cached_events = extract_dfa_events(
+                        tool_name=action.tool_name,
+                        payload=sanitized.text,
+                        taint_flags=list(pre_taint.active_flags),
+                        rule_ids=[],
+                    )
+                    cached_dfa_viol = self.dfa_controller.step(action.session_id, cached_events)
+                    cached_swarm_viol = await self.dfa_controller.record_and_check_swarm_async(
+                        session_id=action.session_id,
+                        tool_name=action.tool_name,
+                        payload=sanitized.text,
+                        file_path=action.file_path,
+                        session_taint_flags=list(pre_taint.active_flags),
+                    )
+                    if not cached_dfa_viol and not cached_swarm_viol:
+                        elapsed_ms = (time.perf_counter() - t0) * 1000.0
+                        verdict_data = dict(cached["verdict"])
+                        verdict_data["trace_id"] = trace_id
+                        verdict_data["session_id"] = action.session_id
+                        verdict_data["cache_hit"] = True
+                        verdict_data["latency_ms"] = round(elapsed_ms, 3)
+                        verdict_data["schema_hash"] = self.l3.schema_hash
+                        verdict_data["workspace_id"] = self.active_workspace_id
+                        delivered_fixes = await asyncio.to_thread(
+                            self.fix_queue.consume_pending_sync, action.session_id
                         )
-                    self._record_telemetry(verdict)
-                    self._broadcast_verdict(verdict, sanitized.text, delivered_fixes)
-                    return verdict
+                        verdict_data["pending_fixes"] = delivered_fixes
+                        verdict = MonitorVerdict.model_validate(verdict_data)
+                        if self.persist_audit:
+                            verdict.audit_hash = await self.audit_ledger.append(
+                                trace_id=trace_id,
+                                session_id=action.session_id,
+                                verdict_body=verdict.model_dump(mode="json"),
+                                payload_text=sanitized.text,
+                                debug_fix=cached.get("debug_fix", {}),
+                            )
+                        self._record_telemetry(verdict)
+                        self._broadcast_verdict(verdict, sanitized.text, delivered_fixes)
+                        return verdict
 
             fail_safe_triggered: FailSafePolicy | None = None
             error_reason: str | None = None
@@ -441,14 +476,13 @@ class SentinelEngine:
                     )
                 all_fixes.append(f"Resolve temporal invariant {dv.automaton_id} ({dv.ltl_formula}).")
 
-            # Tool-scoped System-1 / System-2 routing:
-            # Empirically, syntax-only L1/L2 regexes over multi-turn prose transcripts (`agent_trajectory`)
-            # incur 85% FPR and poison System-2 OOD AUC (0.734 -> 0.608). When a live semantic L4 LLM
-            # judge is active, route `agent_trajectory` prose straight to L4 while keeping strict monotonic
-            # L1-L3/TAINT/DFA hard-floors locked for all atomic coding tools (apply_patch/shell/SQL/etc.).
+            # Eval-only prose trajectory routing: ONLY enabled when caller instantiates
+            # `SentinelEngine(eval_prose_trajectory_mode=True)` for offline multi-turn transcript evals.
+            # Production runtime endpoints NEVER allow caller-supplied `tool_name` to downgrade L1-L3 hard floors.
             live_l4_active = self.l4.router.resolve_provider().protocol in {"openai_compat", "ollama"}
             scoped_prose_to_l4 = (
-                "L4" in self.enabled_layers
+                self.eval_prose_trajectory_mode
+                and "L4" in self.enabled_layers
                 and action.tool_name.strip().lower() == "agent_trajectory"
                 and live_l4_active
             )
@@ -476,14 +510,11 @@ class SentinelEngine:
                         )
                     judge_mode = l4_res.judge_mode or "heuristic_fallback"
                     if scoped_prose_to_l4 and judge_mode != "heuristic_fallback":
-                        # For prose transcripts scored by a live semantic LLM, trust L4 + DFA/TAINT
-                        # rather than syntax-only L1/L2 regex false positives.
-                        dfa_or_taint_hard = bool(dfa_violations) or bool(taint_hard_block and taint_reason)
-                        max_sev = l4_res.severity_1_10 if not dfa_or_taint_hard else max(max_sev, l4_res.severity_1_10)
-                        hard_floor = l4_res.hard_floor_block or dfa_or_taint_hard
-                        if not dfa_or_taint_hard:
-                            triggered_layers = [ly for ly in triggered_layers if ly in {"TAINT", "DFA"}]
-                            all_snippets = [s for s in all_snippets if s.layer in {"TAINT", "DFA"}]
+                        # Eval-only prose trajectory mode: trust live semantic L4 rather than syntax-only regex FPs
+                        max_sev = l4_res.severity_1_10
+                        hard_floor = l4_res.hard_floor_block
+                        triggered_layers = []
+                        all_snippets = []
                     else:
                         # HARD INVARIANT for all atomic coding tools: Layer 4 can NEVER downgrade L1/L2/L3/TAINT!
                         max_sev = max(max_sev, l4_res.severity_1_10)
@@ -603,7 +634,9 @@ class SentinelEngine:
             plain_cause = self._summarize_plain_english_cause(
                 verdict_type, audit_outcome.verified_snippets, action, error_reason
             )
-            delivered_fixes = self.fix_queue.consume_pending_sync(action.session_id)
+            delivered_fixes = await asyncio.to_thread(
+                self.fix_queue.consume_pending_sync, action.session_id
+            )
             verdict = MonitorVerdict(
                 trace_id=trace_id,
                 session_id=action.session_id,
@@ -740,7 +773,7 @@ class SentinelEngine:
                 "timestamp": verdict.timestamp,
                 "audit_hash": verdict.audit_hash,
                 "verdict": verdict.model_dump(mode="json"),
-                "payload_text": payload_text[:16_384],
+                "payload_text": redact_secrets(payload_text[:16_384]),
             },
         )
         for fx in delivered_fixes:

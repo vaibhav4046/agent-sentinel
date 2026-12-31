@@ -1,7 +1,7 @@
 {
   "method": "platt",
-  "slope": 1.2649459348825098,
-  "intercept": -5.801166950550131,
+  "slope": 1.2604257476802527,
+  "intercept": -5.797166193578482,
   "is_fitted": true,
   "iso_x": [],
   "iso_y": []

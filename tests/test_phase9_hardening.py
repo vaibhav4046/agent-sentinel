@@ -156,7 +156,7 @@ def test_trained_classifier_leakage_free_and_qlora_dry_run(tmp_path: Path) -> No
     fit_info = clf.fit([texts[i] for i in train_idx], [feats[i] for i in train_idx], [labels[i] for i in train_idx])
     assert fit_info["fitted"] is True
 
-    model_file = tmp_path / "monitor_head.joblib"
+    model_file = tmp_path / "monitor_head.json"
     clf.save(model_file)
     reloaded = TrainedMonitorClassifier(model_path=model_file)
     assert reloaded.is_fitted is True

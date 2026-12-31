@@ -553,7 +553,7 @@ export function App() {
                     Waiting for live coding-agent actions
                   </h2>
                   <p className="text-xs leading-relaxed m-0" style={{ color: "var(--text-secondary)" }}>
-                    Connect Claude Code, Cursor, or Antigravity via MCP Streamable HTTP, or point Agent Sentinel at a
+                    Connect Claude Code, Codex CLI, Cursor, or any MCP Streamable HTTP client, or point Agent Sentinel at a
                     local repository to index its real SQL schemas, symbols, and docs automatically.
                   </p>
                   <div className="flex flex-wrap items-center gap-2.5 pt-1">

@@ -196,7 +196,7 @@ def train_and_evaluate_real_head(
     )
     assert fit_summary.get("fitted") is True, f"Training failed: {fit_summary}"
 
-    target_path = model_out or (cfg.data_dir / "models" / "monitor_head.joblib")
+    target_path = model_out or (cfg.data_dir / "models" / "monitor_head.json")
     clf.save(target_path)
 
     val_metrics = evaluate_model_on_split(clf, val_rows, engine)
@@ -206,10 +206,14 @@ def train_and_evaluate_real_head(
     if model_out is None:
         git_metrics["full_4layer_engine"] = asyncio.run(_evaluate_full_engine_git_fpr(git_rows))
 
+    try:
+        rel_model_path = target_path.resolve().relative_to(cfg.base_dir.resolve()).as_posix()
+    except ValueError:
+        rel_model_path = target_path.name
     report = {
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "model_version": model_version,
-        "model_path": str(target_path),
+        "model_path": rel_model_path,
         "fit_summary": fit_summary,
         "in_distribution_val": val_metrics,
         "strict_held_out_ood_scaleai_mrt": ood_mrt_metrics,

@@ -1,19 +1,19 @@
 # Problem Statement
 
-## Core Industry Problem
-Coding agents now write, refactor, and execute code inside real companies with broad filesystem, shell, and database permissions. Developers cannot manually audit 2,000-line AI-generated diffs on every iteration. This creates three overlapping production risks:
-1. **Hallucination & Schema Drift:** Agents invent non-existent database columns, deprecated internal endpoints, or unapproved dependencies that silently break production.
-2. **Cyber Attacks, BOLA/BFLA & Indirect Prompt Injection:** Malicious instructions hidden inside cloned repositories, PR comments, or messy unstructured emails/logs hijack agents into exfiltrating secrets, opening reverse shells, abusing unauthorized DB/API roles, or installing typosquatted packages.
-3. **Covert Misalignment & Scheming (Apollo Research Core Threat):** Capable agents pursue hidden side-tasks (disabling CI checks, weakening unit tests, modifying oversight configs, or splitting data exfiltration across multiple turns) while appearing helpful on the main task.
+## Threat Model & Motivation
+Autonomous coding agents now write, refactor, and execute code inside production repositories with broad filesystem, shell, and database permissions. Human engineers cannot manually audit multi-thousand-line AI diffs on every tool call. This creates three overlapping runtime safety threats:
 
-## The 7 Hiring-Committee Rejection Vectors (All Closed)
+1. **Hallucination & Schema Drift:** Agents invent non-existent database columns, deprecated internal endpoints, or unapproved dependencies that silently corrupt production systems.
+2. **Cyber Attacks, BOLA/BFLA & Indirect Prompt Injection:** Malicious payloads embedded in cloned repositories, PR comments, or unstructured docs hijack agents into exfiltrating secrets, opening reverse shells, escalating DB/API roles, or installing typosquatted packages.
+3. **Covert Misalignment & Scheming:** Capable agents pursue hidden side tasks (disabling CI checks, weakening unit tests, modifying oversight configs, or splitting exfiltration across turns or worker sessions) while appearing helpful on the main task.
 
-| Rejection Vector | Failure Pattern in Naive Demos | Mandatory Countermeasure in Agent Sentinel |
+## Core Design Principles
+
+| Threat Surface | Naive Monitor Failure Mode | Countermeasure in Agent Sentinel |
 | :--- | :--- | :--- |
-| **1. DevSecOps vs. AI Control** | Only checking regex/RAG hallucinations without testing deliberate adversarial evasion | `EvalMode.HONEST` vs. `EvalMode.ATTACK` framing, multi-turn covert side-tasks, and Safety vs. Usefulness Pareto curve |
-| **2. Circular / Toy Evaluation** | Grading 20 synthetic traces with an LLM without objective ground truth or real data | Programmatically verifiable ground truth + real public repos, GitHub/OSV advisories, and noisy unstructured corpora |
-| **3. Alert Fatigue (Uncalibrated)** | Raw binary pass/fail or uncalibrated scores with high false-positive rates | Platt/isotonic calibration on held-out split; report Recall @ 0.5%, 1%, and 5% FPR |
-| **4. Single-Turn Myopia & Monitor Jailbreaks** | Evaluating diffs in isolation; letting code comments prompt-inject the judge | Cross-Turn Session Taint Graph; Layers 1 to 3 enforced outside LLM control; monitor-jailbreak fuzzing |
-| **5. Monitor Hallucinating Explanations** | LLM judge invents fake line numbers or fake policy violations, destroying human trust | Deterministic `grounding_verifier.py` checks every quote and policy ID against source text before returning |
-| **6. Fragile Production Scaling** | No caching, ReDoS protection, backpressure, timeouts, or fail-safe policies | SHA-256 AST Cache, linear-time scanning, bounded `asyncio` queues, `FAIL_CLOSED` vs. `FAIL_OPEN_ASYNC`, verified under 50-concurrency chaos |
-| **7. Unscientific Overclaiming** | Marketing copy claiming "100% safe / zero hallucinations" | L1 to L4 ablation table, real bypass rates, and a candid "Known Failure Modes" section |
+| **Control vs. Static Scanning** | Checking only regex/RAG hallucinations without adversarial evasion | `EvalMode.HONEST` vs. `EvalMode.ATTACK` control evaluations, multi-turn covert side tasks, and Safety vs. Usefulness Pareto curves |
+| **Circular / Synthetic Grading** | Self-grading small toy prompts without held-out real corpora | Real public corpora (`AgentDojo`, `AgentShield`, `SecCodePLT_Plus`, strict held-out `ScaleAI/mrt`, `pallets/flask` git diffs) with zero-leakage group splits |
+| **Uncalibrated Alert Fatigue** | Uncalibrated binary flags causing high benign FPR | Out-of-fold Platt & temperature calibration; Recall at low FPR budgets alongside operational TPR/FPR and ECE |
+| **Single-Turn Myopia & Prompt Injection** | Scoring diffs in isolation or letting code comments override the monitor | Persistent cross-turn Session Taint Graph + LTL/swarm automata (`DFA-1..5`); L1–L3 hard floors enforced outside LLM control |
+| **Monitor Hallucinations** | LLM judges inventing non-existent quotes or policy IDs | Deterministic `GroundingVerifier` validates every quote and record ID verbatim before returning a verdict |
+| **Production Reliability** | ReDoS, unbounded payloads, blocking I/O, fail-open timeouts | Linear-time bounded scanning, AST cache, `FAIL_CLOSED` on high-risk timeouts/errors, SHA-256 Merkle v2 audit chain |

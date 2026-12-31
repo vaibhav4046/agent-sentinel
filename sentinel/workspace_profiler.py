@@ -67,15 +67,19 @@ class WorkspaceProfiler:
 
     def _connect(self) -> sqlite3.Connection:
         conn = sqlite3.connect(str(self.db_path), timeout=10.0, check_same_thread=False)
-        conn.execute("PRAGMA journal_mode=WAL;")
-        conn.execute("PRAGMA synchronous=NORMAL;")
-        conn.execute("PRAGMA busy_timeout=5000;")
+        try:
+            conn.execute("PRAGMA synchronous=NORMAL;")
+            conn.execute("PRAGMA busy_timeout=5000;")
+        except Exception:
+            conn.close()
+            raise
         return conn
 
     def _init_db(self) -> None:
         with self._lock:
             conn = self._connect()
             try:
+                conn.execute("PRAGMA journal_mode=WAL;")
                 conn.execute(
                     """
                     CREATE TABLE IF NOT EXISTS workspaces (
@@ -319,7 +323,10 @@ class WorkspaceProfiler:
                 # Reject symlinks and sensitive secret/credential files to prevent workspace escape & exfiltration
                 if item.is_symlink():
                     continue
-                if any(tok in low_name for tok in ("secret", "credential", "vault.json", "id_rsa", "id_ed25519")) or low_name.endswith((".key", ".pem", ".p12")):
+                if any(
+                    tok in low_name
+                    for tok in ("secret", "credential", "vault.json", "id_rsa", "id_ed25519", "auth.json", "token", "password")
+                ) or low_name.endswith((".key", ".pem", ".p12", ".log")) or low_name == ".env" or low_name.startswith(".env.") and low_name not in allowed_names:
                     continue
                 if item.suffix.lower() not in allowed_exts and low_name not in allowed_names and not low_name.startswith("dockerfile."):
                     continue

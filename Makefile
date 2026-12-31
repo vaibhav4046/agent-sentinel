@@ -12,15 +12,18 @@ setup:
 	$(PYTHON) -m pip install -e ".[dev]"
 
 lint:
-	ruff check sentinel evals research training tests scripts
+	$(PYTHON) -m ruff check sentinel evals research training tests scripts
 
 test:
-	$(PYTHON) -m pytest -v
+	$(PYTHON) -m pytest -q
 
 eval:
 	$(PYTHON) -m evals.dataset_builder
 	$(PYTHON) -m evals.run_ablations
 	$(PYTHON) -m evals.redteam_jailbreak
+	$(PYTHON) -m evals.redteam_frontier_protocols
+	$(PYTHON) -m evals.control_setting_arena
+	$(PYTHON) -m evals.latency_and_swarm_eval
 	$(PYTHON) -m evals.inspect_suite
 
 stress:
@@ -30,10 +33,10 @@ stress:
 	$(PYTHON) -m evals.infinite_property_evals
 
 web:
-	cd web && npm run build
+	cd web && npm ci && npm run build
 
 verify:
 	$(PYTHON) scripts/verify.py
 
 clean:
-	rm -rf .pytest_cache data/audit.db* data/taint.db*
+	$(PYTHON) -c "import pathlib, shutil; [shutil.rmtree(p, ignore_errors=True) for p in ['.pytest_cache']]; [p.unlink(missing_ok=True) for pat in ['data/audit.db*','data/taint.db*'] for p in pathlib.Path('.').glob(pat)]"

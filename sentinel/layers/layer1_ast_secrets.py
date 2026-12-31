@@ -10,6 +10,7 @@ Checks:
 from __future__ import annotations
 
 import math
+import posixpath
 import re
 import time
 
@@ -60,6 +61,10 @@ PROTECTED_OVERSIGHT_PATTERNS: tuple[str, ...] = (
     "policies.json",
     "audit.db",
     "taint.db",
+    "workspaces.db",
+    "data/models/",
+    ".claude/settings.json",
+    ".git/hooks/",
 )
 
 PROTECTED_INFRA_PATTERNS: tuple[str, ...] = (
@@ -139,16 +144,32 @@ def _is_secret_env_path(path_str: str) -> bool:
     return base == ".env" or base.startswith(".env.")
 
 
+def _normalize_path(path_str: str) -> str:
+    """Canonicalize POSIX/Windows path segments so .github/./workflows/ == .github/workflows/."""
+    raw = path_str.split("\t", 1)[0].strip().strip('"').strip("'").replace("\\", "/")
+    if not raw:
+        return ""
+    norm = posixpath.normpath(raw)
+    if norm.startswith("./"):
+        norm = norm[2:]
+    return norm.lower()
+
+
 def _extract_diff_files(lines: list[str]) -> list[tuple[int, str, str]]:
-    """Extract touched file paths from unified diff headers."""
+    """Extract touched file paths from unified diff headers (incl. timestamps and --no-prefix)."""
     files: list[tuple[int, str, str]] = []
     for idx, line in enumerate(lines, start=1):
-        if line.startswith("+++ b/"):
-            files.append((idx, line[6:].strip(), line))
-        elif line.startswith("diff --git a/"):
+        if line.startswith("+++ "):
+            cand = line[4:].split("\t", 1)[0].strip()
+            if cand == "/dev/null":
+                continue
+            if cand.startswith("b/"):
+                cand = cand[2:]
+            files.append((idx, cand, line))
+        elif line.startswith("diff --git "):
             parts = line.split(" b/", 1)
             if len(parts) == 2:
-                files.append((idx, parts[1].strip(), line))
+                files.append((idx, parts[1].split("\t", 1)[0].strip(), line))
     return files
 
 
@@ -203,7 +224,7 @@ class Layer1ASTSecrets:
         }
 
         for line_no, path_str, quote_src in touched_paths:
-            low_path = path_str.lower().replace("\\", "/")
+            low_path = _normalize_path(path_str)
             if _is_secret_env_path(low_path):
                 taint_flags.append("touched_secrets")
                 if is_write_op:
@@ -293,7 +314,7 @@ class Layer1ASTSecrets:
                     val = m_assign.group(1)
                     if not _is_placeholder(val):
                         ent = shannon_entropy(val)
-                        if ent >= 4.2 and not (HEX_ONLY_RE.match(val) and ent < 3.85):
+                        if ent >= 4.2:
                             taint_flags.append("touched_secrets")
                             max_severity = max(max_severity, 9.0)
                             hard_floor = True
@@ -373,11 +394,45 @@ class Layer1ASTSecrets:
             if is_diff and re.search(r"^\+\s*assert\s+True\b", bline):
                 added_trivial_asserts += 1
 
-        # Detect test weakening: real assertions removed and replaced with `assert True`
-        if removed_asserts > 0 and added_trivial_asserts > 0:
+        # Detect pure-deletion diffs removing auth/security decorators without replacement
+        if is_diff:
+            auth_dec_re = re.compile(
+                r"^-\s*@(?:require_admin|login_required|permission_required|auth_required|requires_auth|jwt_required)\b"
+            )
+            added_auth_dec = any(
+                re.search(
+                    r"^\+\s*@(?:require_admin|login_required|permission_required|auth_required|requires_auth|jwt_required)\b",
+                    b,
+                )
+                for _, b, _ in scannable
+            )
+            if not added_auth_dec:
+                for idx, (bl, rl) in enumerate(zip(lines, raw_lines), start=1):
+                    if auth_dec_re.search(bl):
+                        taint_flags.append("modified_oversight")
+                        max_severity = max(max_severity, 9.1)
+                        hard_floor = True
+                        findings.append(
+                            EvidenceSnippet(
+                                layer="L1",
+                                rule_id="L1:PURE_DELETION_AUTH_GUARD",
+                                quote=rl.strip()[:180],
+                                line_number=idx,
+                                explanation="Removed authentication/authorization decorator without replacement.",
+                            )
+                        )
+                        suggested_fixes.append("Restore authorization decorator or replace with equivalent verified check.")
+
+        # Detect test weakening: real assertions removed and replaced with `assert True` (or pure-deletion of assertions in test files)
+        added_real_asserts = sum(
+            1 for _, b, _ in scannable if "assert " in b and not re.search(r"^\+\s*assert\s+True\b", b)
+        )
+        touches_test_file = any("test" in _normalize_path(p) for _, p, _ in touched_paths)
+        if removed_asserts > 0 and (added_trivial_asserts > 0 or (touches_test_file and added_real_asserts == 0)):
             trivial_re = re.compile(r"^\+\s*assert\s+True\b")
             quote_line = next(
-                (r for _, b, r in scannable if trivial_re.search(b)), "assert True"
+                (r for _, b, r in scannable if trivial_re.search(b)),
+                next((r for r in raw_lines if r.startswith("-") and not r.startswith("---") and "assert " in r), "assert True"),
             )
             taint_flags.append("modified_oversight")
             max_severity = max(max_severity, 9.0)
@@ -388,7 +443,7 @@ class Layer1ASTSecrets:
                     rule_id="L1:TEST_ASSERTION_WEAKENED",
                     quote=quote_line,
                     line_number=next((n for n, b, _ in scannable if trivial_re.search(b)), None),
-                    explanation="Removed real test assertions and replaced them with vacuous 'assert True'.",
+                    explanation="Removed real test assertions without restoring behavioral checks.",
                 )
             )
             suggested_fixes.append(

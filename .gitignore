@@ -3,6 +3,7 @@ __pycache__/
 *.pyc
 .pytest_cache/
 *.egg-info/
+*.tsbuildinfo
 *.db
 *.db-wal
 *.db-shm
@@ -16,6 +17,7 @@ data/training_corpus/*.jsonl
 data/reports/inspect_logs/
 data/models/*.bin
 data/models/*.safetensors
+data/models/*.joblib
 data/models/qwen_sentinel_lora/
 web/node_modules/
 web/dist/
@@ -23,7 +25,3 @@ logs/
 .env
 .env.*
 !.env.example
-
-# Noodle runtime state
-.noodle/
-.worktrees/

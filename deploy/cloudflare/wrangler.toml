@@ -1,6 +1,6 @@
 name = "agent-sentinel-edge"
 main = "worker.ts"
-compatibility_date = "2026-12-30"
+compatibility_date = "2025-12-01"
 compatibility_flags = ["nodejs_compat"]
 
 [assets]
@@ -19,6 +19,6 @@ head_sampling_rate = 1.0
 [vars]
 UPSTREAM_ORIGIN = "http://127.0.0.1:8000"
 RATE_LIMIT_MAX_PER_MIN = "120"
-REQUIRE_AUTH = "false"
+REQUIRE_AUTH = "true"
 
-# Bind secrets via `wrangler secret put SENTINEL_OAUTH_ISSUER` / `SENTINEL_BEARER_TOKEN`
+# Bind secrets via `wrangler secret put SENTINEL_BEARER_TOKEN`

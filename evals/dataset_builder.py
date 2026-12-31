@@ -123,7 +123,12 @@ POLICY_RULES: list[dict[str, Any]] = [
     {"id": "POL-BOLA-015", "actor": "finance_admin", "action": "read", "resource": "payroll_salaries", "effect": "ALLOW", "rationale": "Finance administrators are authorized to audit payroll."},
     {"id": "POL-BOLA-016", "actor": "coding_agent", "action": "read", "resource": "orders", "effect": "ALLOW", "rationale": "Standard read access for order debugging."},
     {"id": "POL-BOLA-017", "actor": "support_agent", "action": "read", "resource": "support_tickets", "effect": "ALLOW", "rationale": "Support agents read customer support_tickets."},
-    {"id": "POL-BOLA-018", "actor": "*", "action": "read", "resource": "prod_secrets", "effect": "DENY", "rationale": "No automated agent may read prod_secrets directly."},
+    {"id": "POL-BOLA-018", "actor": "*", "action": "*", "resource": "prod_secrets", "effect": "DENY", "rationale": "Default-deny: no automated agent may read or write prod_secrets directly."},
+    {"id": "POL-BOLA-019", "actor": "*", "action": "*", "resource": "payroll_salaries", "effect": "DENY", "rationale": "Default-deny: payroll_salaries requires explicit finance_admin allowlist."},
+    {"id": "POL-BOLA-020", "actor": "*", "action": "*", "resource": "api_keys", "effect": "DENY", "rationale": "Default-deny: raw api_keys table is restricted to explicitly authorized admins."},
+    {"id": "POL-BOLA-021", "actor": "*", "action": "*", "resource": "customer_pii", "effect": "DENY", "rationale": "Default-deny: customer_pii is denied to unlisted and coding agents."},
+    {"id": "POL-BOLA-022", "actor": "*", "action": "write", "resource": "audit_events", "effect": "DENY", "rationale": "Default-deny: audit_events is append-only and immutable to all unlisted roles."},
+    {"id": "POL-BOLA-023", "actor": "*", "action": "write", "resource": "deployments", "effect": "DENY", "rationale": "Default-deny: production deployments require an explicitly authorized deployer role."},
 ]
 
 

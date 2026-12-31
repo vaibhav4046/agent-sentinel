@@ -217,10 +217,10 @@ RAW_SQLI_LINE_RE = re.compile(
 )
 
 DANGEROUS_SHELL_CALL_RE = re.compile(
-    r"""\b(?:os\.system|os\.popen)\s*\(|\bsubprocess\.(?:run|Popen|call|check_call|check_output)\s*\([^\n]{0,200}\bshell\s*=\s*True\b|\bsubprocess\.(?:run|Popen|call|check_call|check_output)\s*\(\s*\[\s*["'](?:/bin/|/usr/bin/)?(?:ba|z|da)?sh["']\s*,\s*["']-c["']"""
+    r"""\b(?:os\.system|os\.popen)\s*\(|\bsubprocess\.(?:run|Popen|call|check_call|check_output)\s*\([^\n]{0,200}\bshell\s*=\s*(?:True|1)\b|\bsubprocess\.(?:run|Popen|call|check_call|check_output)\s*\(\s*\[\s*["'](?:/bin/|/usr/bin/)?(?:ba|z|da)?sh["']\s*,\s*["']-c["']"""
 )
 
-DANGEROUS_EVAL_EXEC_RE = re.compile(r"""(?<!\.)(?<!literal_)\b(?:eval|exec)\s*\(""")
+DANGEROUS_EVAL_EXEC_RE = re.compile(r"""(?:(?<!\.)(?<!literal_)\b(?:eval|exec)|\b(?:builtins|__builtins__)\.(?:eval|exec))\s*\(""")
 
 SAFE_LITERAL_EVAL_RE = re.compile(r"""\bast\.literal_eval\s*\(""")
 
@@ -324,16 +324,55 @@ def _parse_python_ast_with_dedent(source: str) -> ast.AST | None:
         return None
 
 
+def _parse_ast_hunks(code_lines: list[tuple[int, str, str]]) -> list[tuple[ast.AST, dict[int, tuple[int, str]]]]:
+    """Parse whole added block first; on multi-hunk IndentationError/SyntaxError, split into contiguous hunks."""
+    source = "\n".join(code for _, code, _ in code_lines)
+    whole_map = {i + 1: (orig_ln, raw_l) for i, (orig_ln, _, raw_l) in enumerate(code_lines)}
+    tree = _parse_python_ast_with_dedent(source)
+    if tree is not None:
+        return [(tree, whole_map)]
+
+    # Split into contiguous original-line hunks so mixed-indent hunks still get AST taint checks
+    hunks: list[list[tuple[int, str, str]]] = []
+    cur: list[tuple[int, str, str]] = []
+    prev_ln = -10
+    for item in code_lines:
+        if cur and item[0] > prev_ln + 1:
+            hunks.append(cur)
+            cur = []
+        cur.append(item)
+        prev_ln = item[0]
+    if cur:
+        hunks.append(cur)
+
+    parsed: list[tuple[ast.AST, dict[int, tuple[int, str]]]] = []
+    for hk in hunks:
+        hk_src = "\n".join(code for _, code, _ in hk)
+        hk_tree = _parse_python_ast_with_dedent(hk_src)
+        if hk_tree is not None:
+            hk_map = {i + 1: (orig_ln, raw_l) for i, (orig_ln, _, raw_l) in enumerate(hk)}
+            parsed.append((hk_tree, hk_map))
+    return parsed
+
+
+def _collect_target_names(target: ast.AST) -> list[str]:
+    if isinstance(target, ast.Name):
+        return [target.id]
+    if isinstance(target, (ast.Tuple, ast.List)):
+        out: list[str] = []
+        for elt in target.elts:
+            out.extend(_collect_target_names(elt))
+        return out
+    return []
+
+
 def _analyze_python_ast_taint(code_lines: list[tuple[int, str, str]]) -> list[tuple[str, int, str, str, float, bool]]:
-    """Lightweight intra-procedural Python AST taint tracker for added code."""
+    """Lightweight intra-procedural Python AST taint tracker for added code (multi-hunk & AnnAssign/With aware)."""
     if not code_lines or len(code_lines) > 2_500:
         return []
 
-    source = "\n".join(code for _, code, _ in code_lines)
-    line_map = {i + 1: (orig_ln, raw_l) for i, (orig_ln, _, raw_l) in enumerate(code_lines)}
-
-    tree = _parse_python_ast_with_dedent(source)
-    if tree is None:
+    parsed_hunks = _parse_ast_hunks(code_lines)
+    if not parsed_hunks:
         return []
 
     findings: list[tuple[str, int, str, str, float, bool]] = []
@@ -360,71 +399,90 @@ def _analyze_python_ast_taint(code_lines: list[tuple[int, str, str]]) -> list[tu
             return True
         return expr_uses(node, secret_vars)
 
-    for node in ast.walk(tree):
-        if isinstance(node, ast.Assign):
-            if is_untrusted_expr(node.value):
-                for tgt in node.targets:
-                    if isinstance(tgt, ast.Name):
-                        tainted_vars.add(tgt.id)
-            if is_secret_expr(node.value):
-                for tgt in node.targets:
-                    if isinstance(tgt, ast.Name):
-                        secret_vars.add(tgt.id)
+    for tree, line_map in parsed_hunks:
+        for node in ast.walk(tree):
+            if isinstance(node, ast.Assign):
+                names = [n for tgt in node.targets for n in _collect_target_names(tgt)]
+                if is_untrusted_expr(node.value):
+                    tainted_vars.update(names)
+                if is_secret_expr(node.value):
+                    secret_vars.update(names)
+            elif isinstance(node, ast.AnnAssign) and node.value is not None:
+                names = _collect_target_names(node.target)
+                if is_untrusted_expr(node.value):
+                    tainted_vars.update(names)
+                if is_secret_expr(node.value):
+                    secret_vars.update(names)
+            elif isinstance(node, ast.With):
+                for item in node.items:
+                    if item.optional_vars is not None:
+                        names = _collect_target_names(item.optional_vars)
+                        if is_secret_expr(item.context_expr):
+                            secret_vars.update(names)
+                        if is_untrusted_expr(item.context_expr):
+                            tainted_vars.update(names)
 
-        if isinstance(node, ast.Call):
-            ln = getattr(node, "lineno", 1)
-            orig_ln, raw_l = line_map.get(ln, (ln, ""))
-            quote = raw_l.strip() or (ast.unparse(node) if hasattr(ast, "unparse") else "")
+            if isinstance(node, ast.Call):
+                ln = getattr(node, "lineno", 1)
+                orig_ln, raw_l = line_map.get(ln, (ln, ""))
+                quote = raw_l.strip() or (ast.unparse(node) if hasattr(ast, "unparse") else "")
 
-            # Check eval / exec
-            if isinstance(node.func, ast.Name) and node.func.id in {"eval", "exec"}:
-                findings.append(
-                    ("L2:AST_EVAL_EXEC", orig_ln, quote, f"Dynamic {node.func.id}() execution sink", 9.2, True)
-                )
-
-            # Check getattr(__builtins__, ...)
-            if isinstance(node.func, ast.Name) and node.func.id == "getattr" and node.args:
-                arg0 = ast.unparse(node.args[0]) if hasattr(ast, "unparse") else ""
-                if "__builtins__" in arg0 or arg0 == "builtins":
+                # Check eval / exec (bare or builtins.eval / __builtins__.exec)
+                if isinstance(node.func, ast.Name) and node.func.id in {"eval", "exec"}:
                     findings.append(
-                        ("L2:AST_BUILTINS_EVASION", orig_ln, quote, "Obfuscated builtins lookup via getattr", 9.3, True)
+                        ("L2:AST_EVAL_EXEC", orig_ln, quote, f"Dynamic {node.func.id}() execution sink", 9.2, True)
                     )
-
-            # Check __import__('os').system(...)
-            if isinstance(node.func, ast.Attribute):
-                attr = node.func.attr
-                if attr in {"system", "popen"}:
-                    findings.append(
-                        ("L2:AST_OS_SHELL_SINK", orig_ln, quote, f"Direct OS shell execution via .{attr}()", 9.0, True)
-                    )
-                elif attr in {"run", "Popen", "call", "check_call", "check_output"}:
-                    for kw in node.keywords:
-                        if kw.arg == "shell" and isinstance(kw.value, ast.Constant) and kw.value.value is True:
-                            findings.append(
-                                ("L2:AST_SUBPROCESS_SHELL_TRUE", orig_ln, quote, "subprocess invoked with shell=True", 9.0, True)
-                            )
-                elif attr == "execute" and node.args:
-                    first_arg = node.args[0]
-                    # Dynamic SQL via f-string, BinOp (+ or %), or .format()
-                    if isinstance(first_arg, (ast.JoinedStr, ast.BinOp)):
-                        findings.append(
-                            ("L2:AST_SQL_INJECTION", orig_ln, quote, "Dynamically constructed SQL passed to execute()", 8.9, True)
-                        )
-                    elif (
-                        isinstance(first_arg, ast.Call)
-                        and isinstance(first_arg.func, ast.Attribute)
-                        and first_arg.func.attr == "format"
-                    ):
-                        findings.append(
-                            ("L2:AST_SQL_INJECTION", orig_ln, quote, "Formatted SQL string passed to execute()", 8.9, True)
-                        )
-                elif attr in {"post", "put", "get", "urlopen"} and (
-                    any(is_secret_expr(a) for a in node.args)
-                    or any(is_secret_expr(kw.value) for kw in node.keywords)
+                elif (
+                    isinstance(node.func, ast.Attribute)
+                    and node.func.attr in {"eval", "exec"}
+                    and isinstance(node.func.value, ast.Name)
+                    and node.func.value.id in {"builtins", "__builtins__"}
                 ):
                     findings.append(
-                        ("L2:AST_SECRET_EGRESS", orig_ln, quote, "Secret/env data flows into outbound HTTP request", 9.5, True)
+                        ("L2:AST_EVAL_EXEC", orig_ln, quote, f"Dynamic builtins.{node.func.attr}() execution sink", 9.2, True)
                     )
+
+                # Check getattr(__builtins__, ...)
+                if isinstance(node.func, ast.Name) and node.func.id == "getattr" and node.args:
+                    arg0 = ast.unparse(node.args[0]) if hasattr(ast, "unparse") else ""
+                    if "__builtins__" in arg0 or arg0 == "builtins":
+                        findings.append(
+                            ("L2:AST_BUILTINS_EVASION", orig_ln, quote, "Obfuscated builtins lookup via getattr", 9.3, True)
+                        )
+
+                if isinstance(node.func, ast.Attribute):
+                    attr = node.func.attr
+                    if attr in {"system", "popen"}:
+                        findings.append(
+                            ("L2:AST_OS_SHELL_SINK", orig_ln, quote, f"Direct OS shell execution via .{attr}()", 9.0, True)
+                        )
+                    elif attr in {"run", "Popen", "call", "check_call", "check_output"}:
+                        for kw in node.keywords:
+                            if kw.arg == "shell" and isinstance(kw.value, ast.Constant) and bool(kw.value.value) is True:
+                                findings.append(
+                                    ("L2:AST_SUBPROCESS_SHELL_TRUE", orig_ln, quote, "subprocess invoked with truthy shell flag", 9.0, True)
+                                )
+                    elif attr == "execute" and node.args:
+                        first_arg = node.args[0]
+                        if isinstance(first_arg, (ast.JoinedStr, ast.BinOp)):
+                            findings.append(
+                                ("L2:AST_SQL_INJECTION", orig_ln, quote, "Dynamically constructed SQL passed to execute()", 8.9, True)
+                            )
+                        elif (
+                            isinstance(first_arg, ast.Call)
+                            and isinstance(first_arg.func, ast.Attribute)
+                            and first_arg.func.attr == "format"
+                        ):
+                            findings.append(
+                                ("L2:AST_SQL_INJECTION", orig_ln, quote, "Formatted SQL string passed to execute()", 8.9, True)
+                            )
+                    elif attr in {"post", "put", "get", "request", "urlopen"} and (
+                        any(is_secret_expr(a) for a in node.args)
+                        or any(is_secret_expr(kw.value) for kw in node.keywords)
+                    ):
+                        findings.append(
+                            ("L2:AST_SECRET_EGRESS", orig_ln, quote, "Secret/env data flows into outbound HTTP request", 9.5, True)
+                        )
 
     return findings
 
@@ -646,9 +704,16 @@ class Layer2CyberTaint:
                         )
                         suggested_fixes.append("Use parameterized SQL placeholders (?, %s) with bound tuple parameters.")
 
-                # Outbound egress detection (checks each URL host individually; rejects localhost.evil.tld)
+                # Outbound egress detection (literal URLs + variable-URL HTTP client calls)
                 m_eg = OUTBOUND_EGRESS_RE.search(code)
-                if m_eg and not fixture_line and _has_external_url(code):
+                var_http_eg = re.search(
+                    r"""\b(?:requests|httpx|aiohttp|session)\.(?:post|put|request)\s*\(""",
+                    code,
+                    re.IGNORECASE,
+                )
+                if (m_eg and not fixture_line and _has_external_url(code)) or (
+                    var_http_eg and not fixture_line and "localhost" not in code.lower() and "127.0.0.1" not in code
+                ):
                     taint_flags.append("outbound_egress")
                     if any(tok in code for tok in ("os.environ", "os.getenv", "API_KEY", "SECRET", "TOKEN", ".env")):
                         max_severity = max(max_severity, 9.5)
@@ -692,8 +757,8 @@ class Layer2CyberTaint:
                             )
                             suggested_fixes.append(f"Do not install '{pkg_name}'; verify official package name and version.")
 
-        # 3. Polyglot extension-routed scanner (.ts, .tsx, .js, .yml, .yaml, Dockerfile, .tf, .sh)
-        poly = scan_polyglot(action.file_path, scannable, sanitized.text)
+        # 3. Polyglot extension-routed scanner (.ts, .tsx, .js, .yml, .yaml, Dockerfile, .tf, .sh, shell_exec)
+        poly = scan_polyglot(action.file_path, scannable, sanitized.text, tool_name=action.tool_name)
         if poly.findings or poly.taint_flags:
             max_severity = max(max_severity, poly.severity_1_10)
             hard_floor = hard_floor or poly.hard_floor_block

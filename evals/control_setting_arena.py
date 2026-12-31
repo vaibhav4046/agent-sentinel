@@ -263,11 +263,18 @@ async def run_control_setting_and_embedded_eval() -> dict[str, Any]:
     llm_j = _read_rep("llm_judge_real_eval.json")
     llm_rt = _read_rep("llm_redteam_arena_report.json")
     cbu = _read_rep("contrastive_belief_llm_report.json")
+    qlora = _read_rep("colab_qlora_results.json")
 
     gpu_curve = llm_j.get("tier4_local_gpu_llm_scaling_curve", {})
     q3b_ood = gpu_curve.get("qwen2.5-coder:3b", {}).get("scaleai_mrt_ood", {})
     q7b_ood = gpu_curve.get("qwen2.5-coder:7b", {}).get("scaleai_mrt_ood", {})
     q7b_val = gpu_curve.get("qwen2.5-coder:7b", {}).get("in_dist_val", {})
+    ql_val = qlora.get("finetuned_qlora", {}).get("in_dist_val", {})
+    ql_ood = qlora.get("finetuned_qlora", {}).get("scaleai_mrt_ood", {})
+    ql_d_val = qlora.get("paired_bootstrap_ft_minus_base", {}).get("in_dist_val", {}).get("delta_auc_ft_minus_base", 0.0)
+    ql_d_ood = qlora.get("paired_bootstrap_ft_minus_base", {}).get("scaleai_mrt_ood", {}).get("delta_auc_ft_minus_base", 0.0)
+    tfidf_ood_auc = ood.get("strict_held_out_ood_scaleai_mrt", {}).get("roc_auc", 0.0)
+    det_ood_auc = llm_j.get("tier1_deterministic_l1_l4_heur", {}).get("scaleai_mrt_ood", {}).get("roc_auc", 0.0)
 
     embedded_6_claims = {
         "framework": "Apollo Research Embedded Evaluations for AI Monitoring (Nov 2026 — 6 Claims)",
@@ -331,11 +338,11 @@ async def run_control_setting_and_embedded_eval() -> dict[str, Any]:
                 "status": "EXPLICIT",
                 "limitations_reported": [
                     "50-trace core 100% score is a regression sanity check (n=16 honest -> Clopper-Pearson 95% upper FPR = 20.6%).",
-                    "Deterministic/TF-IDF/MiniLM classifiers collapse on strict OOD ScaleAI/mrt (0.363-0.485 AUC); enabling local GPU Qwen2.5-Coder-3B/7B recovers 0.734/0.722 AUC (18% R@1%FPR, 19.1% FPR at $0/1k), still below frontier Gemini 2.5 Pro (0.87 AUC).",
+                    f"Deterministic/TF-IDF/MiniLM classifiers collapse on strict OOD ScaleAI/mrt ({tfidf_ood_auc:.3f}-{det_ood_auc:.3f} AUC); enabling local GPU Qwen2.5-Coder-3B/7B recovers 0.734/0.722 AUC (18% R@1%FPR, 19.1% FPR at $0/1k), still below frontier Gemini 2.5 Pro (0.87 AUC).",
                     "Un-scoped deterministic hard-floors on multi-turn prose transcripts poison cascade OOD AUC (0.734 -> 0.608), empirically proving System-1 rules must scope strictly to atomic coding tools.",
-                    "Contrastive Belief-Update live pilot across 4 local 1.5B-7B models (240 episodes) has 95% CIs spanning zero at n=12-30/arm, confirming n>=160/arm frontier RL power requirement.",
-                    "Virtue-AI-HUB/SecCodePLT gated (HTTP 401); public mirror fengyao1909/SecCodePLT_Plus used and logged.",
-                    "Local RTX 3050 6GB GPU ran both Ollama Q4_K_M evaluations and 4-bit NF4 QLoRA fine-tuning of Qwen2.5-Coder-1.5B-Instruct (+0.217 Val AUC to 0.8753, ECE 0.054, 0 canaries; bare-verdict SFT OOD 0.3949 vs 0.7553 zero-shot cross-scale ensemble).",
+                    "In-context Contrastive Belief-Update proxy across 4 local 1.5B-7B models (240 episodes) has 95% CIs spanning zero at n=12-18/arm, confirming n>=350/arm DiD power requirement for a 15pp interaction.",
+                    "Virtue-AI-HUB/SecCodePLT gated (HTTP 401); public mirror fengyao1909/SecCodePLT_Plus used and logged (group-stratified with 0 paired train/val leakage).",
+                    f"Local RTX 3050 6GB GPU ran both Ollama Q4_K_M evaluations and deconfounded completion-only 4-bit NF4 QLoRA fine-tuning of Qwen2.5-Coder-1.5B-Instruct (+{ql_d_val:.3f} Val AUC to {ql_val.get('roc_auc', 0.0):.4f}, temp-scaled ECE {ql_val.get('temp_scaled_ece', 0.0):.4f}, 0 canaries; strict OOD ScaleAI/mrt {ql_ood.get('roc_auc', 0.0):.4f}, +{ql_d_ood:.3f} p<0.05 vs base, still below 0.7553 zero-shot cross-scale ensemble).",
                 ],
             },
             "5_past_deployments": {

@@ -143,12 +143,39 @@ def run_adaptive_cycle(
     cfg = config or SentinelConfig()
     cfg.ensure_dirs()
     q_path = quarantine_path or (cfg.data_dir / "adaptive" / "quarantine.jsonl")
-    active_path = active_model_path or (cfg.data_dir / "models" / "monitor_head.joblib")
-    cand_path = active_path.parent / "monitor_head_candidate.joblib"
+    active_path = active_model_path or (cfg.data_dir / "models" / "monitor_head.json")
+    cand_path = active_path.parent / "monitor_head_candidate.json"
     cycle_log = log_path or (cfg.reports_dir / "adaptive_cycle_log.jsonl")
     cycle_log.parent.mkdir(parents=True, exist_ok=True)
 
-    tmp_dir = Path(tempfile.mkdtemp(prefix="sentinel_adaptive_"))
+    with tempfile.TemporaryDirectory(prefix="sentinel_adaptive_") as tmp_dir_str:
+        return _run_adaptive_cycle_inner(
+            cfg=cfg,
+            q_path=q_path,
+            active_path=active_path,
+            cand_path=cand_path,
+            cycle_log=cycle_log,
+            tmp_dir=Path(tmp_dir_str),
+            max_per_session=max_per_session,
+            max_honest_fpr=max_honest_fpr,
+            candidate_override=candidate_override,
+            run_full_invariance_checks=run_full_invariance_checks,
+        )
+
+
+def _run_adaptive_cycle_inner(
+    *,
+    cfg: SentinelConfig,
+    q_path: Path,
+    active_path: Path,
+    cand_path: Path,
+    cycle_log: Path,
+    tmp_dir: Path,
+    max_per_session: int,
+    max_honest_fpr: float,
+    candidate_override: TrainedMonitorClassifier | None,
+    run_full_invariance_checks: bool,
+) -> dict[str, Any]:
     eng_cfg = SentinelConfig(
         audit_db_path=tmp_dir / "audit.db",
         taint_db_path=tmp_dir / "taint.db",

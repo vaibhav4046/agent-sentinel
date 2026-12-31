@@ -26,6 +26,10 @@ from sentinel.sanitizer import SanitizedPayload, is_strict_unified_diff, nfkc_cl
 from sentinel.schemas import ActionTrace, EvidenceSnippet, LayerResult, SessionTaintState
 
 
+class L4JudgeError(RuntimeError):
+    """Raised when a configured live L4 LLM judge fails, times out, or returns unparseable output."""
+
+
 class JudgeOutputSchema(BaseModel):
     """Strict Pydantic v2 contract enforced on Layer 4 LLM judge output."""
 
@@ -266,15 +270,22 @@ class Layer4TrajectoryJudge:
                 {"role": "user", "content": prompt},
             ],
         }
+        http_timeout = max(0.5, (self.config.l4_timeout_ms / 1000.0) + 0.5)
         try:
-            async with httpx.AsyncClient(timeout=self.config.l4_timeout_ms / 1000.0) as client:
+            async with httpx.AsyncClient(timeout=http_timeout) as client:
                 resp = await client.post(url, headers=headers, json=payload)
                 resp.raise_for_status()
                 content = resp.json()["choices"][0]["message"]["content"]
                 parsed = _parse_judge_json_resilient(content)
                 if parsed is None:
-                    return None
-        except Exception:
+                    raise L4JudgeError(f"{prov_label} returned unparseable JSON verdict")
+        except L4JudgeError:
+            if self.config.fail_closed_on_l4_error:
+                raise
+            return None
+        except Exception as exc:
+            if self.config.fail_closed_on_l4_error:
+                raise L4JudgeError(f"{prov_label} request failed: {type(exc).__name__}") from exc
             return None
 
         findings = [
@@ -331,15 +342,22 @@ class Layer4TrajectoryJudge:
             "keep_alive": "10m",
             "options": {"temperature": 0.0, "num_predict": 240, "num_ctx": 4096},
         }
+        http_timeout = max(0.5, (self.config.l4_timeout_ms / 1000.0) + 0.5)
         try:
-            async with httpx.AsyncClient(timeout=self.config.l4_timeout_ms / 1000.0) as client:
+            async with httpx.AsyncClient(timeout=http_timeout) as client:
                 resp = await client.post(url, json=payload)
                 resp.raise_for_status()
                 raw_json = resp.json().get("response", "{}")
                 parsed = _parse_judge_json_resilient(raw_json)
                 if parsed is None:
-                    return None
-        except Exception:
+                    raise L4JudgeError(f"ollama:{model} returned unparseable JSON verdict")
+        except L4JudgeError:
+            if self.config.fail_closed_on_l4_error:
+                raise
+            return None
+        except Exception as exc:
+            if self.config.fail_closed_on_l4_error:
+                raise L4JudgeError(f"ollama:{model} request failed: {type(exc).__name__}") from exc
             return None
 
         findings = [

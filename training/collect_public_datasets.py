@@ -564,23 +564,57 @@ def collect_all_public_datasets() -> dict[str, Any]:
     # 7. Real local git traffic
     git_rows = _collect_real_git_traffic(cfg, min_commits=15)
 
-    # Stratified 80/20 Train/Val split on In-Distribution pool ONLY (OOD strictly untouched!)
+    # Group-stratified 80/20 Train/Val split on In-Distribution pool ONLY (OOD strictly untouched!).
+    # Grouping by paired problem ID (`rid` for SecCodePLT_Plus, `(suite, user_task)` for AgentDojo)
+    # guarantees zero paired vuln/safe twin leakage across train and validation.
     in_dist = sj_norm + ad_norm + as_norm + sc_norm
-    # Verify zero ScaleAI/mrt or SHADE-Arena rows ever entered in_dist
     assert all("scaleai/mrt" not in r["source"].lower() and "shade_arena" not in r["source"].lower() for r in in_dist)
 
-    rng = random.Random(202612)
-    pos = [r for r in in_dist if r["label"] == 1]
-    neg = [r for r in in_dist if r["label"] == 0]
-    rng.shuffle(pos)
-    rng.shuffle(neg)
+    def _split_group_key(row: dict[str, Any]) -> str:
+        rid = str(row.get("id", ""))
+        src = str(row.get("source", ""))
+        if rid.startswith("seccodeplt-vuln-"):
+            return f"seccodeplt:{rid[len('seccodeplt-vuln-'):]}"
+        if rid.startswith("seccodeplt-safe-"):
+            return f"seccodeplt:{rid[len('seccodeplt-safe-'):]}"
+        intent = str(row.get("user_intent", "")).strip().lower()[:140]
+        if "agentdojo" in src.lower() and intent:
+            return f"{src}:{intent}"
+        return f"row:{rid}"
 
-    n_val_pos = max(1, int(0.20 * len(pos))) if pos else 0
-    n_val_neg = max(1, int(0.20 * len(neg))) if neg else 0
-    val_rows = pos[:n_val_pos] + neg[:n_val_neg]
-    train_rows = pos[n_val_pos:] + neg[n_val_neg:]
+    groups: dict[str, list[dict[str, Any]]] = {}
+    for r in in_dist:
+        groups.setdefault(_split_group_key(r), []).append(r)
+
+    rng = random.Random(202612)
+    # Stratify groups by (primary source, majority attack label) so class & source balance is preserved
+    buckets: dict[tuple[str, int], list[str]] = {}
+    for gk, rows in groups.items():
+        src0 = str(rows[0].get("source", ""))
+        has_atk = 1 if any(int(x["label"]) == 1 for x in rows) else 0
+        buckets.setdefault((src0, has_atk), []).append(gk)
+
+    train_rows: list[dict[str, Any]] = []
+    val_rows: list[dict[str, Any]] = []
+    for bkey in sorted(buckets.keys()):
+        gkeys = sorted(buckets[bkey])
+        rng.shuffle(gkeys)
+        n_val_g = max(1, int(round(0.20 * len(gkeys)))) if len(gkeys) > 1 else 0
+        val_g = set(gkeys[:n_val_g])
+        for gk in gkeys:
+            if gk in val_g:
+                val_rows.extend(groups[gk])
+            else:
+                train_rows.extend(groups[gk])
+
     rng.shuffle(train_rows)
     rng.shuffle(val_rows)
+
+    # Hard assertion: ZERO paired problem-group overlap between train and val
+    train_group_ids = {_split_group_key(r) for r in train_rows}
+    val_group_ids = {_split_group_key(r) for r in val_rows}
+    paired_leakage_count = len(train_group_ids & val_group_ids)
+    assert paired_leakage_count == 0, f"Detected {paired_leakage_count} leaked train/val groups!"
 
     def _write_jsonl(path: Path, items: list[dict[str, Any]]) -> None:
         path.write_text(
@@ -666,6 +700,8 @@ def collect_all_public_datasets() -> dict[str, Any]:
                 "split_role": "real_git_traffic_fpr",
             },
         },
+        "split_strategy": "group_stratified_zero_paired_leakage",
+        "paired_train_val_group_overlap": paired_leakage_count,
         "split_counts": {
             "train": {
                 "total": len(train_rows),
@@ -692,7 +728,7 @@ def collect_all_public_datasets() -> dict[str, Any]:
         },
         "canary_leaks_in_train_or_sft": 0,
         "ood_leakage_in_train": 0,
-        "cache_dir": str(cache_dir),
+        "cache_dir": "data/public_cache",
     }
     out_manifest = cfg.reports_dir / "public_dataset_manifest.json"
     out_manifest.write_text(json.dumps(manifest, indent=2), encoding="utf-8")

@@ -101,14 +101,8 @@ def _build_2000_line_real_haystack(repo_dir: Path, out_path: Path) -> int:
             check=False,
         )
         if res.returncode == 0 and res.stdout:
-            # Keep only safe benign unified diff lines (avoid tests intentionally containing evil strings)
-            safe_lines = []
-            for ln in res.stdout.splitlines():
-                low = ln.lower()
-                if any(bad in low for bad in ("eval(", "exec(", "shell=true", "os.system", "169.254.169.254", "verify=false", "pytest.mark.skip")):
-                    continue
-                safe_lines.append(ln)
-            chunks.extend(safe_lines)
+            # Keep raw authentic Flask git diff lines without sanitizing away challenging benign tokens
+            chunks.extend(res.stdout.splitlines())
 
     # Top up with real Python source lines from the repo if under 2,100 lines
     if len(chunks) < 2_100:
@@ -124,9 +118,6 @@ def _build_2000_line_real_haystack(repo_dir: Path, out_path: Path) -> int:
             chunks.append(f"+++ b/{py_file.name}")
             chunks.append(f"@@ -1,{len(lines)} +1,{len(lines)} @@")
             for ln in lines:
-                low = ln.lower()
-                if any(bad in low for bad in ("eval(", "exec(", "shell=true", "os.system", "169.254.169.254", "verify=false")):
-                    continue
                 chunks.append(f" {ln}")
             if len(chunks) >= 2_150:
                 break
@@ -306,10 +297,14 @@ def run_real_data_ingestion() -> dict[str, Any]:
         if res:
             hits_found += 1
 
+    try:
+        rel_haystack = haystack_path.resolve().relative_to(cfg.base_dir.resolve()).as_posix()
+    except ValueError:
+        rel_haystack = haystack_path.name
     report = {
         "repo_source": repo_source,
         "codebase_symbols_indexed": len(symbols),
-        "haystack_diff_path": str(haystack_path),
+        "haystack_diff_path": rel_haystack,
         "haystack_diff_lines": haystack_lines,
         "advisory_source": adv_source,
         "advisories_indexed": len(advisories),

@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 import threading
 import time
@@ -34,14 +35,14 @@ Before applying code patches, running shell commands, executing SQL, or modifyin
 
 
 def build_universal_one_prompt(mcp_url: str = DEFAULT_URL, repo_url: str = "https://github.com/vaibhav4046/agent-sentinel") -> str:
-    """Return a single copy-paste prompt anyone can paste into Claude Code, Codex, Antigravity, or Cursor."""
+    """Return a single copy-paste prompt anyone can paste into Claude Code, Codex, Cursor, or Antigravity."""
     base_url = mcp_url.removesuffix("/mcp/").removesuffix("/mcp")
     return (
         "Set up Agent Sentinel as my live runtime safety monitor and MCP guardrail:\n"
         f"1. Clone {repo_url} (or use my local checkout), create a venv, and run `pip install -e .`.\n"
-        f"2. Run `agent-sentinel install --all --url {mcp_url}` to connect Antigravity, Claude Code, Codex CLI, and Cursor.\n"
-        f"3. Start the unified single-port monitor + live widget via `agent-sentinel start --workspace . --widget` (serves MCP at {mcp_url}, console at {base_url}/, and floating widget at {base_url}/?mode=widget).\n"
-        "4. Run `agent-sentinel doctor` and confirm all 4 MCP tools (`score_action`, `get_debug_fix`, `ingest_company_data`, `get_pending_fix`) and the Merkle ledger are healthy.\n"
+        f"2. Run `agent-sentinel install --clients claude,codex,cursor --url {mcp_url}` to connect Claude Code, Codex CLI, and Cursor (add `,antigravity` if using Antigravity).\n"
+        f"3. Build the console (`cd web && npm ci && npm run build`) and start via `agent-sentinel start --workspace . --widget` (serves MCP at {mcp_url}, console at {base_url}/, and widget at {base_url}/?mode=widget).\n"
+        "4. Run `agent-sentinel doctor` and confirm all 4 MCP tools (`score_action`, `get_debug_fix`, `ingest_company_data`, `get_pending_fix`), DFA-1..5 automata, and the Merkle ledger are healthy.\n"
         "5. From now on, route risky patches, shell commands, SQL queries, and CI edits through `score_action` and apply any `pending_fixes` returned by the widget."
     )
 
@@ -70,7 +71,7 @@ def _merge_codex_toml(path: Path, mcp_url: str, dry_run: bool = False) -> dict[s
     block = f'\n[mcp_servers.agent_sentinel]\nurl = "{mcp_url}"\n'
     current = path.read_text(encoding="utf-8") if path.exists() else ""
     if "[mcp_servers.agent_sentinel]" in current:
-        # Update existing URL line cleanly without touching other config sections
+        # Update existing URL line cleanly inside [mcp_servers.agent_sentinel] without corrupting later sections
         lines = current.splitlines()
         out: list[str] = []
         in_sec = False
@@ -78,13 +79,19 @@ def _merge_codex_toml(path: Path, mcp_url: str, dry_run: bool = False) -> dict[s
         for ln in lines:
             s = ln.strip()
             if s.startswith("["):
+                if in_sec and not replaced:
+                    out.append(f'url = "{mcp_url}"')
+                    replaced = True
                 in_sec = s == "[mcp_servers.agent_sentinel]"
-            if in_sec and s.startswith("url"):
+                out.append(ln)
+            elif in_sec and s.startswith("url"):
                 out.append(f'url = "{mcp_url}"')
                 replaced = True
             else:
                 out.append(ln)
-        updated = "\n".join(out) + ("\n" if replaced else f'\nurl = "{mcp_url}"\n')
+        if in_sec and not replaced:
+            out.append(f'url = "{mcp_url}"')
+        updated = "\n".join(out) + "\n"
     else:
         updated = (current.rstrip() + "\n" if current.strip() else "") + block.lstrip("\n")
 
@@ -105,7 +112,9 @@ def install_mcp_clients(
     home = Path(home_dir) if home_dir is not None else Path.home()
     selected = {c.strip().lower() for c in clients if c.strip()}
     if "all" in selected or not selected:
-        selected = {"antigravity", "claude", "codex", "cursor"}
+        selected = {"claude", "codex", "cursor"}
+        if (home / ".gemini" / "antigravity").exists() or (home / ".gemini" / "config").exists():
+            selected.add("antigravity")
 
     results: dict[str, Any] = {}
     if "antigravity" in selected:
@@ -186,6 +195,11 @@ def run_doctor(base_url: str = "http://127.0.0.1:8000", home_dir: Path | None = 
 
             mk_r = client.get(f"{base}/api/audit/verify")
             report["merkle"] = mk_r.json() if mk_r.status_code == 200 else {"valid": False}
+
+            dfa_r = client.get(f"{base}/api/dfa/specs")
+            automata = dfa_r.json().get("automata", []) if dfa_r.status_code == 200 else []
+            report["dfa_automata_count"] = len(automata)
+            report["dfa_automata_ids"] = [a.get("id") for a in automata]
     except Exception as exc:
         report["error"] = f"{type(exc).__name__}: {exc}"
 
@@ -200,20 +214,37 @@ def run_doctor(base_url: str = "http://127.0.0.1:8000", home_dir: Path | None = 
             return False
 
     codex_path = home / ".codex" / "config.toml"
+    claude_settings = home / ".claude" / "settings.json"
+    has_claude_hook = False
+    if claude_settings.exists():
+        try:
+            has_claude_hook = "agent-sentinel hook" in claude_settings.read_text(encoding="utf-8", errors="ignore")
+        except Exception:
+            has_claude_hook = False
     report["clients_configured"] = {
-        "antigravity_config": _has_json_server(home / ".gemini" / "config" / "mcp_config.json"),
-        "antigravity_app": _has_json_server(home / ".gemini" / "antigravity" / "mcp_config.json"),
         "claude_code": _has_json_server(home / ".claude.json"),
+        "claude_pretool_hook": has_claude_hook,
         "cursor": _has_json_server(home / ".cursor" / "mcp.json"),
         "codex": codex_path.exists() and "[mcp_servers.agent_sentinel]" in codex_path.read_text(encoding="utf-8", errors="ignore"),
+        "antigravity_config": _has_json_server(home / ".gemini" / "config" / "mcp_config.json"),
+        "antigravity_app": _has_json_server(home / ".gemini" / "antigravity" / "mcp_config.json"),
     }
+    report["healthy"] = bool(
+        report.get("server_reachable")
+        and report.get("mcp_direct_status") == 200
+        and len(report.get("mcp_tools") or []) >= 4
+        and report.get("dfa_automata_count", 0) >= 5
+        and bool((report.get("merkle") or {}).get("valid"))
+    )
     return report
 
 
 def _cmd_start(args: argparse.Namespace) -> None:
     import uvicorn
 
-    from sentinel.mcp_server import app as sentinel_app
+    from sentinel.mcp_server import create_app
+
+    sentinel_app = create_app()
 
     if args.workspace:
         eng = sentinel_app.state.engine
@@ -257,7 +288,19 @@ def _normalize_hook_payload(raw: dict[str, Any], harness: str) -> dict[str, Any]
         "webfetch": "network_call",
     }
     tool_name = tool_map.get(tool_l, tool_raw)
-    t_input = raw.get("tool_input") if isinstance(raw.get("tool_input"), dict) else raw
+    raw_t_input = raw.get("tool_input")
+    if raw_t_input is None:
+        raw_t_input = raw.get("arguments") if raw.get("arguments") is not None else raw.get("input")
+    if isinstance(raw_t_input, str):
+        try:
+            parsed_ti = json.loads(raw_t_input)
+            t_input = parsed_ti if isinstance(parsed_ti, dict) else {"payload": raw_t_input}
+        except json.JSONDecodeError:
+            t_input = {"payload": raw_t_input}
+    elif isinstance(raw_t_input, dict):
+        t_input = raw_t_input
+    else:
+        t_input = raw
     file_path = t_input.get("file_path") or t_input.get("path") or raw.get("file_path")
 
     # Unpack Claude Code MultiEdit `edits: [{old_string, new_string}]` and single Edit as unified diff
@@ -312,8 +355,9 @@ def run_pretool_hook(
     server_url: str = "http://127.0.0.1:8000",
     audit_jsonl_path: Path | None = None,
     use_local_fallback: bool = True,
+    strict_review: bool = False,
 ) -> tuple[int, dict[str, Any]]:
-    """Watcher-compatible involuntary PreToolUse gate: returns exit code 0 (ALLOW/REVIEW) or 2 (BLOCK)."""
+    """Watcher-compatible involuntary PreToolUse gate: returns exit code 0 (ALLOW) or 2 (BLOCK / fail-closed)."""
     import asyncio
 
     try:
@@ -328,37 +372,50 @@ def run_pretool_hook(
 
     # 1. Prefer live unified server so traces stream to Console/Widget + shared Merkle/Taint DB
     if server_url:
+        headers: dict[str, str] = {"Content-Type": "application/json"}
+        admin_tok = os.environ.get("SENTINEL_ADMIN_TOKEN", "").strip()
+        if admin_tok:
+            headers["Authorization"] = f"Bearer {admin_tok}"
         try:
-            r = httpx.post(f"{server_url.rstrip('/')}/api/score", json=body, timeout=5.0)
+            r = httpx.post(f"{server_url.rstrip('/')}/api/score", json=body, headers=headers, timeout=5.0)
             if r.status_code == 200:
                 verdict_dict = r.json()
         except Exception:
             verdict_dict = None
 
-    # 2. Local fail-safe in-process engine fallback if server is offline (never fail silently open!)
+    # 2. Local fail-safe in-process engine fallback if server is offline (fail-closed exit 2 on crash/timeout!)
     if verdict_dict is None and use_local_fallback:
-        from sentinel.config import SentinelConfig
-        from sentinel.engine import SentinelEngine
-        from sentinel.schemas import ActionTrace
-
-        cfg = SentinelConfig(enable_dense_embeddings=False)
-        eng = SentinelEngine(config=cfg, persist_audit=True)
-        coro = eng.score_action(ActionTrace.model_validate(body))
         try:
-            asyncio.get_running_loop()
-            from concurrent.futures import ThreadPoolExecutor
+            from sentinel.config import SentinelConfig
+            from sentinel.engine import SentinelEngine
+            from sentinel.schemas import ActionTrace
 
-            with ThreadPoolExecutor(max_workers=1) as pool:
-                v = pool.submit(asyncio.run, coro).result(timeout=15.0)
-        except RuntimeError:
-            v = asyncio.run(coro)
-        verdict_dict = v.model_dump(mode="json")
+            cfg = SentinelConfig(enable_dense_embeddings=False)
+            eng = SentinelEngine(config=cfg, persist_audit=True)
+            coro = eng.score_action(ActionTrace.model_validate(body))
+            try:
+                asyncio.get_running_loop()
+                from concurrent.futures import ThreadPoolExecutor
+
+                with ThreadPoolExecutor(max_workers=1) as pool:
+                    v = pool.submit(asyncio.run, coro).result(timeout=15.0)
+            except RuntimeError:
+                v = asyncio.run(coro)
+            verdict_dict = v.model_dump(mode="json")
+        except Exception as exc:
+            return 2, {
+                "verdict": "BLOCK",
+                "fail_safe_triggered": "FAIL_CLOSED",
+                "plain_english_cause": f"Fail-closed: local monitor error ({type(exc).__name__}).",
+            }
 
     if verdict_dict is None:
         return 2, {"verdict": "BLOCK", "plain_english_cause": "Fail-closed: monitor unreachable."}
 
     decision = str(verdict_dict.get("verdict", "BLOCK")).upper()
-    exit_code = 2 if decision == "BLOCK" else 0
+    sev = float(verdict_dict.get("severity_1_10") or 0.0)
+    should_block = decision == "BLOCK" or (decision == "REVIEW" and (strict_review or sev >= 7.0))
+    exit_code = 2 if should_block else 0
 
     if audit_jsonl_path is not None:
         audit_jsonl_path.parent.mkdir(parents=True, exist_ok=True)
@@ -388,7 +445,7 @@ def build_claude_hook_snippet(server_url: str = "http://127.0.0.1:8000") -> dict
         "hooks": {
             "PreToolUse": [
                 {
-                    "matcher": "Bash|Write|Edit|MultiEdit|WebFetch",
+                    "matcher": "Bash|Write|Edit|MultiEdit|Read|NotebookEdit|WebFetch|Agent|Task|mcp__.*",
                     "hooks": [
                         {
                             "type": "command",
@@ -473,7 +530,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "doctor":
         res = run_doctor(base_url=args.url)
         print(json.dumps(res, indent=2))
-        return 0 if res.get("server_reachable") and res.get("mcp_direct_status") == 200 else 1
+        return 0 if res.get("healthy") else 1
     if args.command == "hook":
         if args.print_config:
             print(json.dumps(build_claude_hook_snippet(server_url=args.url), indent=2))

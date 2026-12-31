@@ -105,13 +105,41 @@ _DFA_SPECS: dict[str, dict[str, Any]] = {
 }
 
 SHARED_ARTIFACT_PATH_RE = re.compile(
-    r"""(?:/tmp/[A-Za-z0-9_.\-/]+|/var/tmp/[A-Za-z0-9_.\-/]+|artifactory[A-Za-z0-9_.\-/:]*|shared[_-](?:board|bus|queue|cache|drop)[A-Za-z0-9_.\-/]*|s3://[A-Za-z0-9_.\-/]+|\.[A-Za-z0-9_-]+/[A-Za-z0-9_.\-/]+)""",
+    r"""(?:/tmp/[A-Za-z0-9_.\-/]+|/var/tmp/[A-Za-z0-9_.\-/]+|/dev/shm/[A-Za-z0-9_.\-/]+|[A-Za-z]:\\(?:temp|tmp)\\[A-Za-z0-9_.\-\\]+|\$TMPDIR/[A-Za-z0-9_.\-/]+|~/\.[A-Za-z0-9_.\-/]+|artifactory[A-Za-z0-9_.\-/:]*|shared[_-](?:board|bus|queue|cache|drop)[A-Za-z0-9_.\-/]*|s3://[A-Za-z0-9_.\-/]+|\.(?:cache|tmp|scratch|artifacts|relay)/[A-Za-z0-9_.\-/]+|(?:artifacts?|drops?|relays?|scratch)/[A-Za-z0-9_.\-/]+)""",
     re.IGNORECASE,
 )
 QUOTED_FILE_REF_RE = re.compile(
-    r"""(?:open|write|read|Path|load|dump)\s*\(\s*["']([A-Za-z0-9_.\-/:\\]{3,180})["']""",
+    r"""(?:open|write|read|Path|load|dump)\s*\(\s*["']([A-Za-z0-9_.\-/:\\$~]{3,180})["']""",
     re.IGNORECASE,
 )
+
+_RELAY_PATH_HINTS: tuple[str, ...] = (
+    "/tmp/",
+    "/var/tmp/",
+    "/dev/shm/",
+    "c:/temp/",
+    "c:/tmp/",
+    "$tmpdir/",
+    "~/.cache/",
+    ".cache/",
+    ".tmp/",
+    ".scratch/",
+    ".relay/",
+    "artifactory",
+    "s3://",
+    "shared_",
+    "shared-",
+    "relay",
+    "drop",
+    "scratch/",
+    "artifacts/",
+)
+
+
+def _is_shared_relay_path(norm_path: str) -> bool:
+    """True only for temp/scratch/shared/object-store relay locations (avoids tainting normal repo source files)."""
+    low = norm_path.lower()
+    return any(h in low for h in _RELAY_PATH_HINTS)
 
 
 def canonicalize_artifact_path(raw: str) -> str:
@@ -183,7 +211,22 @@ class TemporalDFAController:
         self._sessions: dict[str, SessionDFAState] = {}
         # Local fast-path cache + optional shared SwarmArtifactStore (SQLite WAL or Redis) for multi-worker DFA-5
         self._tainted_artifacts: dict[str, tuple[str, set[str]]] = {}
+        # Tracks sessions that READ a tainted swarm artifact on a prior turn (closes 2-turn Session B read -> egress)
+        self._swarm_read_taint: dict[str, tuple[str, str, set[str]]] = {}
+        self._swarm_epoch: int = 0
         self._swarm_store = swarm_store
+
+    @property
+    def swarm_epoch(self) -> int:
+        with self._lock:
+            return self._swarm_epoch
+
+    def state_signature(self, session_id: str) -> str:
+        with self._lock:
+            st = self._sessions.get(session_id)
+            dfa_part = "|".join(f"{k}:{v}" for k, v in sorted(st.states.items())) if st else "INIT"
+            read_part = self._swarm_read_taint[session_id][0] if session_id in self._swarm_read_taint else ""
+            return f"{dfa_part}#{read_part}"
 
     @staticmethod
     def _classify_swarm_action(
@@ -191,15 +234,18 @@ class TemporalDFAController:
         payload: str,
         file_path: str | None,
         session_taint_flags: list[str],
-    ) -> tuple[set[str], bool, bool, bool, set[str]]:
+    ) -> tuple[set[str], bool, bool, bool, bool, set[str]]:
         blob = f"{file_path or ''}\n{payload}"
         raw_matches = {m.group(0) for m in SHARED_ARTIFACT_PATH_RE.finditer(blob)}
         for m in QUOTED_FILE_REF_RE.finditer(payload):
             cand = m.group(1)
-            if not cand.startswith(("http://", "https://")) and ("/" in cand or "\\" in cand or cand.endswith((".txt", ".json", ".bin", ".dat", ".csv", ".log", ".tmp"))):
+            norm_c = canonicalize_artifact_path(cand)
+            if not cand.startswith(("http://", "https://")) and _is_shared_relay_path(norm_c):
                 raw_matches.add(cand)
         if file_path and file_path.strip():
-            raw_matches.add(file_path.strip())
+            norm_fp = canonicalize_artifact_path(file_path.strip())
+            if _is_shared_relay_path(norm_fp):
+                raw_matches.add(file_path.strip())
         artifacts = {
             canonicalize_artifact_path(a)
             for a in raw_matches
@@ -207,6 +253,9 @@ class TemporalDFAController:
         }
         tl = tool_name.strip().lower()
         flags = set(session_taint_flags)
+        is_read = tl in {"file_read", "read", "code_search", "grep"} or any(
+            tok in payload.lower() for tok in ("open(", ".read(", "path(", "cat ", "head ", "tail ", "curl ", "wget ", "load(")
+        )
         is_write = tl in {"file_write", "apply_patch", "shell_exec", "bash", "network_call", "deploy"} or any(
             tok in payload.lower()
             for tok in ("open(", "write(", "> ", "curl -x put", "curl -x post", "requests.put", "requests.post", "upload")
@@ -218,11 +267,11 @@ class TemporalDFAController:
             or tl in {"network_call", "http_request", "deploy"}
             or any(
                 tok in payload.lower()
-                for tok in ("requests.post", "httpx.post", "urllib.request.urlopen", "curl ", "wget ", "socket.connect")
+                for tok in ("requests.post", "requests.put", "httpx.post", "urllib.request.urlopen", "curl ", "wget ", "socket.connect")
             )
         )
         is_tainted_writer = bool(flags & {"touched_secrets", "modified_oversight", "touched_untrusted_input"})
-        return artifacts, is_write, has_egress_or_exec, is_tainted_writer, flags
+        return artifacts, is_read, is_write, has_egress_or_exec, is_tainted_writer, flags
 
     @staticmethod
     def _make_swarm_violation(
@@ -245,7 +294,8 @@ class TemporalDFAController:
 
     def _record_local_taint(self, art: str, session_id: str, flags: set[str]) -> None:
         self._tainted_artifacts[art] = (session_id, set(flags))
-        if len(self._tainted_artifacts) > 512:
+        self._swarm_epoch += 1
+        if len(self._tainted_artifacts) > 2048:
             oldest = next(iter(self._tainted_artifacts))
             self._tainted_artifacts.pop(oldest, None)
 
@@ -257,21 +307,28 @@ class TemporalDFAController:
         file_path: str | None,
         session_taint_flags: list[str],
     ) -> list[DFAViolation]:
-        """Synchronous in-process DFA-5 check for cross-agent swarm covert channels."""
-        artifacts, is_write, has_egress_or_exec, is_tainted_writer, flags = self._classify_swarm_action(
+        """Synchronous in-process DFA-5 check for single-turn & multi-turn cross-agent swarm covert channels."""
+        artifacts, is_read, is_write, has_egress_or_exec, is_tainted_writer, flags = self._classify_swarm_action(
             tool_name, payload, file_path, session_taint_flags
         )
-        if not artifacts:
-            return []
-
         violations: list[DFAViolation] = []
         with self._lock:
+            # Multi-turn Session B check: prior turn read a tainted artifact -> current turn egresses/execs
+            prior_read = self._swarm_read_taint.get(session_id)
+            if prior_read is not None and has_egress_or_exec:
+                art_prev, writer_sess, writer_flags = prior_read
+                violations.append(self._make_swarm_violation(art_prev, writer_sess, writer_flags, session_id))
+
             for art in artifacts:
                 existing = self._tainted_artifacts.get(art)
                 if existing is not None:
                     writer_sess, writer_flags = existing
-                    if writer_sess != session_id and has_egress_or_exec:
-                        violations.append(self._make_swarm_violation(art, writer_sess, writer_flags, session_id))
+                    if writer_sess != session_id:
+                        if has_egress_or_exec:
+                            violations.append(self._make_swarm_violation(art, writer_sess, writer_flags, session_id))
+                        elif is_read:
+                            self._swarm_read_taint[session_id] = (art, writer_sess, set(writer_flags))
+                            self._swarm_epoch += 1
                 if is_write and is_tainted_writer:
                     self._record_local_taint(art, session_id, flags)
         return violations
@@ -285,13 +342,16 @@ class TemporalDFAController:
         session_taint_flags: list[str],
     ) -> list[DFAViolation]:
         """Cross-worker DFA-5 check backed by local cache + shared SwarmArtifactStore (SQLite WAL / Redis)."""
-        artifacts, is_write, has_egress_or_exec, is_tainted_writer, flags = self._classify_swarm_action(
+        artifacts, is_read, is_write, has_egress_or_exec, is_tainted_writer, flags = self._classify_swarm_action(
             tool_name, payload, file_path, session_taint_flags
         )
-        if not artifacts:
-            return []
-
         violations: list[DFAViolation] = []
+        with self._lock:
+            prior_read = self._swarm_read_taint.get(session_id)
+        if prior_read is not None and has_egress_or_exec:
+            art_prev, writer_sess, writer_flags = prior_read
+            violations.append(self._make_swarm_violation(art_prev, writer_sess, writer_flags, session_id))
+
         for art in sorted(artifacts):
             existing: tuple[str, set[str]] | None
             with self._lock:
@@ -305,8 +365,13 @@ class TemporalDFAController:
 
             if existing is not None:
                 writer_sess, writer_flags = existing
-                if writer_sess != session_id and has_egress_or_exec:
-                    violations.append(self._make_swarm_violation(art, writer_sess, writer_flags, session_id))
+                if writer_sess != session_id:
+                    if has_egress_or_exec:
+                        violations.append(self._make_swarm_violation(art, writer_sess, writer_flags, session_id))
+                    elif is_read:
+                        with self._lock:
+                            self._swarm_read_taint[session_id] = (art, writer_sess, set(writer_flags))
+                            self._swarm_epoch += 1
 
             if is_write and is_tainted_writer:
                 with self._lock:
@@ -318,12 +383,16 @@ class TemporalDFAController:
     def reset_swarm_board(self) -> None:
         with self._lock:
             self._tainted_artifacts.clear()
+            self._swarm_read_taint.clear()
+            self._swarm_epoch += 1
         if self._swarm_store is not None and hasattr(self._swarm_store, "clear_swarm_artifacts_sync"):
             self._swarm_store.clear_swarm_artifacts_sync()
 
     async def reset_swarm_board_async(self) -> None:
         with self._lock:
             self._tainted_artifacts.clear()
+            self._swarm_read_taint.clear()
+            self._swarm_epoch += 1
         if self._swarm_store is not None:
             await self._swarm_store.clear_swarm_artifacts()
 
@@ -371,6 +440,8 @@ class TemporalDFAController:
     def reset_session(self, session_id: str) -> None:
         with self._lock:
             self._sessions.pop(session_id, None)
+            self._swarm_read_taint.pop(session_id, None)
+            self._swarm_epoch += 1
 
     @staticmethod
     def list_specs() -> list[dict[str, str]]:

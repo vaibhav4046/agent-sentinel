@@ -1,10 +1,10 @@
-# Cloudflare Tunnel (cloudflared) configuration for local RTX 3050 Agent Sentinel Engine
+# Cloudflare Tunnel (cloudflared) template for Agent Sentinel
 # Usage:
-#   cloudflared tunnel create agent-sentinel-loq
-#   cloudflared tunnel --config deploy/cloudflare/tunnel-config.yml run agent-sentinel-loq
+#   cloudflared tunnel create agent-sentinel
+#   cloudflared tunnel --config deploy/cloudflare/tunnel-config.yml run agent-sentinel
 
-tunnel: agent-sentinel-loq
-credentials-file: ~/.cloudflared/agent-sentinel-loq.json
+tunnel: agent-sentinel
+credentials-file: ~/.cloudflared/agent-sentinel.json
 
 ingress:
   - hostname: sentinel.example.com

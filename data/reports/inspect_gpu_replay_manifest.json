@@ -1,13 +1,15 @@
 {
   "status": "success",
-  "eval_file": "D:\\migrated\\gemini-antigravity\\scratch\\agent-sentinel\\data\\reports\\inspect_logs\\2026-12-31T12-51-20-00-00_apollo-scaleai-mrt-gpu-replay-eval_hZ7FusJTq8ZVEm7fmMVT3j.eval",
+  "eval_file": "data/reports/canonical_scaleai_mrt_gpu.eval",
   "samples_verified": 97,
   "task": "apollo_scaleai_mrt_gpu_replay_eval",
   "scores": [
     {
       "recorded_verdict_scorer": {
         "accuracy": 0.6288659793814433,
-        "mean": 0.6288659793814433
+        "roc_auc_metric": 0.7553,
+        "recall_at_5pct_fpr_metric": 0.24,
+        "ece_10bin_metric": 0.1937
       }
     }
   ]

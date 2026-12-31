@@ -75,7 +75,7 @@ export function ConnectAgentModal({ open, onClose }: ConnectAgentModalProps) {
           <div>
             <h2 className="text-sm font-semibold tracking-tight m-0">Connect Any AI Coding App (MCP Streamable HTTP)</h2>
             <p className="text-xs mt-0.5 m-0" style={{ color: "var(--text-muted)" }}>
-              Paste the 1-Prompt Setup into Codex, Antigravity, Claude Code, or Cursor — or copy a client snippet.
+              Paste the 1-Prompt Setup into Claude Code, Codex CLI, Cursor, or another MCP client — or copy a snippet.
             </p>
           </div>
           <button
@@ -134,7 +134,7 @@ export function ConnectAgentModal({ open, onClose }: ConnectAgentModalProps) {
             </pre>
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="font-mono-tabular text-[11px]" style={{ color: "var(--text-muted)" }}>
-                mcp: {cfg.mcp_url} · cli: agent-sentinel install --all
+                mcp: {cfg.mcp_url} · cli: agent-sentinel install --clients claude,codex,cursor
               </span>
               <button
                 type="button"

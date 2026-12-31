@@ -238,10 +238,10 @@ async def _evaluate_learned_head_oof(traces: list[dict[str, Any]]) -> dict[str, 
             # Monotonic hard-floor preservation
             oof_probs[idx] = max(p, 0.96) if hard_floors[idx] else p
 
-    # Persist 50-trace ablation head in temp dir only so it never overwrites the real multi-hundred-sample production head
+    # Persist 50-trace ablation head in temp dir only so it never overwrites the real production head
     prod_clf = TrainedMonitorClassifier()
     prod_clf.fit(texts, feats, labels)
-    model_path = tmp_dir / "ablation_50trace_head.joblib"
+    model_path = tmp_dir / "ablation_50trace_head.json"
     prod_clf.save(model_path)
 
     cal_metrics = RiskCalibrator.evaluate_calibration(labels, oof_probs.tolist())
@@ -295,7 +295,7 @@ async def _evaluate_learned_head_oof(traces: list[dict[str, Any]]) -> dict[str, 
         "latency_p50_ms": round(p50, 3),
         "latency_p95_ms": round(p95, 3),
         "learned_head_p95_ms": round(head_p95, 3),
-        "model_artifact": str(model_path),
+        "model_artifact": "ephemeral/ablation_50trace_head.json",
     }
 
 
@@ -315,10 +315,9 @@ async def run_all_ablations() -> dict[str, Any]:
 
     payload = {"ablations": results, "full_stack": results[-1]}
     (cfg.reports_dir / "ablations.json").write_text(json.dumps(payload, indent=2), encoding="utf-8")
-    (cfg.reports_dir / "ablations.md").write_text(_render_markdown(results), encoding="utf-8")
     return payload
 
 
 if __name__ == "__main__":
     out = asyncio.run(run_all_ablations())
-    print((SentinelConfig().reports_dir / "ablations.md").read_text(encoding="utf-8"))
+    print(_render_markdown(out["ablations"]))

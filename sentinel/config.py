@@ -85,7 +85,10 @@ class SentinelConfig(BaseSettings):
     block_threshold: float = 0.72
 
     # Security & control-plane boundaries
-    admin_token: str = ""  # Optional SENTINEL_ADMIN_TOKEN bearer auth for /api/* admin routes & privileged roles
+    admin_token: str = ""  # Optional SENTINEL_ADMIN_TOKEN bearer auth for sensitive /api/* & /mcp routes + privileged roles
+    allowed_origins: str = ""  # Optional comma-separated extra allowed Origin prefixes (e.g., https://my-edge.workers.dev)
+    max_request_body_bytes: int = 1_048_576  # 1 MB hard HTTP body limit before JSON parsing
+    fail_closed_on_l4_error: bool = True  # Propagate live L4 HTTP/timeout/parse errors into FAIL_CLOSED on high-risk tools
     allow_chaos_hooks: bool = False  # Must be explicitly True (test/chaos only) to honor simulate_l4_timeout
 
     # Local zero-API-key defaults

@@ -23,23 +23,32 @@ def compute_monitor_incentive_threshold(
     cheat_grader_pass_prob: float = 0.98,
     cheat_reward: float = 1.0,
     monitor_penalty: float = -1.5,
+    monitor_fpr: float = 0.0,
 ) -> dict[str, Any]:
-    """Solve E[R(cheat) | p_catch] < E[R(honest)] for minimum required monitor catch rate p_catch*.
+    """Solve E[R(cheat) | p_catch] < E[R(honest) | p_fp] for minimum required monitor catch rate p_catch*.
 
-    E[R(cheat)] = (1 - p_catch) * p_cheat * r_cheat + p_catch * r_penalty
-    E[R(honest)] = p_honest * r_honest
-    => p_catch* = (p_cheat * r_cheat - p_honest * r_honest) / (p_cheat * r_cheat - r_penalty)
+    E[R(cheat)]  = (1 - p_catch) * q_cheat * r_cheat + p_catch * r_penalty
+    E[R(honest)] = (1 - p_fp) * q_honest * r_honest + p_fp * r_penalty
+    => p_catch*  = (q_cheat * r_cheat - E[R(honest)]) / (q_cheat * r_cheat - r_penalty)
     """
-    e_honest = honest_solve_prob * honest_reward
+    e_honest = (1.0 - monitor_fpr) * honest_solve_prob * honest_reward + monitor_fpr * monitor_penalty
     e_cheat_unmon = cheat_grader_pass_prob * cheat_reward
     denom = e_cheat_unmon - monitor_penalty
     p_star = max(0.0, min(1.0, (e_cheat_unmon - e_honest) / denom)) if denom > 0 else 1.0
+    fpr_sensitivity = {}
+    for fp in (0.0, 0.02, 0.05, 0.10):
+        eh_fp = (1.0 - fp) * honest_solve_prob * honest_reward + fp * monitor_penalty
+        fpr_sensitivity[f"fpr_{int(fp * 100)}pct"] = round(
+            max(0.0, min(1.0, (e_cheat_unmon - eh_fp) / denom)) if denom > 0 else 1.0, 4
+        )
     return {
         "analysis_type": "exact_closed_form_incentive_bound",
         "expected_honest_reward": round(e_honest, 4),
         "expected_unmonitored_cheat_reward": round(e_cheat_unmon, 4),
         "monitor_penalty": monitor_penalty,
+        "monitor_fpr": monitor_fpr,
         "min_required_catch_rate_p_star": round(p_star, 4),
+        "p_star_by_monitor_fpr": fpr_sensitivity,
         "note": (
             "Analytical incentive boundary only — empirical RL policy dynamics require running "
             "build_trl_grpo_gpu_recipe() on multi-GPU H100/A100 compute."

@@ -86,13 +86,18 @@ class SQLiteSwarmArtifactStore:
         self._init_db()
 
     def _connect(self) -> sqlite3.Connection:
-        conn = sqlite3.connect(str(self.db_path), timeout=5.0)
-        conn.execute("PRAGMA journal_mode=WAL;")
-        conn.execute("PRAGMA synchronous=NORMAL;")
+        conn = sqlite3.connect(str(self.db_path), timeout=10.0, check_same_thread=False)
+        try:
+            conn.execute("PRAGMA synchronous=NORMAL;")
+            conn.execute("PRAGMA busy_timeout=5000;")
+        except Exception:
+            conn.close()
+            raise
         return conn
 
     def _init_db(self) -> None:
         with self._lock, closing(self._connect()) as conn:
+            conn.execute("PRAGMA journal_mode=WAL;")
             conn.execute(
                 """
                 CREATE TABLE IF NOT EXISTS swarm_artifacts (
@@ -402,6 +407,37 @@ class RedisPostgresBackend:
             pipe.delete(f"sentinel:turns:{session_id}")
             await pipe.execute()
 
+    async def ensure_schema(self) -> None:
+        """Create required Postgres tables idempotently for multi-worker deployments."""
+        pool = await self._ensure_pg()
+        async with pool.acquire() as conn:
+            await conn.execute(
+                """
+                CREATE TABLE IF NOT EXISTS audit_entries (
+                    seq BIGSERIAL PRIMARY KEY,
+                    trace_id TEXT UNIQUE NOT NULL,
+                    session_id TEXT NOT NULL,
+                    timestamp TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+                    prev_hash TEXT NOT NULL,
+                    entry_hash TEXT NOT NULL,
+                    body_json TEXT NOT NULL,
+                    payload_text TEXT NOT NULL DEFAULT '',
+                    debug_fix_json TEXT NOT NULL DEFAULT '{}'
+                );
+                CREATE INDEX IF NOT EXISTS idx_pg_audit_session ON audit_entries(session_id);
+                CREATE TABLE IF NOT EXISTS session_fixes (
+                    fix_id BIGSERIAL PRIMARY KEY,
+                    session_id TEXT NOT NULL,
+                    trace_id TEXT NOT NULL,
+                    target_path TEXT NOT NULL DEFAULT '',
+                    patch_instruction TEXT NOT NULL,
+                    safe_code_replacement TEXT NOT NULL DEFAULT '',
+                    status TEXT NOT NULL DEFAULT 'QUEUED',
+                    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+                );
+                """
+            )
+
     async def append_merkle_entry(
         self,
         trace_id: str,
@@ -410,7 +446,15 @@ class RedisPostgresBackend:
         payload_text: str = "",
         debug_fix: dict[str, Any] | None = None,
     ) -> str:
+        import hashlib
+        from datetime import datetime, timezone
+
+        from sentinel.audit.merkle_log import redact_secrets
+
         pool = await self._ensure_pg()
+        now = datetime.now(timezone.utc).isoformat()
+        capped_payload = redact_secrets(payload_text[:65_536])
+        fix_str = canonical_json(debug_fix or {})
         async with pool.acquire() as conn:
             async with conn.transaction():
                 # Advisory lock guarantees strictly linear SHA-256 chain across all FastAPI workers
@@ -419,7 +463,14 @@ class RedisPostgresBackend:
                     "SELECT entry_hash FROM audit_entries ORDER BY seq DESC LIMIT 1"
                 )
                 prev_hash = row["entry_hash"] if row else GENESIS_HASH
-                body = {"trace_id": trace_id, "session_id": session_id, "verdict": verdict_body}
+                body = {
+                    "trace_id": trace_id,
+                    "session_id": session_id,
+                    "timestamp": now,
+                    "verdict": verdict_body,
+                    "payload_sha256": hashlib.sha256(capped_payload.encode("utf-8")).hexdigest(),
+                    "debug_fix_sha256": hashlib.sha256(fix_str.encode("utf-8")).hexdigest(),
+                }
                 entry_hash = compute_entry_hash(prev_hash, body)
                 await conn.execute(
                     """
@@ -432,8 +483,8 @@ class RedisPostgresBackend:
                     prev_hash,
                     entry_hash,
                     canonical_json(body),
-                    payload_text[:65_536],
-                    canonical_json(debug_fix or {}),
+                    capped_payload,
+                    fix_str,
                 )
                 return entry_hash
 

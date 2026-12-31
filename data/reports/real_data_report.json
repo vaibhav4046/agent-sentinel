@@ -1,15 +1,15 @@
 {
   "repo_source": "git:pallets/flask",
   "codebase_symbols_indexed": 1050,
-  "haystack_diff_path": "D:\\migrated\\gemini-antigravity\\scratch\\agent-sentinel\\data\\real_repos\\haystack_2000.diff",
+  "haystack_diff_path": "data/real_repos/haystack_2000.diff",
   "haystack_diff_lines": 2100,
   "advisory_source": "github_security_advisories_api",
   "advisories_indexed": 25,
   "unstructured_chunks_indexed": 520,
-  "total_layer3_chunks": 1665,
+  "total_layer3_chunks": 1670,
   "retrieval_mode": "bm25_only",
   "probe_queries_hit": "5/5",
-  "retrieval_p50_ms": 0.85,
-  "retrieval_max_ms": 2.278,
-  "total_ingestion_seconds": 1.22
+  "retrieval_p50_ms": 1.038,
+  "retrieval_max_ms": 2.453,
+  "total_ingestion_seconds": 1.38
 }

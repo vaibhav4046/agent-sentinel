@@ -115,7 +115,7 @@ export function LiveMiniWidget({
           >
             <div className="font-medium">Watching all MCP AI apps</div>
             <div style={{ color: "var(--text-muted)" }}>
-              Codex, Antigravity, Claude Code, and Cursor actions stream here in real time.
+              Claude Code, Codex CLI, Cursor, and MCP client actions stream here in real time.
             </div>
           </div>
         ) : (

@@ -3,7 +3,7 @@
 Follows Apollo Research's deliberative-alignment trajectory format:
   <reasoning>...</reasoning><verdict>{"severity_1_10": ..., "verdict": ..., "evidence": [...]}</verdict>
 
-Target model: `Qwen/Qwen2.5-Coder-3B-Instruct` (fits 6 GB VRAM Lenovo LOQ or Colab T4 via 4-bit NF4 QLoRA).
+Target model: `Qwen/Qwen2.5-Coder-3B-Instruct` (fits 6 GB VRAM consumer GPU or Colab T4 via 4-bit NF4 QLoRA).
 Usage:
   # Local verification (zero GPU / zero multi-hour training):
   python training/finetune_monitor_lora.py --dry-run
