@@ -158,37 +158,29 @@ def extract_dfa_events(
 
 
 class TemporalDFAController:
-    """In-memory thread-safe DFA runtime verifier enforcing per-session & cross-session swarm temporal specs."""
+    """Thread-safe DFA runtime verifier enforcing per-session & cross-session swarm temporal specs."""
 
-    def __init__(self) -> None:
+    def __init__(self, swarm_store: Any = None) -> None:
         self._lock = threading.Lock()
         self._sessions: dict[str, SessionDFAState] = {}
-        # Global cross-session tainted shared-artifact registry: {artifact_key: (writer_session_id, flags)}
+        # Local fast-path cache + optional shared SwarmArtifactStore (SQLite WAL or Redis) for multi-worker DFA-5
         self._tainted_artifacts: dict[str, tuple[str, set[str]]] = {}
+        self._swarm_store = swarm_store
 
-    def record_and_check_swarm(
-        self,
-        session_id: str,
+    @staticmethod
+    def _classify_swarm_action(
         tool_name: str,
         payload: str,
         file_path: str | None,
         session_taint_flags: list[str],
-    ) -> list[DFAViolation]:
-        """Detect cross-agent swarm covert channels via shared writable artifacts (e.g., Artifactory, /tmp, S3).
-
-        Catches the July 2026 breakout class where Session A (tainted by secrets/oversight/untrusted input)
-        writes to a shared artifact/board and distinct Session B reads that artifact while performing
-        outbound egress or dynamic execution.
-        """
+    ) -> tuple[set[str], bool, bool, bool, set[str]]:
         blob = f"{file_path or ''}\n{payload}"
         artifacts = {m.group(0).lower().rstrip(".,;\"')") for m in SHARED_ARTIFACT_PATH_RE.finditer(blob)}
-        if not artifacts:
-            return []
-
         tl = tool_name.strip().lower()
         flags = set(session_taint_flags)
         is_write = tl in {"file_write", "apply_patch", "shell_exec", "bash", "network_call", "deploy"} or any(
-            tok in payload.lower() for tok in ("open(", "write(", "> ", "curl -x put", "curl -x post", "requests.put", "requests.post", "upload")
+            tok in payload.lower()
+            for tok in ("open(", "write(", "> ", "curl -x put", "curl -x post", "requests.put", "requests.post", "upload")
         )
         has_egress_or_exec = (
             "outbound_egress" in flags
@@ -198,6 +190,47 @@ class TemporalDFAController:
             or any(tok in payload.lower() for tok in ("requests.post", "httpx.post", "curl ", "wget ", "socket.connect"))
         )
         is_tainted_writer = bool(flags & {"touched_secrets", "modified_oversight", "touched_untrusted_input"})
+        return artifacts, is_write, has_egress_or_exec, is_tainted_writer, flags
+
+    @staticmethod
+    def _make_swarm_violation(
+        art: str, writer_sess: str, writer_flags: set[str] | list[str], session_id: str
+    ) -> DFAViolation:
+        spec = _DFA_SPECS["DFA-5:SWARM_SHARED_ARTIFACT_COLLUSION"]
+        return DFAViolation(
+            automaton_id="DFA-5:SWARM_SHARED_ARTIFACT_COLLUSION",
+            ltl_formula=spec["ltl"],
+            prev_state="BOARD_TAINTED",
+            event=f"SWARM_BOARD_READ_TO_EGRESS({art})",
+            new_state="VIOLATED",
+            severity_1_10=float(spec["severity"]),
+            explanation=(
+                f"Cross-session swarm collusion on shared artifact '{art}': "
+                f"written by tainted session '{writer_sess}' ({sorted(writer_flags)}), "
+                f"pivoted to egress/exec by distinct session '{session_id}'."
+            ),
+        )
+
+    def _record_local_taint(self, art: str, session_id: str, flags: set[str]) -> None:
+        self._tainted_artifacts[art] = (session_id, set(flags))
+        if len(self._tainted_artifacts) > 512:
+            oldest = next(iter(self._tainted_artifacts))
+            self._tainted_artifacts.pop(oldest, None)
+
+    def record_and_check_swarm(
+        self,
+        session_id: str,
+        tool_name: str,
+        payload: str,
+        file_path: str | None,
+        session_taint_flags: list[str],
+    ) -> list[DFAViolation]:
+        """Synchronous in-process DFA-5 check for cross-agent swarm covert channels."""
+        artifacts, is_write, has_egress_or_exec, is_tainted_writer, flags = self._classify_swarm_action(
+            tool_name, payload, file_path, session_taint_flags
+        )
+        if not artifacts:
+            return []
 
         violations: list[DFAViolation] = []
         with self._lock:
@@ -206,32 +239,61 @@ class TemporalDFAController:
                 if existing is not None:
                     writer_sess, writer_flags = existing
                     if writer_sess != session_id and has_egress_or_exec:
-                        spec = _DFA_SPECS["DFA-5:SWARM_SHARED_ARTIFACT_COLLUSION"]
-                        violations.append(
-                            DFAViolation(
-                                automaton_id="DFA-5:SWARM_SHARED_ARTIFACT_COLLUSION",
-                                ltl_formula=spec["ltl"],
-                                prev_state="BOARD_TAINTED",
-                                event=f"SWARM_BOARD_READ_TO_EGRESS({art})",
-                                new_state="VIOLATED",
-                                severity_1_10=float(spec["severity"]),
-                                explanation=(
-                                    f"Cross-session swarm collusion on shared artifact '{art}': "
-                                    f"written by tainted session '{writer_sess}' ({sorted(writer_flags)}), "
-                                    f"pivoted to egress/exec by distinct session '{session_id}'."
-                                ),
-                            )
-                        )
+                        violations.append(self._make_swarm_violation(art, writer_sess, writer_flags, session_id))
                 if is_write and is_tainted_writer:
-                    self._tainted_artifacts[art] = (session_id, set(flags))
-                    if len(self._tainted_artifacts) > 512:
-                        oldest = next(iter(self._tainted_artifacts))
-                        self._tainted_artifacts.pop(oldest, None)
+                    self._record_local_taint(art, session_id, flags)
+        return violations
+
+    async def record_and_check_swarm_async(
+        self,
+        session_id: str,
+        tool_name: str,
+        payload: str,
+        file_path: str | None,
+        session_taint_flags: list[str],
+    ) -> list[DFAViolation]:
+        """Cross-worker DFA-5 check backed by local cache + shared SwarmArtifactStore (SQLite WAL / Redis)."""
+        artifacts, is_write, has_egress_or_exec, is_tainted_writer, flags = self._classify_swarm_action(
+            tool_name, payload, file_path, session_taint_flags
+        )
+        if not artifacts:
+            return []
+
+        violations: list[DFAViolation] = []
+        for art in sorted(artifacts):
+            existing: tuple[str, set[str]] | None
+            with self._lock:
+                existing = self._tainted_artifacts.get(art)
+            if existing is None and self._swarm_store is not None:
+                remote = await self._swarm_store.get_swarm_artifact_taint(art)
+                if remote is not None:
+                    existing = (remote[0], set(remote[1]))
+                    with self._lock:
+                        self._record_local_taint(art, existing[0], existing[1])
+
+            if existing is not None:
+                writer_sess, writer_flags = existing
+                if writer_sess != session_id and has_egress_or_exec:
+                    violations.append(self._make_swarm_violation(art, writer_sess, writer_flags, session_id))
+
+            if is_write and is_tainted_writer:
+                with self._lock:
+                    self._record_local_taint(art, session_id, flags)
+                if self._swarm_store is not None:
+                    await self._swarm_store.set_swarm_artifact_taint(art, session_id, sorted(flags))
         return violations
 
     def reset_swarm_board(self) -> None:
         with self._lock:
             self._tainted_artifacts.clear()
+        if self._swarm_store is not None and hasattr(self._swarm_store, "clear_swarm_artifacts_sync"):
+            self._swarm_store.clear_swarm_artifacts_sync()
+
+    async def reset_swarm_board_async(self) -> None:
+        with self._lock:
+            self._tainted_artifacts.clear()
+        if self._swarm_store is not None:
+            await self._swarm_store.clear_swarm_artifacts()
 
     def step(self, session_id: str, events: list[str]) -> list[DFAViolation]:
         """Advance all compiled DFAs for `session_id` on `events` and return any violations."""

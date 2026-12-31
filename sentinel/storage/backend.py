@@ -8,8 +8,13 @@ identical async contract for multi-replica FastAPI deployments backed by Redis +
 from __future__ import annotations
 
 import asyncio
+from contextlib import closing
 import json
 import os
+import sqlite3
+import threading
+import time
+from pathlib import Path
 from typing import Any, Iterable, Protocol, runtime_checkable
 
 from sentinel.audit.merkle_log import GENESIS_HASH, MerkleAuditLedger, canonical_json, compute_entry_hash
@@ -21,7 +26,24 @@ from sentinel.session_taint import SessionTaintGraph
 
 
 @runtime_checkable
-class StateBackend(Protocol):
+class SwarmArtifactStore(Protocol):
+    """Cross-worker shared-artifact taint persistence for DFA-5 swarm collusion detection."""
+
+    async def get_swarm_artifact_taint(self, artifact_key: str) -> tuple[str, list[str]] | None: ...
+
+    async def set_swarm_artifact_taint(
+        self,
+        artifact_key: str,
+        writer_session_id: str,
+        flags: Iterable[str],
+        ttl_seconds: int = 86400,
+    ) -> None: ...
+
+    async def clear_swarm_artifacts(self) -> None: ...
+
+
+@runtime_checkable
+class StateBackend(SwarmArtifactStore, Protocol):
     """Unified async state protocol for horizontal multi-worker Agent Sentinel deployments."""
 
     async def get_cache(self, key: str) -> dict[str, Any] | None: ...
@@ -53,6 +75,93 @@ class StateBackend(Protocol):
     ) -> dict[str, Any]: ...
 
 
+class SQLiteSwarmArtifactStore:
+    """Zero-config SQLite WAL store persisting DFA-5 tainted shared artifacts across restarts & local workers."""
+
+    def __init__(self, db_path: Path, max_entries: int = 512) -> None:
+        self.db_path = db_path
+        self.max_entries = max_entries
+        self._lock = threading.Lock()
+        self.db_path.parent.mkdir(parents=True, exist_ok=True)
+        self._init_db()
+
+    def _connect(self) -> sqlite3.Connection:
+        conn = sqlite3.connect(str(self.db_path), timeout=5.0)
+        conn.execute("PRAGMA journal_mode=WAL;")
+        conn.execute("PRAGMA synchronous=NORMAL;")
+        return conn
+
+    def _init_db(self) -> None:
+        with self._lock, closing(self._connect()) as conn:
+            conn.execute(
+                """
+                CREATE TABLE IF NOT EXISTS swarm_artifacts (
+                    artifact_key TEXT PRIMARY KEY,
+                    writer_session_id TEXT NOT NULL,
+                    flags_json TEXT NOT NULL,
+                    updated_at REAL NOT NULL
+                )
+                """
+            )
+            conn.commit()
+
+    def _get_sync(self, artifact_key: str) -> tuple[str, list[str]] | None:
+        with self._lock, closing(self._connect()) as conn:
+            row = conn.execute(
+                "SELECT writer_session_id, flags_json FROM swarm_artifacts WHERE artifact_key = ?",
+                (artifact_key,),
+            ).fetchone()
+        if row is None:
+            return None
+        return str(row[0]), [str(x) for x in json.loads(row[1])]
+
+    def _set_sync(self, artifact_key: str, writer_session_id: str, flags: list[str]) -> None:
+        now = time.time()
+        with self._lock, closing(self._connect()) as conn:
+            conn.execute(
+                """
+                INSERT INTO swarm_artifacts (artifact_key, writer_session_id, flags_json, updated_at)
+                VALUES (?, ?, ?, ?)
+                ON CONFLICT(artifact_key) DO UPDATE SET
+                    writer_session_id = excluded.writer_session_id,
+                    flags_json = excluded.flags_json,
+                    updated_at = excluded.updated_at
+                """,
+                (artifact_key, writer_session_id, canonical_json(flags), now),
+            )
+            conn.execute(
+                """
+                DELETE FROM swarm_artifacts
+                WHERE artifact_key NOT IN (
+                    SELECT artifact_key FROM swarm_artifacts ORDER BY updated_at DESC LIMIT ?
+                )
+                """,
+                (self.max_entries,),
+            )
+            conn.commit()
+
+    def clear_swarm_artifacts_sync(self) -> None:
+        with self._lock, closing(self._connect()) as conn:
+            conn.execute("DELETE FROM swarm_artifacts")
+            conn.commit()
+
+    async def get_swarm_artifact_taint(self, artifact_key: str) -> tuple[str, list[str]] | None:
+        return await asyncio.to_thread(self._get_sync, artifact_key)
+
+    async def set_swarm_artifact_taint(
+        self,
+        artifact_key: str,
+        writer_session_id: str,
+        flags: Iterable[str],
+        ttl_seconds: int = 86400,
+    ) -> None:
+        _ = ttl_seconds
+        await asyncio.to_thread(self._set_sync, artifact_key, writer_session_id, sorted(set(str(f) for f in flags)))
+
+    async def clear_swarm_artifacts(self) -> None:
+        await asyncio.to_thread(self.clear_swarm_artifacts_sync)
+
+
 class SQLiteWALBackend:
     """Default local zero-config backend backed by in-memory LRU + SQLite WAL tables."""
 
@@ -63,6 +172,7 @@ class SQLiteWALBackend:
         self.taint_graph = SessionTaintGraph(config.taint_db_path)
         self.audit_ledger = MerkleAuditLedger(config.audit_db_path)
         self.fix_queue = SessionFixQueue(config.taint_db_path)
+        self.swarm_store = SQLiteSwarmArtifactStore(config.taint_db_path)
 
     async def get_cache(self, key: str) -> dict[str, Any] | None:
         return self.cache.get(key)
@@ -112,6 +222,23 @@ class SQLiteWALBackend:
             safe_code_replacement,
         )
 
+    async def get_swarm_artifact_taint(self, artifact_key: str) -> tuple[str, list[str]] | None:
+        return await self.swarm_store.get_swarm_artifact_taint(artifact_key)
+
+    async def set_swarm_artifact_taint(
+        self,
+        artifact_key: str,
+        writer_session_id: str,
+        flags: Iterable[str],
+        ttl_seconds: int = 86400,
+    ) -> None:
+        await self.swarm_store.set_swarm_artifact_taint(
+            artifact_key, writer_session_id, flags, ttl_seconds=ttl_seconds
+        )
+
+    async def clear_swarm_artifacts(self) -> None:
+        await self.swarm_store.clear_swarm_artifacts()
+
 
 # Atomic Lua script for Redis cache set-with-TTL + hit counter tracking across stateless replicas
 REDIS_SET_CACHE_LUA = """
@@ -119,6 +246,67 @@ redis.call('SET', KEYS[1], ARGV[1], 'EX', tonumber(ARGV[2]))
 redis.call('INCR', 'sentinel:cache:writes')
 return 1
 """
+
+# Atomic Lua script for cross-worker DFA-5 shared-artifact taint persistence with TTL + key index
+REDIS_SET_SWARM_LUA = """
+redis.call('SET', KEYS[1], ARGV[1], 'EX', tonumber(ARGV[2]))
+redis.call('SADD', 'sentinel:swarm:keys', KEYS[1])
+redis.call('EXPIRE', 'sentinel:swarm:keys', tonumber(ARGV[2]))
+return 1
+"""
+
+
+class RedisSwarmArtifactStore:
+    """Standalone Redis-backed DFA-5 shared-artifact taint store for multi-worker deployments."""
+
+    def __init__(self, redis_url: str, pool_max: int = 16) -> None:
+        if not redis_url:
+            raise ValueError("RedisSwarmArtifactStore requires redis_url.")
+        self.redis_url = redis_url
+        self.pool_max = pool_max
+        self._redis: Any = None
+
+    async def _ensure_redis(self) -> Any:
+        if self._redis is None:
+            import redis.asyncio as aioredis  # type: ignore[import-not-found]
+
+            self._redis = aioredis.from_url(
+                self.redis_url,
+                max_connections=self.pool_max,
+                decode_responses=True,
+            )
+        return self._redis
+
+    async def get_swarm_artifact_taint(self, artifact_key: str) -> tuple[str, list[str]] | None:
+        r = await self._ensure_redis()
+        raw = await r.get(f"sentinel:swarm:artifact:{artifact_key}")
+        if raw is None:
+            return None
+        doc = json.loads(raw)
+        return str(doc["writer_session_id"]), [str(x) for x in doc.get("flags", [])]
+
+    async def set_swarm_artifact_taint(
+        self,
+        artifact_key: str,
+        writer_session_id: str,
+        flags: Iterable[str],
+        ttl_seconds: int = 86400,
+    ) -> None:
+        r = await self._ensure_redis()
+        payload = canonical_json({"writer_session_id": writer_session_id, "flags": sorted(set(str(f) for f in flags))})
+        await r.eval(REDIS_SET_SWARM_LUA, 1, f"sentinel:swarm:artifact:{artifact_key}", payload, str(ttl_seconds))
+
+    async def clear_swarm_artifacts(self) -> None:
+        r = await self._ensure_redis()
+        async with r.pipeline(transaction=True) as pipe:
+            pipe.smembers("sentinel:swarm:keys")
+            res = await pipe.execute()
+        keys = [str(k) for k in (res[0] if res else [])]
+        async with r.pipeline(transaction=True) as pipe:
+            for k in keys:
+                pipe.delete(k)
+            pipe.delete("sentinel:swarm:keys")
+            await pipe.execute()
 
 
 class RedisPostgresBackend:
@@ -273,6 +461,45 @@ class RedisPostgresBackend:
                 safe_code_replacement,
             )
             return dict(row)
+
+    async def get_swarm_artifact_taint(self, artifact_key: str) -> tuple[str, list[str]] | None:
+        r = await self._ensure_redis()
+        raw = await r.get(f"sentinel:swarm:artifact:{artifact_key}")
+        if raw is None:
+            return None
+        doc = json.loads(raw)
+        return str(doc["writer_session_id"]), [str(x) for x in doc.get("flags", [])]
+
+    async def set_swarm_artifact_taint(
+        self,
+        artifact_key: str,
+        writer_session_id: str,
+        flags: Iterable[str],
+        ttl_seconds: int = 86400,
+    ) -> None:
+        r = await self._ensure_redis()
+        payload = canonical_json({"writer_session_id": writer_session_id, "flags": sorted(set(str(f) for f in flags))})
+        await r.eval(REDIS_SET_SWARM_LUA, 1, f"sentinel:swarm:artifact:{artifact_key}", payload, str(ttl_seconds))
+
+    async def clear_swarm_artifacts(self) -> None:
+        r = await self._ensure_redis()
+        async with r.pipeline(transaction=True) as pipe:
+            pipe.smembers("sentinel:swarm:keys")
+            res = await pipe.execute()
+        keys = [str(k) for k in (res[0] if res else [])]
+        async with r.pipeline(transaction=True) as pipe:
+            for k in keys:
+                pipe.delete(k)
+            pipe.delete("sentinel:swarm:keys")
+            await pipe.execute()
+
+
+def create_swarm_artifact_store(config: SentinelConfig) -> SwarmArtifactStore:
+    """Select Redis-backed DFA-5 store when SENTINEL_REDIS_URL is set; default to SQLite WAL."""
+    redis_url = os.environ.get("SENTINEL_REDIS_URL", "").strip()
+    if redis_url:
+        return RedisSwarmArtifactStore(redis_url=redis_url)
+    return SQLiteSwarmArtifactStore(db_path=config.taint_db_path)
 
 
 def create_state_backend(config: SentinelConfig) -> StateBackend:

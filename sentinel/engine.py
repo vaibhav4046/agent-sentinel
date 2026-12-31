@@ -38,6 +38,7 @@ from sentinel.schemas import (
 )
 from sentinel.session_queue import LiveEventBus, SessionFixQueue
 from sentinel.session_taint import SessionTaintGraph
+from sentinel.storage.backend import create_swarm_artifact_store
 from sentinel.workspace_profiler import WorkspaceProfiler
 
 
@@ -57,7 +58,8 @@ class SentinelEngine:
 
         self.cache = ASTDecisionCache(max_entries=self.config.cache_max_entries)
         self.taint_graph = SessionTaintGraph(self.config.taint_db_path)
-        self.dfa_controller = TemporalDFAController()
+        self.swarm_store = create_swarm_artifact_store(self.config)
+        self.dfa_controller = TemporalDFAController(swarm_store=self.swarm_store)
         self.audit_ledger = MerkleAuditLedger(self.config.audit_db_path)
         self.fix_queue = SessionFixQueue(self.config.taint_db_path)
         self.event_bus = LiveEventBus()
@@ -410,8 +412,8 @@ class SentinelEngine:
                 rule_ids=[s.rule_id for s in all_snippets],
             )
             dfa_violations = self.dfa_controller.step(action.session_id, dfa_events)
-            # Check cross-session swarm covert channels via shared writable artifacts (DFA-5)
-            swarm_violations = self.dfa_controller.record_and_check_swarm(
+            # Check cross-session swarm covert channels via shared writable artifacts (DFA-5, SQLite WAL / Redis backed)
+            swarm_violations = await self.dfa_controller.record_and_check_swarm_async(
                 session_id=action.session_id,
                 tool_name=action.tool_name,
                 payload=sanitized.text,
