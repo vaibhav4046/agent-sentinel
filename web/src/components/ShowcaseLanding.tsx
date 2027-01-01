@@ -124,11 +124,11 @@ export function ShowcaseLanding({ onOpenFeed, onOpenConnect }: ShowcaseLandingPr
 
         {/* Interactive 3D Architecture */}
         <section className="space-y-3">
-          <div className="flex items-baseline justify-between gap-2">
+          <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
             <h2 className="m-0 text-lg font-semibold" style={{ color: "var(--text-primary)" }}>
               Architecture
             </h2>
-            <span className="text-xs font-mono-tabular" style={{ color: "var(--text-muted)" }}>
+            <span className="text-xs font-mono-tabular whitespace-nowrap" style={{ color: "var(--text-muted)" }}>
               Single port: /mcp, /, /?mode=widget
             </span>
           </div>

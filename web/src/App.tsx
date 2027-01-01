@@ -322,14 +322,14 @@ export function App() {
     <div className="h-screen flex flex-col overflow-hidden">
       {/* Single-Row Clean Top Bar */}
       <header
-        className="h-13 shrink-0 border-b px-5 flex items-center justify-between gap-4"
+        className="min-h-13 shrink-0 border-b px-3 sm:px-5 py-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-2"
         style={{ backgroundColor: "var(--bg-surface)", borderColor: "var(--border-hairline)" }}
       >
         {/* Left: Brand + Workspace Switcher + Detected Stack */}
-        <div className="flex items-center gap-3 min-w-0">
+        <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-wrap">
           <h1 className="text-sm font-semibold tracking-tight m-0 shrink-0">Agent Sentinel</h1>
 
-          <span style={{ color: "var(--border-hairline)" }}>/</span>
+          <span className="hidden sm:inline" style={{ color: "var(--border-hairline)" }}>/</span>
 
           <select
             aria-label="Active workspace"
@@ -364,7 +364,7 @@ export function App() {
           <button
             type="button"
             onClick={() => setWorkspaceModalOpen(true)}
-            className="border px-2.5 py-1 text-xs font-medium cursor-pointer shrink-0"
+            className="hidden sm:inline-flex border px-2.5 py-1 text-xs font-medium cursor-pointer shrink-0"
             style={{
               borderColor: "var(--border-hairline)",
               backgroundColor: "var(--bg-canvas)",
@@ -377,7 +377,7 @@ export function App() {
         </div>
 
         {/* Center: View Switcher (Live Feed | Showcase | Benchmarks) */}
-        <nav aria-label="Primary view" className="flex items-center gap-1 shrink-0">
+        <nav aria-label="Primary view" className="flex items-center gap-0.5 sm:gap-1 shrink-0 order-3 sm:order-none w-full sm:w-auto justify-start sm:justify-center">
           {(
             [
               ["feed", "Live Feed"],
@@ -403,8 +403,8 @@ export function App() {
         </nav>
 
         {/* Right: MCP Live Status + Connect Agent + Theme Toggle */}
-        <div className="flex items-center gap-2.5 shrink-0">
-          <div className="flex items-center gap-1.5 text-xs font-mono-tabular" style={{ color: "var(--text-secondary)" }}>
+        <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+          <div className="hidden md:flex items-center gap-1.5 text-xs font-mono-tabular" style={{ color: "var(--text-secondary)" }}>
             <span
               className="inline-block h-2 w-2 rounded-full"
               style={{ backgroundColor: sseConnected ? "var(--verdict-allow)" : "var(--text-muted)" }}
@@ -418,7 +418,7 @@ export function App() {
             onClick={() =>
               window.open("/?mode=widget", "agent-sentinel-widget", "width=420,height=640,noopener")
             }
-            className="border px-2.5 py-1 text-xs font-medium cursor-pointer"
+            className="hidden md:inline-flex border px-2.5 py-1 text-xs font-medium cursor-pointer"
             style={{
               borderColor: "var(--border-hairline)",
               backgroundColor: "var(--bg-canvas)",
